@@ -1,0 +1,29 @@
+{
+  "name": "me",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Monorepositorio do Me, site pessoal com posts e ideias (frontend e docs)",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "preparar": "node scripts/preparar.mjs",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "test": "npm --prefix frontend run test && node --test scripts/*.test.mjs",
+    "install:all": "npm install --prefix frontend"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "typescript",
+    "monorepo",
+    "portfolio",
+    "blog",
+    "markdown"
+  ],
+  "author": "Luis Fernando Rodrigues Bueno",
+  "license": "MIT"
+}

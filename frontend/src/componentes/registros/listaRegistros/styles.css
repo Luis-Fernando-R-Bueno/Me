@@ -1,0 +1,38 @@
+.lista-registros {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-registros__item {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0 1rem;
+  padding: 0.55rem 0;
+}
+
+.lista-registros__item time {
+  padding-top: 0.15rem;
+  white-space: nowrap;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.lista-registros__titulo {
+  font-weight: 600;
+}
+
+.lista-registros__item p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* Telas pequenas: a data acima do titulo. */
+@media (max-width: 34rem) {
+  .lista-registros__item {
+    grid-template-columns: 1fr;
+  }
+}

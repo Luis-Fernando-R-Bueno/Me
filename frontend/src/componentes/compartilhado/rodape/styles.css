@@ -1,0 +1,33 @@
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.rodape p {
+  margin: 0;
+}
+
+.rodape ul {
+  display: flex;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sem sublinhado, como o menu: o destaque aparece ao passar o mouse. */
+.rodape a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.rodape a:hover {
+  color: var(--accent);
+}

@@ -1,0 +1,51 @@
+# Confere o site a cada envio para a main e em cada pull request: os mesmos comandos da raiz que rodam
+# no computador (lint, tipos, testes e build).
+name: Validar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# So le o codigo: nao publica nem escreve nada no repositorio.
+permissions:
+  contents: read
+
+# Um envio novo cancela a conferencia do anterior no mesmo ramo.
+concurrency:
+  group: validar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Preparar o Node.js
+        uses: actions/setup-node@v7
+        with:
+          # A versao pedida no "engines" do package.json.
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar as dependências
+        run: npm ci --prefix frontend
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Testes
+        run: npm run test
+
+      - name: Build
+        run: npm run build

@@ -1,0 +1,9 @@
+.layout-principal__conteudo {
+  padding: 2.5rem 0 3rem;
+}
+
+/* O main recebe o foco pelo "Pular para o conteudo" so para o leitor de tela continuar dali: sem
+   contorno. */
+.layout-principal__conteudo:focus {
+  outline: none;
+}

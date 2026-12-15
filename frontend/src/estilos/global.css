@@ -1,0 +1,105 @@
+/* Tema do site. Para mudar as cores, edite as variaveis em :root (tema claro) e no bloco
+   @media (prefers-color-scheme: dark) (tema escuro). O CSS de cada parte da pagina fica ao lado
+   do componente dela. */
+:root {
+  --bg: #fcfcfb;
+  --text: #1f2328;
+  --muted: #5f646b;
+  --rule: #e3e3df;
+  --accent: #0b6e4f;
+  --code-bg: #f1f1ee;
+
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  /* Largura maxima da coluna de texto. */
+  --measure: 42rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121416;
+    --text: #e6e6e3;
+    --muted: #9ba0a6;
+    --rule: #2a2e32;
+    --accent: #5fd0a5;
+    --code-bg: #1c1f22;
+  }
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  max-width: var(--measure);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2.5rem 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Codigo -------------------------------------------------------------- */
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--code-bg);
+  border-radius: 4px;
+}
+
+pre {
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border-radius: 6px;
+  line-height: 1.5;
+}

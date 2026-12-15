@@ -1,0 +1,27 @@
+.secao-da-inicio {
+  margin-top: 3rem;
+}
+
+.secao-da-inicio h2 {
+  margin: 0 0 1rem;
+  padding-bottom: 0.4rem;
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.secao-da-inicio h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.secao-da-inicio__mais {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.secao-da-inicio__vazia {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}

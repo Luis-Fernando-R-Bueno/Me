@@ -1,0 +1,22 @@
+.texto-registro h2 {
+  margin-top: 2.5rem;
+}
+
+.texto-registro blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--rule);
+  color: var(--muted);
+}
+
+/* Os blocos de codigo no monokai, com ou sem linguagem. O espaco interno e o do pre (global.css),
+   e nao o do tema. */
+.texto-registro pre {
+  background: #272822;
+  color: #f8f8f2;
+}
+
+.texto-registro pre code.hljs {
+  padding: 0;
+  background: none;
+}

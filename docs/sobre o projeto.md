@@ -1,0 +1,208 @@
+# Sobre o Projeto - Me
+
+## Índice
+
+- [Visão geral](#visão-geral)
+- [Tecnologias](#tecnologias)
+- [Estrutura](#estrutura)
+- [Convenções do frontend](#convenções-do-frontend)
+- [Tema visual](#tema-visual)
+- [Cabeçalho e rodapé](#cabeçalho-e-rodapé)
+- [Página inicial](#página-inicial)
+- [Listas de Posts e Shower thought](#listas-de-posts-e-shower-thought)
+- [Página de cada registro](#página-de-cada-registro)
+- [Página não encontrada](#página-não-encontrada)
+- [Registros em Markdown](#registros-em-markdown)
+- [Rotas](#rotas)
+- [Publicação](#publicação)
+- [Execução local](#execução-local)
+- [Validação](#validação)
+- [Testes](#testes)
+
+## Visão geral
+
+Me é o site pessoal de Luis Fernando Rodrigues Bueno, com duas seções: **Posts** (textos sobre o que ele está desenvolvendo e aprendendo) e **Shower thought** (ideias, anotações e reflexões curtas). Cada post ou shower thought é um registro, escrito num arquivo Markdown.
+
+O site é só frontend, sem backend nem conta, e todas as páginas são públicas. Não usa fontes externas nem imagens próprias.
+
+## Tecnologias
+
+- React 19
+- TypeScript 7, em modo estrito (`tsc --noEmit` para checagem de tipos)
+- Vite 8 com `@vitejs/plugin-react`
+- `react-router-dom` 7 para as rotas
+- `react-markdown` com `remark-gfm` para o texto dos registros
+- `rehype-highlight` e `highlight.js` para o destaque de código, no estilo monokai
+- ESLint 10 com `eslint-plugin-react-hooks` e `eslint-plugin-react-refresh`, lendo o TypeScript pelo parser do Babel
+- Vitest 5, com Testing Library e jsdom para as telas
+- CSS separado por tela e componente, com variáveis de tema em `estilos/global.css`
+- Vercel para a publicação
+
+## Estrutura
+
+```text
+Me/
+├── .github/workflows/          a validação automática no GitHub
+├── docs/                       sobre o projeto e ideias
+├── frontend/
+│   ├── src/
+│   │   ├── componentes/
+│   │   │   ├── inicio/         os textos e a apresentação da página inicial
+│   │   │   ├── registros/      as seções, a leitura dos arquivos, os registros publicados, a flecha de volta, a lista, a seção da página inicial, a lista por ano, a data, o texto em Markdown e o anterior e o próximo
+│   │   │   ├── naoEncontrada/  o aviso da página não encontrada
+│   │   │   └── compartilhado/  layout, cabeçalho, menu, rodapé, pular para o conteúdo, topo das páginas, dados e endereço do site, datas, descrição e link canônico de cada página e rolagem ao trocar de página
+│   │   ├── conteudo/           os registros: posts/ e shower-thought/, um arquivo Markdown cada
+│   │   ├── estilos/            tema e regras globais
+│   │   ├── telas/              inicio, secao, registro e naoEncontrada
+│   │   ├── App.tsx             rotas do site
+│   │   ├── configuracaoTestes.ts
+│   │   ├── main.tsx            CSS global e o App
+│   │   └── rotas.ts            caminhos das rotas
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vercel.json
+│   └── vite.config.js          o endereço do site, a porta e os testes
+├── scripts/                    o acerto do computador e o npm run dev
+├── .gitattributes
+├── .gitignore
+├── LICENSE
+├── README.md
+└── package.json
+```
+
+## Convenções do frontend
+
+- Tudo em português: pastas, arquivos, componentes, funções, variáveis, classes do CSS e comentários.
+- Cada tela fica em `src/telas/<tela>/index.tsx` e só compõe componentes.
+- Estado, efeitos, regras, formatadores e dados ficam em hooks e módulos em `src/componentes/<área>/<nome>/` (`index.tsx` ou `index.ts`, `styles.css` quando tem visual). O que é usado por mais de uma área vai para `componentes/compartilhado`.
+- Os textos fixos ficam como dados tipados em TypeScript, nos módulos `*Dados` de cada área. Os registros ficam em Markdown, em `src/conteudo`.
+- Os caminhos das rotas ficam em `src/rotas.ts`; as seções, em `registros/secoesDados`, que também montam o menu e as rotas.
+- Os testes ficam ao lado do código: `index.test.ts` para funções puras (rodam no Node) e `index.test.tsx` para telas e componentes (pedem o jsdom no topo do arquivo). `describe`, `it` e `expect` são globais.
+- O título da aba é sempre `Luis Fernando Rodrigues Bueno` (`index.html`), em todas as páginas. O `useDadosPagina` troca, a cada página, só a descrição para buscadores e o link canônico.
+- O CSS global é importado no `main.tsx` antes do `App`, para o CSS de cada componente poder sobrescrevê-lo.
+
+## Tema visual
+
+Uma coluna de texto de até 42rem, centralizada, com tema claro e escuro conforme o sistema (`prefers-color-scheme`). As cores ficam nas variáveis de `estilos/global.css`:
+
+| Variável | Tema claro | Tema escuro | Uso |
+|---|---|---|---|
+| `--bg` | `#fcfcfb` | `#121416` | fundo |
+| `--text` | `#1f2328` | `#e6e6e3` | texto, nome no topo, títulos das seções da página inicial |
+| `--muted` | `#5f646b` | `#9ba0a6` | menu, datas, anos, descrições, citações, rodapé, avisos |
+| `--rule` | `#e3e3df` | `#2a2e32` | linhas divisórias e bordas |
+| `--accent` | `#0b6e4f` | `#5fd0a5` | links, item ativo do menu, contorno de foco |
+| `--code-bg` | `#f1f1ee` | `#1c1f22` | fundo do código em linha |
+
+O texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
+
+Os links são sublinhados; o foco pelo teclado ganha o contorno na cor de destaque. O primeiro link da página, `Pular para o conteúdo`, só aparece com o foco do teclado e leva ao `main`.
+
+## Cabeçalho e rodapé
+
+O cabeçalho, em todas as páginas, tem o nome do site (link para o início) e o menu `Posts` e `Shower thought`. Os dois itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
+
+O rodapé tem `© <ano atual> Luis Fernando Rodrigues Bueno` e o link `GitHub`, sem sublinhado (o destaque aparece ao passar o mouse).
+
+## Página inicial
+
+A apresentação (`Olá! Eu sou Luis Fernando Rodrigues Bueno.` e `Aqui eu publico posts e compartilho ideias.`) e uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
+
+## Listas de Posts e Shower thought
+
+O título e a descrição da seção, e os registros agrupados por ano, do mais recente para o mais antigo. Cada item tem a data curta (`15 dez. 2026`), o título com o link e o resumo. Sem nada publicado: `Nenhum registro publicado ainda.`.
+
+## Página de cada registro
+
+No topo, a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`). Depois, o título, o resumo, a data por extenso (`15 de dezembro de 2026`) e o texto. No fim, o anterior (`← Título`, o mais antigo) à esquerda e o seguinte (`Título →`, o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio. Um endereço sem arquivo abre a página não encontrada.
+
+Esta página é baixada só quando aberta, porque o Markdown e o destaque de código são a maior parte do JavaScript do site.
+
+## Página não encontrada
+
+`Página não encontrada`, `O endereço pode ter mudado ou não existir mais.` e o link `← Voltar para o início`.
+
+## Registros em Markdown
+
+Cada registro é um arquivo em `frontend/src/conteudo/posts/` ou `frontend/src/conteudo/shower-thought/`. O nome do arquivo, sem o `.md`, é o fim do endereço (`posts/primeira-trilha.md` abre em `/posts/primeira-trilha`) e só pode ter letras minúsculas sem acento, números e hifens.
+
+O arquivo começa pelo topo, entre duas linhas com `---`, e depois vem o texto:
+
+```markdown
+---
+titulo: Primeira trilha
+data: 2026-12-15
+resumo: Um dia na serra.
+---
+
+O texto, em Markdown.
+
+## Um subtítulo
+```
+
+- `titulo`, `data` (no formato `AAAA-MM-DD`) e `resumo` são obrigatórios; um valor com `:` vai entre aspas.
+- Um registro com data futura só aparece a partir do dia dele, em São Paulo.
+- O texto aceita o Markdown comum e mais tabelas, listas de tarefas e links soltos. O título já é o `h1` da página, então um `#` no texto vira `h2`. O código entre três crases, com a linguagem (` ```js `), sai colorido. HTML escrito no meio do texto aparece como texto.
+- Imagens ficam em `frontend/public/` e entram pelo caminho a partir da raiz (ex.: `/imagens/posts/primeira-trilha/foto.jpg`); a política de conteúdo do site não carrega imagens de outros endereços.
+
+O módulo `registros/lerRegistro` confere cada arquivo; um arquivo fora do formato faz os testes e o build falharem com o caminho dele e o que falta (o `npm run build` roda antes o `conferir-registros`, o teste que lê todos os arquivos). O `registros/registrosDados` lê as pastas (`import.meta.glob`).
+
+## Rotas
+
+| Rota | Tela |
+|---|---|
+| `/` | Página inicial |
+| `/posts` | Lista de Posts |
+| `/posts/<arquivo>` | Cada post |
+| `/shower-thought` | Lista de Shower thought |
+| `/shower-thought/<arquivo>` | Cada shower thought |
+| qualquer outra | Página não encontrada |
+
+Todas as páginas usam o mesmo layout (`compartilhado/layoutPrincipal`). Ao trocar de página por um link, a página vai para o topo; ao voltar pelo navegador, ele mesmo devolve a posição.
+
+## Publicação
+
+O site vai para a Vercel, com a pasta `frontend/` como raiz do projeto. O `npm run build` confere os arquivos dos registros e gera o site em `frontend/dist`.
+
+O endereço do site é a base do link canônico de cada página e da prévia de link. Ele vem do build: na Vercel, é o domínio de produção do projeto (`VERCEL_PROJECT_PRODUCTION_URL`, o mesmo também nas versões de prévia); fora dela, `http://localhost:5191`. O `vite.config.js` o entrega como `VITE_ENDERECO_DO_SITE` ao código (`compartilhado/enderecoDoSite`) e ao `index.html`, que traz os dados da página inicial (descrição, autor, link canônico e a prévia de link). Com um domínio próprio, basta marcá-lo como o de produção na Vercel.
+
+O `frontend/vercel.json` fixa o comando do build, serve as páginas sem o `.html` e sem a barra no fim, manda todo endereço que não é arquivo para o `index.html` (as rotas são do React) e põe os cabeçalhos de segurança (política de conteúdo, sem abrir em moldura e sem câmera, microfone ou localização). Nenhum endereço de fora é liberado.
+
+## Execução local
+
+Requer Node.js 24.15 ou mais novo e npm.
+
+```bash
+# Acerta este computador (aviso do git, versão do Node e dependências) e sobe o site em
+# http://localhost:5191
+npm run dev
+
+# Só o acerto, sem subir nada
+npm run preparar
+
+# O site como vai para a Vercel, em frontend/dist; e ele aberto em http://localhost:4173
+npm run build
+npm --prefix frontend run preview
+```
+
+O `npm run dev` instala as dependências de novo quando o `package-lock.json` mudou e avisa quando este computador está atrás, à frente ou separado do GitHub. A porta `5191` é só do Me; se estiver ocupada, o Vite para e avisa.
+
+## Validação
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+## Testes
+
+`npm run test`, na raiz, roda os testes do frontend (Vitest) e os dos scripts (`node --test scripts/*.test.mjs`).
+
+A cada envio para a `main` e em cada pull request, o GitHub Actions (`.github/workflows/validar.yml`) roda o lint, a checagem de tipos, os testes e o build. O resultado aparece na aba `Actions` e ao lado do commit.
+
+- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o rodapé; a lista, a seção da página inicial (os 5 mais recentes e o `Em breve.`), a lista por ano, o texto em Markdown (com o código colorido) e o anterior e o próximo; a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas.
+- **Scripts:** a versão do Node, a quebra de linha do `package-lock` e o aviso do git.
