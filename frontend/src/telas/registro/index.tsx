@@ -1,6 +1,6 @@
 // Tela de um registro (/posts/<slug> e /shower-thought/<slug>). So composicao: a barra de progresso
-// da leitura (so nesta tela), a flecha de volta para a lista da secao, o titulo, o resumo e a data, o texto e o anterior e o seguinte da secao. Um
-// endereco sem arquivo abre a pagina nao encontrada.
+// da leitura (so nesta tela), a flecha de volta para a lista da secao, o titulo, o resumo e a data, o
+// texto e o anterior e o seguinte da secao. Um endereco sem arquivo abre a pagina nao encontrada.
 import { useParams } from 'react-router-dom'
 import BarraDeProgresso from '../../componentes/compartilhado/barraDeProgresso'
 import CabecalhoPagina from '../../componentes/compartilhado/cabecalhoPagina'

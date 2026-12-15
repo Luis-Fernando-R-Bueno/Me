@@ -4,7 +4,7 @@ data: 2026-12-14
 resumo: Como nasceu a agenda de eventos de Tupã, o que ela faz e o que aprendi em um mês de desenvolvimento.
 ---
 
-O Divulga é a agenda de eventos de Tupã (SP). A ideia é simples: reunir num só lugar os shows, as feiras, os esportes, a fé e a cultura da cidade, e dar a quem organiza um lugar para divulgar o próprio evento.
+O [Divulga](https://divulga-tupa.vercel.app) é a agenda de eventos de Tupã (SP). A ideia é simples: reunir num só lugar os shows, as feiras, os esportes, a fé e a cultura da cidade, e dar a quem organiza um lugar para divulgar o próprio evento.
 
 ## O problema
 

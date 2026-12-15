@@ -9,9 +9,18 @@
   color: var(--muted);
 }
 
+/* As tabelas: o reset tira o espaco das celulas, e o texto de uma coluna colava no da seguinte. */
+.texto-registro th,
+.texto-registro td {
+  padding: 0.35rem 1.25rem 0.35rem 0;
+  text-align: left;
+}
+
 /* Os blocos de codigo no monokai, com ou sem linguagem. O espaco interno e o do pre (global.css),
    e nao o do tema. */
 .texto-registro pre {
+  /* O reset tira a margem do pre, e o bloco colava no texto de cima e no de baixo. */
+  margin: 1.5rem 0;
   background: #272822;
   color: #f8f8f2;
 }

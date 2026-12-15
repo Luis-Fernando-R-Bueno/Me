@@ -36,7 +36,7 @@ O site é só frontend, sem backend nem conta, e todas as páginas são pública
 - `rehype-highlight` e `highlight.js` para o destaque de código, no estilo monokai
 - ESLint 10 com `eslint-plugin-react-hooks` e `eslint-plugin-react-refresh`, lendo o TypeScript pelo parser do Babel
 - Vitest 5, com Testing Library e jsdom para as telas
-- CSS separado por tela e componente, com variáveis de tema em `estilos/global.css`
+- CSS separado por tela e componente, com o reset do Eric Meyer (v2.0) em `estilos/reset.css` e as variáveis de tema em `estilos/global.css`
 - Vercel para a publicação
 
 ## Estrutura
@@ -54,11 +54,11 @@ Me/
 │   │   │   ├── naoEncontrada/  o aviso da página não encontrada
 │   │   │   └── compartilhado/  layout, barra de progresso da leitura, cabeçalho, menu, rodapé, pular para o conteúdo, topo das páginas, dados e endereço do site, datas, descrição e link canônico de cada página e rolagem ao trocar de página
 │   │   ├── conteudo/           os registros: posts/ e shower-thought/, um arquivo Markdown cada
-│   │   ├── estilos/            tema e regras globais
+│   │   ├── estilos/            reset, tema e regras globais
 │   │   ├── telas/              inicio, secao, registro, sobreMim e naoEncontrada
 │   │   ├── App.tsx             rotas do site
 │   │   ├── configuracaoTestes.ts
-│   │   ├── main.tsx            CSS global e o App
+│   │   ├── main.tsx            reset, CSS global e o App
 │   │   └── rotas.ts            caminhos das rotas
 │   ├── eslint.config.js
 │   ├── index.html
@@ -83,7 +83,7 @@ Me/
 - Os caminhos das rotas ficam em `src/rotas.ts`; as seções, em `registros/secoesDados`, que também montam o menu e as rotas.
 - Os testes ficam ao lado do código: `index.test.ts` para funções puras (rodam no Node) e `index.test.tsx` para telas e componentes (pedem o jsdom no topo do arquivo). `describe`, `it` e `expect` são globais.
 - O título da aba é sempre `Luis Fernando Rodrigues Bueno` (`index.html`), em todas as páginas. O `useDadosPagina` troca, a cada página, só a descrição para buscadores e o link canônico.
-- O CSS global é importado no `main.tsx` antes do `App`, para o CSS de cada componente poder sobrescrevê-lo.
+- O `main.tsx` importa primeiro o `estilos/reset.css`, que zera os estilos padrão do navegador (margens, espaçamentos, bordas, marcadores das listas, aspas das citações e o tamanho e o peso das fontes), e depois o `estilos/global.css`, os dois antes do `App`, para o CSS de cada componente poder sobrescrevê-los.
 
 ## Tema visual
 

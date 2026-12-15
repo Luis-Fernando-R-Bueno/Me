@@ -10,4 +10,4 @@ A apostila funciona, mas pede duas coisas: conseguir uma e tê-la à mão todos 
 
 Daí veio a pergunta: e se as lições e as orações estivessem num site aberto, sem cadastro, que abre no celular onde a pessoa estiver?
 
-Foi assim que comecei o Consagra-te.
+Foi assim que comecei o [Consagra-te](https://consagrate.vercel.app).
