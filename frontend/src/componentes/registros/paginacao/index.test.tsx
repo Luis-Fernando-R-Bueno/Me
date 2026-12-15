@@ -35,4 +35,10 @@ describe('Paginacao', () => {
 
     expect(screen.getAllByRole('link')).toHaveLength(1)
   })
+
+  it('sem anterior nem seguinte, nao aparece', () => {
+    abrir(null, null)
+
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
 })

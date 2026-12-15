@@ -11,6 +11,7 @@
 - [Página inicial](#página-inicial)
 - [Listas de Posts e Shower thought](#listas-de-posts-e-shower-thought)
 - [Página de cada registro](#página-de-cada-registro)
+- [About me](#about-me)
 - [Página não encontrada](#página-não-encontrada)
 - [Registros em Markdown](#registros-em-markdown)
 - [Rotas](#rotas)
@@ -49,11 +50,12 @@ Me/
 │   │   ├── componentes/
 │   │   │   ├── inicio/         os textos e a apresentação da página inicial
 │   │   │   ├── registros/      as seções, a leitura dos arquivos, os registros publicados, a flecha de volta, a lista, a seção da página inicial, a lista por ano, a data, o texto em Markdown e o anterior e o próximo
+│   │   │   ├── sobreMim/       os textos da página About me
 │   │   │   ├── naoEncontrada/  o aviso da página não encontrada
-│   │   │   └── compartilhado/  layout, cabeçalho, menu, rodapé, pular para o conteúdo, topo das páginas, dados e endereço do site, datas, descrição e link canônico de cada página e rolagem ao trocar de página
+│   │   │   └── compartilhado/  layout, barra de progresso da leitura, cabeçalho, menu, rodapé, pular para o conteúdo, topo das páginas, dados e endereço do site, datas, descrição e link canônico de cada página e rolagem ao trocar de página
 │   │   ├── conteudo/           os registros: posts/ e shower-thought/, um arquivo Markdown cada
 │   │   ├── estilos/            tema e regras globais
-│   │   ├── telas/              inicio, secao, registro e naoEncontrada
+│   │   ├── telas/              inicio, secao, registro, sobreMim e naoEncontrada
 │   │   ├── App.tsx             rotas do site
 │   │   ├── configuracaoTestes.ts
 │   │   ├── main.tsx            CSS global e o App
@@ -98,17 +100,19 @@ Uma coluna de texto de até 42rem, centralizada, com tema claro e escuro conform
 
 O texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
 
+O navegador não mostra a barra de rolagem. Na página de cada post e de cada shower thought, uma faixa fina na cor de destaque, fixa no topo da janela, cresce conforme a página desce e mostra quanto falta da leitura. A página continua rolando pela roda do mouse, pelo toque e pelo teclado.
+
 Os links são sublinhados; o foco pelo teclado ganha o contorno na cor de destaque. O primeiro link da página, `Pular para o conteúdo`, só aparece com o foco do teclado e leva ao `main`.
 
 ## Cabeçalho e rodapé
 
-O cabeçalho, em todas as páginas, tem o nome do site (link para o início) e o menu `Posts` e `Shower thought`. Os dois itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
+O cabeçalho, em todas as páginas, tem o nome do site (link para o início) e o menu `Posts`, `Shower thought` e `About me`. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
 
 O rodapé tem `© <ano atual> Luis Fernando Rodrigues Bueno` e o link `GitHub`, sem sublinhado (o destaque aparece ao passar o mouse).
 
 ## Página inicial
 
-A apresentação (`Olá! Eu sou Luis Fernando Rodrigues Bueno.` e `Aqui eu publico posts e compartilho ideias.`) e uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
+A saudação `Olá! Eu sou Luis Fernando Rodrigues Bueno`, com o nome como link para o Instagram (parece texto comum e fica verde e sublinhado ao passar o mouse), e uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
 
 ## Listas de Posts e Shower thought
 
@@ -116,9 +120,13 @@ O título e a descrição da seção, e os registros agrupados por ano, do mais 
 
 ## Página de cada registro
 
-No topo, a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`). Depois, o título, o resumo, a data por extenso (`15 de dezembro de 2026`) e o texto. No fim, o anterior (`← Título`, o mais antigo) à esquerda e o seguinte (`Título →`, o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio. Um endereço sem arquivo abre a página não encontrada.
+No topo, a barra de progresso da leitura e a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`). Depois, o título, o resumo, a data por extenso (`15 de dezembro de 2026`) e o texto. No fim, o anterior (`← Título`, o mais antigo) à esquerda e o seguinte (`Título →`, o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio e, sem nenhum dos dois, essa parte não aparece. Um endereço sem arquivo abre a página não encontrada.
 
 Esta página é baixada só quando aberta, porque o Markdown e o destaque de código são a maior parte do JavaScript do site.
+
+## About me
+
+A apresentação de quem faz o site: o título `About me` e três parágrafos em inglês e, depois de uma linha, os mesmos em português (`sobreMim/sobreMimDados`). Cada versão vai marcada com o idioma (`lang`), para o leitor de tela pronunciar certo.
 
 ## Página não encontrada
 
@@ -158,6 +166,7 @@ O módulo `registros/lerRegistro` confere cada arquivo; um arquivo fora do forma
 | `/posts/<arquivo>` | Cada post |
 | `/shower-thought` | Lista de Shower thought |
 | `/shower-thought/<arquivo>` | Cada shower thought |
+| `/about-me` | About me |
 | qualquer outra | Página não encontrada |
 
 Todas as páginas usam o mesmo layout (`compartilhado/layoutPrincipal`). Ao trocar de página por um link, a página vai para o topo; ao voltar pelo navegador, ele mesmo devolve a posição.
@@ -204,5 +213,5 @@ npm run build
 
 A cada envio para a `main` e em cada pull request, o GitHub Actions (`.github/workflows/validar.yml`) roda o lint, a checagem de tipos, os testes e o build. O resultado aparece na aba `Actions` e ao lado do commit.
 
-- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o rodapé; a lista, a seção da página inicial (os 5 mais recentes e o `Em breve.`), a lista por ano, o texto em Markdown (com o código colorido) e o anterior e o próximo; a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas.
+- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o rodapé; a barra de progresso (quanto da página já passou); a lista, a seção da página inicial (os 5 mais recentes e o `Em breve.`), a lista por ano, o texto em Markdown (com o código colorido) e o anterior e o próximo (que some sem vizinhos); a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas.
 - **Scripts:** a versão do Node, a quebra de linha do `package-lock` e o aviso do git.

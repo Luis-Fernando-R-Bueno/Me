@@ -18,7 +18,7 @@ function abrir(endereco: string) {
 }
 
 describe('Registro', () => {
-  it.runIf(REGISTROS.length > 0)('mostra a flecha de volta, o titulo, o resumo, o texto e a navegacao', () => {
+  it.runIf(REGISTROS.length > 0)('mostra a flecha de volta, o titulo, o resumo e o texto', () => {
     const [registro] = REGISTROS
     const secao = secaoDoId(registro.secao)
     abrir(rotaDoRegistro(registro.secao, registro.slug))
@@ -26,7 +26,7 @@ describe('Registro', () => {
     expect(screen.getByRole('link', { name: `← ${secao.titulo}` })).toHaveAttribute('href', secao.rota)
     expect(screen.getByRole('heading', { level: 1, name: registro.titulo })).toBeInTheDocument()
     expect(screen.getByRole('article')).toHaveTextContent(registro.resumo)
-    expect(screen.getByRole('navigation', { name: 'Anterior e próximo' })).toBeInTheDocument()
+    expect(document.querySelector('.barra-de-progresso')).not.toBeNull()
   })
 
   it('um endereco sem arquivo abre a pagina nao encontrada', () => {

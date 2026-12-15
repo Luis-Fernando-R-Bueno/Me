@@ -6,6 +6,9 @@ export const ROTA_INICIO = '/'
 export const ROTA_POSTS = '/posts'
 export const ROTA_SHOWER_THOUGHT = '/shower-thought'
 
+// Quem faz o site.
+export const ROTA_SOBRE_MIM = '/about-me'
+
 export function rotaDoRegistro(secao: string, slug: string): string {
   return `/${secao}/${slug}`
 }

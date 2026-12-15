@@ -35,8 +35,15 @@
   box-sizing: border-box;
 }
 
+/* Sem a barra de rolagem do navegador: a barra de progresso, no topo, mostra quanto falta. A pagina
+   continua rolando pela roda do mouse, pelo toque e pelo teclado. */
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {

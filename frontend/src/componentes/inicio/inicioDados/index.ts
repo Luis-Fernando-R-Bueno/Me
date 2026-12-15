@@ -1,5 +1,2 @@
-// Os paragrafos da apresentacao, no topo da pagina inicial.
-export const PARAGRAFOS_DA_INTRODUCAO = [
-  'Olá! Eu sou Luis Fernando Rodrigues Bueno.',
-  'Aqui eu publico posts e compartilho ideias.',
-]
+// A saudacao no topo da pagina inicial, antes do nome (que leva ao Instagram).
+export const SAUDACAO_DA_INTRODUCAO = 'Olá! Eu sou'
