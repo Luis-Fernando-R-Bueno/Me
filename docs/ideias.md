@@ -9,4 +9,3 @@ Só o que ainda não foi feito ou decidido. Quando um item é concluído, ele sa
 ## Publicação
 
 - **Projeto na Vercel:** criar o projeto, com a pasta `frontend/` como raiz.
-- **Páginas geradas no build:** gerar um HTML por endereço, com a descrição, o link canônico e a prévia de link de cada página, para os posts e os shower thoughts aparecerem certos nas buscas e ao compartilhar.

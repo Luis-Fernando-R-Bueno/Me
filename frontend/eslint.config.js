@@ -21,7 +21,7 @@ function leitorTypeScript(plugins) {
 }
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'dist-ssr']),
   {
     files: ['**/*.{js,jsx}'],
     extends: regrasDoSite,
@@ -48,6 +48,12 @@ export default defineConfig([
   {
     files: ['**/*.tsx'],
     languageOptions: leitorTypeScript(['typescript', 'jsx']),
+  },
+  // A entrada do build das paginas so roda no Node, no build: nunca passa pela troca rapida do
+  // Vite (fast refresh), que pede arquivos so com componentes.
+  {
+    files: ['src/entradaServidor.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
   // Testes (Vitest): describe, it e expect sao globais.
   {

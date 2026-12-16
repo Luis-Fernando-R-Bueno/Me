@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "conferir-registros": "vitest run src/componentes/registros/registrosDados/index.test.ts",
-    "build": "npm run conferir-registros && vite build",
+    "build": "npm run conferir-registros && vite build --manifest && vite build --ssr src/entradaServidor.tsx --outDir dist-ssr && node gerarPaginas.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

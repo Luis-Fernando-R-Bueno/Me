@@ -16,6 +16,7 @@
 - [Registros em Markdown](#registros-em-markdown)
 - [Rotas](#rotas)
 - [Publicação](#publicação)
+- [Páginas geradas no build](#páginas-geradas-no-build)
 - [Execução local](#execução-local)
 - [Validação](#validação)
 - [Testes](#testes)
@@ -58,9 +59,12 @@ Me/
 │   │   ├── telas/              inicio, secao, registro, sobreMim e naoEncontrada
 │   │   ├── App.tsx             rotas do site
 │   │   ├── configuracaoTestes.ts
-│   │   ├── main.tsx            reset, CSS global e o App
+│   │   ├── entradaServidor.tsx o desenho de cada tela em HTML, no build
+│   │   ├── main.tsx            reset, CSS global e o App, assumindo a página gerada
+│   │   ├── paginas.ts          as páginas geradas no build, o sitemap.xml, o robots.txt e o llms.txt
 │   │   └── rotas.ts            caminhos das rotas
 │   ├── eslint.config.js
+│   ├── gerarPaginas.mjs        grava as páginas geradas em dist, depois do build
 │   ├── index.html
 │   ├── package.json
 │   ├── tsconfig.json
@@ -83,6 +87,7 @@ Me/
 - Os caminhos das rotas ficam em `src/rotas.ts`; as seções, em `registros/secoesDados`, que também montam o menu e as rotas.
 - Os testes ficam ao lado do código: `index.test.ts` para funções puras (rodam no Node) e `index.test.tsx` para telas e componentes (pedem o jsdom no topo do arquivo). `describe`, `it` e `expect` são globais.
 - O título da aba é sempre `Luis Fernando Rodrigues Bueno` (`index.html`), em todas as páginas. O `useDadosPagina` troca, a cada página, só a descrição para buscadores e o link canônico.
+- Tudo o que uma tela desenha precisa sair igual no build e no navegador (ver [Páginas geradas no build](#páginas-geradas-no-build)): o que depende do navegador (rolagem, tamanho da janela, armazenamento) fica em efeitos, que rodam só depois de o React assumir a página.
 - O `main.tsx` importa primeiro o `estilos/reset.css`, que zera os estilos padrão do navegador (margens, espaçamentos, bordas, marcadores das listas, aspas das citações e o tamanho e o peso das fontes), e depois o `estilos/global.css`, os dois antes do `App`, para o CSS de cada componente poder sobrescrevê-los.
 
 ## Tema visual
@@ -122,7 +127,7 @@ O título e a descrição da seção, e os registros agrupados por ano, do mais 
 
 No topo, a barra de progresso da leitura e a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`). Depois, o título, o resumo, a data por extenso (`15 de dezembro de 2026`) e o texto. No fim, o anterior (`← Título`, o mais antigo) à esquerda e o seguinte (`Título →`, o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio e, sem nenhum dos dois, essa parte não aparece. Um endereço sem arquivo abre a página não encontrada.
 
-Esta página é baixada só quando aberta, porque o Markdown e o destaque de código são a maior parte do JavaScript do site.
+O JavaScript desta página fica num arquivo à parte, porque o Markdown e o destaque de código são a maior parte do JavaScript do site: as outras páginas não o baixam, e a página gerada de cada registro já o pede, com o CSS dela, junto com o resto do site.
 
 ## About me
 
@@ -173,11 +178,24 @@ Todas as páginas usam o mesmo layout (`compartilhado/layoutPrincipal`). Ao troc
 
 ## Publicação
 
-O site vai para a Vercel, com a pasta `frontend/` como raiz do projeto. O `npm run build` confere os arquivos dos registros e gera o site em `frontend/dist`.
+O site vai para a Vercel, com a pasta `frontend/` como raiz do projeto. O `npm run build` confere os arquivos dos registros, gera o site em `frontend/dist` e grava nele uma página HTML para cada endereço (ver [Páginas geradas no build](#páginas-geradas-no-build)).
 
 O endereço do site é a base do link canônico de cada página e da prévia de link. Ele vem do build: na Vercel, é o domínio de produção do projeto (`VERCEL_PROJECT_PRODUCTION_URL`, o mesmo também nas versões de prévia); fora dela, `http://localhost:5191`. O `vite.config.js` o entrega como `VITE_ENDERECO_DO_SITE` ao código (`compartilhado/enderecoDoSite`) e ao `index.html`, que traz os dados da página inicial (descrição, autor, link canônico e a prévia de link). Com um domínio próprio, basta marcá-lo como o de produção na Vercel.
 
-O `frontend/vercel.json` fixa o comando do build, serve as páginas sem o `.html` e sem a barra no fim, manda todo endereço que não é arquivo para o `index.html` (as rotas são do React) e põe os cabeçalhos de segurança (política de conteúdo, sem abrir em moldura e sem câmera, microfone ou localização). Nenhum endereço de fora é liberado.
+O `frontend/vercel.json` fixa o comando do build, serve as páginas sem o `.html` e sem a barra no fim (`/posts` abre o `posts.html`) e põe os cabeçalhos de segurança (política de conteúdo, sem abrir em moldura e sem câmera, microfone ou localização). Nenhum endereço de fora é liberado.
+
+## Páginas geradas no build
+
+Cada endereço do site chega pronto em HTML, com o texto da tela, para quem não roda JavaScript (buscadores, prévias de link e ferramentas de IA) ler o site. Depois do build do site, o `npm run build` faz:
+
+1. `vite build --ssr src/entradaServidor.tsx --outDir dist-ssr`: o `entradaServidor.tsx` desenha cada tela em HTML, com o mesmo `App` do navegador. Ele usa o `prerender` do React, que espera a tela de registro, baixada à parte, e escreve o texto dela.
+2. `node gerarPaginas.mjs`: com o `dist/index.html` do build como modelo, grava em `dist` o HTML de cada página (`index.html`, `posts.html`, `posts/<arquivo>.html` etc.), a `404.html` (que a Vercel serve, com o status 404, em todo endereço que não existe), o `sitemap.xml`, o `robots.txt` e o `llms.txt`. O manifesto do build (`dist/.vite`), que diz os arquivos da tela de registro, sai de `dist` depois de lido.
+
+O `src/paginas.ts` diz as páginas e o que vai em cada uma. Cada página leva a própria descrição (a do site, a da seção, o resumo do registro ou a de About me), o link canônico e a prévia de link (`og:url`, `og:title` com o título da página e `og:description`); o título da aba fica o do site. A página não encontrada fica fora das buscas (`noindex`) e do sitemap. O sitemap traz a data de cada registro, e o `llms.txt` (https://llmstxt.org) descreve o site e lista as páginas e os registros, com o resumo de cada um.
+
+No navegador, o `main.tsx` assume a página gerada (`hydrateRoot`) em vez de desenhá-la de novo, quando o `data-rota` do `#root` é o endereço aberto. Na página não encontrada e no `npm run dev` (que não gera as páginas), desenha do zero. Na página de um registro, o resto da página responde logo, e o texto, já visível, passa a ser do React quando o JavaScript da tela chega.
+
+As páginas são o retrato do dia do build: um registro com data futura só ganha a página dele, e só entra nas listas geradas, num build a partir do dia dele. Até lá, o endereço dele abre a página não encontrada para quem não roda JavaScript, e o navegador mostra o registro.
 
 ## Execução local
 
@@ -191,7 +209,8 @@ npm run dev
 # Só o acerto, sem subir nada
 npm run preparar
 
-# O site como vai para a Vercel, em frontend/dist; e ele aberto em http://localhost:4173
+# O site como vai para a Vercel, em frontend/dist, com as páginas geradas; e ele aberto em
+# http://localhost:4173
 npm run build
 npm --prefix frontend run preview
 ```
@@ -213,5 +232,5 @@ npm run build
 
 A cada envio para a `main` e em cada pull request, o GitHub Actions (`.github/workflows/validar.yml`) roda o lint, a checagem de tipos, os testes e o build. O resultado aparece na aba `Actions` e ao lado do commit.
 
-- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o rodapé; a barra de progresso (quanto da página já passou); a lista, a seção da página inicial (os 5 mais recentes e o `Em breve.`), a lista por ano, o texto em Markdown (com o código colorido) e o anterior e o próximo (que some sem vizinhos); a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas.
+- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o rodapé; a barra de progresso (quanto da página já passou); a lista, a seção da página inicial (os 5 mais recentes e o `Em breve.`), a lista por ano, o texto em Markdown (com o código colorido) e o anterior e o próximo (que some sem vizinhos); a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas; as páginas geradas no build (a lista, o arquivo de cada uma, a descrição, o endereço e a prévia de link, a página não encontrada, o CSS e o JavaScript da tela de registro, o sitemap, o robots.txt e o llms.txt), o texto de cada tela no HTML e, para cada endereço, que o React assume a página gerada sem achar diferença entre o HTML e o que ele desenharia.
 - **Scripts:** a versão do Node, a quebra de linha do `package-lock` e o aviso do git.
