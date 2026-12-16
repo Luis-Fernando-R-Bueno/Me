@@ -5,7 +5,3 @@ Só o que ainda não foi feito ou decidido. Quando um item é concluído, ele sa
 ## Conteúdo
 
 - **Registros:** escrever os posts e os shower thoughts em `frontend/src/conteudo/posts/` e `frontend/src/conteudo/shower-thought/`.
-
-## Publicação
-
-- **Projeto na Vercel:** criar o projeto, com a pasta `frontend/` como raiz.
