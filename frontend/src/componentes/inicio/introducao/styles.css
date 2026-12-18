@@ -26,16 +26,11 @@
   font-size: 11.315cqi;
 }
 
-/* Neste tamanho, o nome ocupa a largura exata da coluna. O sublinhado aparece ao passar o mouse. */
+/* Neste tamanho, o nome ocupa a largura exata da coluna. */
 .introducao__nome {
   margin-left: -0.048em;
   color: var(--accent);
   font-size: 14.49cqi;
-  text-decoration: none;
-}
-
-.introducao__nome:hover {
-  text-decoration: underline;
 }
 
 /* O "!" e o "i" dividem o mesmo ponto: ele fica branco embaixo do "!", desce, fica verde em cima do

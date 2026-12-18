@@ -50,7 +50,7 @@ Me/
 ├── frontend/
 │   ├── src/
 │   │   ├── componentes/
-│   │   │   ├── inicio/         os textos e a apresentação da página inicial
+│   │   │   ├── inicio/         os textos, a apresentação e os perfis da página inicial
 │   │   │   ├── registros/      as seções, a leitura dos arquivos, os registros publicados, a flecha de volta, a lista, a seção da página inicial, a lista por ano, a data, o texto em Markdown e o anterior e o próximo
 │   │   │   ├── sobreMim/       os textos da página About me
 │   │   │   ├── naoEncontrada/  o aviso da página não encontrada
@@ -104,21 +104,21 @@ Uma coluna de texto de até 42rem, centralizada, com fundo preto, igual com o si
 | `--accent` | `#5fd0a5` | links, nome no topo, item ativo do menu, contorno de foco |
 | `--code-bg` | `#1c1f22` | fundo do código em linha |
 
-Só a apresentação da página inicial e o nome no topo das outras páginas usam a Tektur, de letras quadradas (`--font-destaque`). O resto do texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
+Só a apresentação da página inicial e o nome no topo das páginas usam a Tektur, de letras quadradas (`--font-destaque`). O resto do texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. No texto dos registros, os subtítulos, os negritos, os itálicos, os marcadores das listas e o espaço entre os parágrafos, que o reset tira, voltam pelo `textoRegistro/styles.css`. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
 
 O navegador não mostra a barra de rolagem. Na página de cada post e de cada shower thought, uma faixa fina na cor de destaque, fixa no topo da janela, cresce conforme a página desce e mostra quanto falta da leitura. A página continua rolando pela roda do mouse, pelo toque e pelo teclado.
 
-Os links são sublinhados; o foco pelo teclado ganha o contorno na cor de destaque. O primeiro link da página, `Pular para o conteúdo`, só aparece com o foco do teclado e leva ao `main`.
+Nenhum link é sublinhado: a cor de destaque mostra o link, que clareia ao passar o mouse. Os que levam para fora do site, nos perfis da página inicial e no texto dos registros, abrem em outra guia (`compartilhado/linkExterno`); os que levam a outra página do site abrem na mesma. O foco pelo teclado ganha o contorno na cor de destaque. O primeiro link da página, `Pular para o conteúdo`, só aparece com o foco do teclado e leva ao `main`.
 
 ## Cabeçalho e rodapé
 
-O cabeçalho, em todas as páginas, tem o nome `Luis Fernando`, na cor de destaque (link para o início), e o menu `Posts`, `Shower thought` e `About me`. Só na página inicial o nome não aparece, porque já vem em destaque na apresentação. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
+O cabeçalho, em todas as páginas, tem o nome `Luis Fernando`, na cor de destaque (link para o início), e o menu `Posts`, `Shower thought` e `About me`. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica na cor de destaque (`aria-current="page"`) na lista e em cada registro dela.
 
-O rodapé tem `© <ano atual> Luis Fernando Rodrigues Bueno` e o link `GitHub`, sem sublinhado (o destaque aparece ao passar o mouse).
+O rodapé tem `© <ano atual> Luis Fernando Rodrigues Bueno`, sem links.
 
 ## Página inicial
 
-Na fonte Tektur, a saudação `Olá! Eu sou`, quase branca (`#f0f6fc`), e, na linha de baixo, `Luis Fernando`, maior, na cor de destaque e na largura da coluna. O ponto do `!` fica bem acima do pingo do `i` de Luis, em qualquer largura de tela, e os dois são o mesmo: um ponto só sobe e desce entre eles, branco no `!` e verde no `i`, parando um pouco em cada um. Com o sistema pedindo menos movimento (`prefers-reduced-motion`), a frase fica parada, com os dois pontos. O nome é o link para o Instagram e fica sublinhado ao passar o mouse. Depois, uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
+Na fonte Tektur, a saudação `Olá! Eu sou`, quase branca (`#f0f6fc`), e, na linha de baixo, `Luis Fernando`, maior, na cor de destaque e na largura da coluna. O ponto do `!` fica bem acima do pingo do `i` de Luis, em qualquer largura de tela, e os dois são o mesmo: um ponto só sobe e desce entre eles, branco no `!` e verde no `i`, parando um pouco em cada um. Com o sistema pedindo menos movimento (`prefers-reduced-motion`), a frase fica parada, com os dois pontos. A frase é só texto, sem link. Embaixo dela, os perfis no Instagram e no GitHub, nessa ordem (`inicio/redesDados`), cada um com a logo da rede e o nome de usuário, em cinza (o destaque aparece ao passar o mouse). Depois, uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
 
 ## Listas de Posts e Shower thought
 
@@ -126,7 +126,7 @@ O título e a descrição da seção, e os registros agrupados por ano, do mais 
 
 ## Página de cada registro
 
-No topo, a barra de progresso da leitura e a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`). Depois, o título, o resumo, a data por extenso (`15 de dezembro de 2026`) e o texto. No fim, o anterior (`← Título`, o mais antigo) à esquerda e o seguinte (`Título →`, o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio e, sem nenhum dos dois, essa parte não aparece. Um endereço sem arquivo abre a página não encontrada.
+No topo, a barra de progresso da leitura e a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`). Depois, o título, o resumo, a data por extenso (`15 de dezembro de 2026`) e o texto. No fim, o anterior (`← Título`, o mais antigo) à esquerda e o seguinte (`Título →`, o mais novo) à direita, na mesma seção e por data, cada um na sua metade da largura; o lado sem vizinho fica vazio e, sem nenhum dos dois, essa parte não aparece. Um endereço sem arquivo abre a página não encontrada.
 
 O JavaScript desta página fica num arquivo à parte, porque o Markdown e o destaque de código são a maior parte do JavaScript do site: as outras páginas não o baixam, e a página gerada de cada registro já o pede, com o CSS dela, junto com o resto do site.
 

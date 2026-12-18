@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import Inicio from '.'
 
 describe('Inicio', () => {
-  it('mostra a saudacao com o nome levando ao Instagram, sem ponto final, e as secoes', () => {
+  it('mostra a saudacao com o nome, sem link e sem ponto final, e as secoes', () => {
     const { container } = render(
       <MemoryRouter>
         <Inicio />
@@ -13,10 +13,7 @@ describe('Inicio', () => {
 
     const apresentacao = container.querySelector('.introducao')
     expect(apresentacao).toHaveTextContent(/^Olá! Eu sou Luis Fernando$/)
-    expect(screen.getByRole('link', { name: 'Luis Fernando' })).toHaveAttribute(
-      'href',
-      'https://www.instagram.com/luisnanddo',
-    )
+    expect(apresentacao?.querySelector('a')).toBeNull()
     expect(screen.queryByText(/Aqui eu publico/)).toBeNull()
     expect(screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)).toEqual([
       'Posts',

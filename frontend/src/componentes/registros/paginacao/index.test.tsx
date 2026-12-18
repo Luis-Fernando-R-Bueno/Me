@@ -26,8 +26,8 @@ describe('Paginacao', () => {
     abrir(registro('velho', 'Velho'), registro('novo', 'Novo'))
 
     expect(screen.getByRole('navigation', { name: 'Anterior e próximo' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Velho' })).toHaveAttribute('rel', 'prev')
-    expect(screen.getByRole('link', { name: 'Novo →' })).toHaveAttribute('href', '/posts/novo')
+    expect(screen.getByRole('link', { name: /^←\sVelho$/ })).toHaveAttribute('rel', 'prev')
+    expect(screen.getByRole('link', { name: /^Novo\s→$/ })).toHaveAttribute('href', '/posts/novo')
   })
 
   it('o lado sem vizinho fica vazio', () => {

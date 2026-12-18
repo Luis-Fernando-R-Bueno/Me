@@ -3,7 +3,7 @@
    componente dela. */
 
 /* A Tektur, de letras quadradas, so para a frase de abertura da pagina inicial e o nome no topo das
-   outras. Vem do proprio site (pacote @fontsource/tektur), so no peso 700. O block segura o
+   paginas. Vem do proprio site (pacote @fontsource/tektur), so no peso 700. O block segura o
    texto ate a fonte chegar, em vez de mostra-lo antes em outra letra: a frase de abertura sairia do
    alinhamento. */
 @font-face {
@@ -61,13 +61,15 @@ body {
   line-height: 1.7;
 }
 
+/* Nenhum link do site e sublinhado: a cor de destaque e que mostra o link. */
 a {
   color: var(--accent);
-  text-underline-offset: 0.18em;
+  text-decoration: none;
 }
 
-a:hover {
-  text-decoration-thickness: 2px;
+/* O where deixa a regra fraca, para nao passar por cima dos links que tem cor propria. */
+a:where(:hover) {
+  color: var(--text);
 }
 
 :focus-visible {

@@ -1,5 +1,71 @@
+/* O reset tira as margens, os marcadores das listas, o negrito e o tamanho dos titulos. Aqui eles
+   voltam, so no texto dos registros. */
+.texto-registro {
+  overflow-wrap: break-word;
+}
+
+.texto-registro p,
+.texto-registro ul,
+.texto-registro ol {
+  margin: 1.15rem 0;
+}
+
+.texto-registro h2,
+.texto-registro h3,
+.texto-registro h4 {
+  margin: 2rem 0 0.75rem;
+  font-weight: 700;
+}
+
 .texto-registro h2 {
-  margin-top: 2.5rem;
+  margin-top: 2.75rem;
+  font-size: 1.45rem;
+}
+
+.texto-registro h3 {
+  font-size: 1.2rem;
+}
+
+.texto-registro strong,
+.texto-registro th {
+  font-weight: 700;
+}
+
+.texto-registro em {
+  font-style: italic;
+}
+
+.texto-registro ul,
+.texto-registro ol {
+  padding-left: 1.5rem;
+}
+
+.texto-registro ul {
+  list-style: disc;
+}
+
+.texto-registro ol {
+  list-style: decimal;
+}
+
+.texto-registro li {
+  margin: 0.4rem 0;
+}
+
+.texto-registro li::marker {
+  color: var(--muted);
+}
+
+/* Uma lista dentro de outra fica junto do item dela. */
+.texto-registro li > ul,
+.texto-registro li > ol {
+  margin: 0.4rem 0;
+}
+
+/* Nas listas de tarefas, a caixinha ja e o marcador. */
+.texto-registro .contains-task-list {
+  padding-left: 0;
+  list-style: none;
 }
 
 .texto-registro blockquote {
@@ -10,10 +76,16 @@
 }
 
 /* As tabelas: o reset tira o espaco das celulas, e o texto de uma coluna colava no da seguinte. */
+.texto-registro table {
+  margin: 1.5rem 0;
+}
+
 .texto-registro th,
 .texto-registro td {
-  padding: 0.35rem 1.25rem 0.35rem 0;
+  padding: 0.5rem 1.25rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
   text-align: left;
+  vertical-align: top;
 }
 
 /* Os blocos de codigo no monokai, com ou sem linguagem. O espaco interno e o do pre (global.css),
@@ -28,4 +100,15 @@
 .texto-registro pre code.hljs {
   padding: 0;
   background: none;
+}
+
+/* O comeco e o fim do texto nao somam margem com o que vem antes e depois. */
+.texto-registro > :first-child,
+.texto-registro blockquote > :first-child {
+  margin-top: 0;
+}
+
+.texto-registro > :last-child,
+.texto-registro blockquote > :last-child {
+  margin-bottom: 0;
 }

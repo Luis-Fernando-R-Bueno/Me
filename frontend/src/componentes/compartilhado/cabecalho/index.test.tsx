@@ -16,7 +16,7 @@ const menu = () => within(screen.getByRole('navigation', { name: 'Principal' }))
 
 describe('Cabecalho', () => {
   it('leva o nome ao inicio e mostra Posts, Shower thought e About me', () => {
-    abrir('/about-me')
+    abrir('/')
 
     expect(screen.getByRole('link', { name: 'Luis Fernando' })).toHaveAttribute('href', ROTA_INICIO)
     expect(menu().getAllByRole('link').map((link) => link.textContent)).toEqual([
@@ -24,13 +24,6 @@ describe('Cabecalho', () => {
       'Shower thought',
       'About me',
     ])
-  })
-
-  it('na pagina inicial, mostra so o menu, sem o nome e sem item marcado', () => {
-    abrir('/')
-
-    expect(screen.queryByRole('link', { name: 'Luis Fernando' })).toBeNull()
-    expect(menu().getAllByRole('link')).toHaveLength(3)
     expect(menu().queryByRole('link', { current: 'page' })).toBeNull()
   })
 

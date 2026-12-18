@@ -1,8 +1,9 @@
+/* Cada lado fica com metade da largura, na mesma linha: um titulo longo quebra dentro da sua metade, em
+   vez de empurrar o outro para baixo. */
 .paginacao {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
   margin-top: 3rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
@@ -12,6 +13,5 @@
 }
 
 .paginacao div:last-child {
-  margin-left: auto;
   text-align: right;
 }

@@ -12,6 +12,14 @@ describe('TextoRegistro', () => {
     expect(screen.getByRole('table')).toBeInTheDocument()
   })
 
+  it('abre em outra guia so os links para fora do site', () => {
+    render(<TextoRegistro texto={'[Fora](https://exemplo.com) e [dentro](/posts)'} />)
+
+    expect(screen.getByRole('link', { name: 'Fora' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'Fora' })).toHaveAttribute('rel', 'noopener')
+    expect(screen.getByRole('link', { name: 'dentro' })).not.toHaveAttribute('target')
+  })
+
   it('colore o codigo com linguagem', () => {
     const { container } = render(<TextoRegistro texto={'```js\nconst a = 1\n```'} />)
 

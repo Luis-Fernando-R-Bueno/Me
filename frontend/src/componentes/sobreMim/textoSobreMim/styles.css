@@ -1,0 +1,5 @@
+/* O reset tira a margem dos paragrafos, e eles ficavam colados. O espaco e o mesmo do texto dos
+   registros. */
+.texto-sobre-mim p + p {
+  margin-top: 1.15rem;
+}

@@ -1,0 +1,28 @@
+.redes-sociais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+/* Em cinza, como o menu: o destaque aparece ao passar o mouse. */
+.redes-sociais a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+}
+
+.redes-sociais a:hover {
+  color: var(--accent);
+}
+
+/* A logo na cor do texto do link, tambem ao passar o mouse. */
+.redes-sociais svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: currentColor;
+}
