@@ -1,30 +1,33 @@
-/* Tema do site. Para mudar as cores, edite as variaveis em :root (tema claro) e no bloco
-   @media (prefers-color-scheme: dark) (tema escuro). O CSS de cada parte da pagina fica ao lado
-   do componente dela. */
+/* Tema do site: fundo preto, igual em todo computador, com o sistema no claro ou no escuro. Para
+   mudar as cores, edite as variaveis em :root. O CSS de cada parte da pagina fica ao lado do
+   componente dela. */
+
+/* A Tektur, de letras quadradas, para os destaques da pagina inicial. Vem do proprio site (pacote
+   @fontsource/tektur), so no peso 700. O block segura o texto ate a fonte chegar, em vez de
+   mostra-lo antes em outra letra: a frase de abertura sairia do alinhamento. */
+@font-face {
+  font-family: 'Tektur';
+  font-weight: 700;
+  font-display: block;
+  src: url('@fontsource/tektur/files/tektur-latin-700-normal.woff2') format('woff2');
+}
+
 :root {
-  --bg: #fcfcfb;
-  --text: #1f2328;
-  --muted: #5f646b;
-  --rule: #e3e3df;
-  --accent: #0b6e4f;
-  --code-bg: #f1f1ee;
+  --bg: #000;
+  --text: #e6e6e3;
+  --muted: #9ba0a6;
+  --rule: #2a2e32;
+  --accent: #5fd0a5;
+  --code-bg: #1c1f22;
 
   --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
+  /* Sempre com font-weight: 700, o unico peso que vem com o site. */
+  --font-destaque: 'Tektur', var(--font-text);
+
   /* Largura maxima da coluna de texto. */
   --measure: 42rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121416;
-    --text: #e6e6e3;
-    --muted: #9ba0a6;
-    --rule: #2a2e32;
-    --accent: #5fd0a5;
-    --code-bg: #1c1f22;
-  }
 }
 
 /* --- Base ---------------------------------------------------------------- */

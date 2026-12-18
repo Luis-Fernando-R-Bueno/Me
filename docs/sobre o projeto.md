@@ -25,7 +25,7 @@
 
 Me é o site pessoal de Luis Fernando Rodrigues Bueno, com duas seções: **Posts** (textos sobre o que ele está desenvolvendo e aprendendo) e **Shower thought** (ideias, anotações e reflexões curtas). Cada post ou shower thought é um registro, escrito num arquivo Markdown.
 
-O site é só frontend, sem backend nem conta, e todas as páginas são públicas. Não usa fontes externas nem imagens próprias.
+O site é só frontend, sem backend nem conta, e todas as páginas são públicas. Não usa imagens próprias, e a única fonte que não é a do sistema, a dos destaques da página inicial, vem do próprio site.
 
 ## Tecnologias
 
@@ -37,6 +37,7 @@ O site é só frontend, sem backend nem conta, e todas as páginas são pública
 - `rehype-highlight` e `highlight.js` para o destaque de código, no estilo monokai
 - ESLint 10 com `eslint-plugin-react-hooks` e `eslint-plugin-react-refresh`, lendo o TypeScript pelo parser do Babel
 - Vitest 5, com Testing Library e jsdom para as telas
+- `@fontsource/tektur` para a fonte dos destaques da página inicial
 - CSS separado por tela e componente, com o reset do Eric Meyer (v2.0) em `estilos/reset.css` e as variáveis de tema em `estilos/global.css`
 - Vercel para a publicação
 
@@ -92,18 +93,18 @@ Me/
 
 ## Tema visual
 
-Uma coluna de texto de até 42rem, centralizada, com tema claro e escuro conforme o sistema (`prefers-color-scheme`). As cores ficam nas variáveis de `estilos/global.css`:
+Uma coluna de texto de até 42rem, centralizada, com fundo preto, igual com o sistema no claro ou no escuro. As cores ficam nas variáveis de `estilos/global.css`:
 
-| Variável | Tema claro | Tema escuro | Uso |
-|---|---|---|---|
-| `--bg` | `#fcfcfb` | `#121416` | fundo |
-| `--text` | `#1f2328` | `#e6e6e3` | texto, nome no topo, títulos das seções da página inicial |
-| `--muted` | `#5f646b` | `#9ba0a6` | menu, datas, anos, descrições, citações, rodapé, avisos |
-| `--rule` | `#e3e3df` | `#2a2e32` | linhas divisórias e bordas |
-| `--accent` | `#0b6e4f` | `#5fd0a5` | links, item ativo do menu, contorno de foco |
-| `--code-bg` | `#f1f1ee` | `#1c1f22` | fundo do código em linha |
+| Variável | Cor | Uso |
+|---|---|---|
+| `--bg` | `#000` | fundo |
+| `--text` | `#e6e6e3` | texto, nome no topo, títulos das seções da página inicial |
+| `--muted` | `#9ba0a6` | menu, datas, anos, descrições, citações, rodapé, avisos |
+| `--rule` | `#2a2e32` | linhas divisórias e bordas |
+| `--accent` | `#5fd0a5` | links, item ativo do menu, contorno de foco |
+| `--code-bg` | `#1c1f22` | fundo do código em linha |
 
-O texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
+A apresentação e os títulos das seções da página inicial usam a Tektur, de letras quadradas (`--font-destaque`). O resto do texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
 
 O navegador não mostra a barra de rolagem. Na página de cada post e de cada shower thought, uma faixa fina na cor de destaque, fixa no topo da janela, cresce conforme a página desce e mostra quanto falta da leitura. A página continua rolando pela roda do mouse, pelo toque e pelo teclado.
 
@@ -111,13 +112,13 @@ Os links são sublinhados; o foco pelo teclado ganha o contorno na cor de destaq
 
 ## Cabeçalho e rodapé
 
-O cabeçalho, em todas as páginas, tem o nome do site (link para o início) e o menu `Posts`, `Shower thought` e `About me`. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
+O cabeçalho, em todas as páginas, tem o nome `Luis Fernando` (link para o início) e o menu `Posts`, `Shower thought` e `About me`. Só na página inicial o nome não aparece, porque já vem em destaque na apresentação. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
 
 O rodapé tem `© <ano atual> Luis Fernando Rodrigues Bueno` e o link `GitHub`, sem sublinhado (o destaque aparece ao passar o mouse).
 
 ## Página inicial
 
-A saudação `Olá! Eu sou Luis Fernando Rodrigues Bueno`, com o nome como link para o Instagram (parece texto comum e fica verde e sublinhado ao passar o mouse), e uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
+Na fonte Tektur, a saudação `Olá! Eu sou`, quase branca (`#f0f6fc`), e, na linha de baixo, `Luis Fernando`, maior, na cor de destaque e na largura da coluna. O ponto do `!` fica bem acima do pingo do `i` de Luis, em qualquer largura de tela, e os dois são o mesmo: um ponto só sobe e desce entre eles, branco no `!` e verde no `i`, parando um pouco em cada um. Com o sistema pedindo menos movimento (`prefers-reduced-motion`), a frase fica parada, com os dois pontos. O nome é o link para o Instagram e fica sublinhado ao passar o mouse. Depois, uma seção para Posts e outra para Shower thought, nessa ordem. Cada seção tem o título com o link para a lista, os 5 registros mais recentes e o `Ver tudo →`; sem nada publicado, `Em breve.`.
 
 ## Listas de Posts e Shower thought
 

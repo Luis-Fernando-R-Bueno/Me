@@ -12,8 +12,8 @@ describe('Inicio', () => {
     )
 
     const apresentacao = container.querySelector('.introducao')
-    expect(apresentacao).toHaveTextContent(/^Olá! Eu sou Luis Fernando Rodrigues Bueno$/)
-    expect(screen.getByRole('link', { name: 'Luis Fernando Rodrigues Bueno' })).toHaveAttribute(
+    expect(apresentacao).toHaveTextContent(/^Olá! Eu sou Luis Fernando$/)
+    expect(screen.getByRole('link', { name: 'Luis Fernando' })).toHaveAttribute(
       'href',
       'https://www.instagram.com/luisnanddo',
     )
