@@ -93,7 +93,7 @@ Me/
 
 ## Tema visual
 
-Uma coluna de texto de até 42rem, centralizada, com fundo preto, igual com o sistema no claro ou no escuro. As cores ficam nas variáveis de `estilos/global.css`:
+Uma coluna de texto de até 50rem (800px), centralizada, com fundo preto, igual com o sistema no claro ou no escuro. As cores ficam nas variáveis de `estilos/global.css`:
 
 | Variável | Cor | Uso |
 |---|---|---|

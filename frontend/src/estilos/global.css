@@ -28,7 +28,7 @@
   --font-destaque: 'Tektur', var(--font-text);
 
   /* Largura maxima da coluna de texto. */
-  --measure: 42rem;
+  --measure: 50rem;
 }
 
 /* --- Base ---------------------------------------------------------------- */
