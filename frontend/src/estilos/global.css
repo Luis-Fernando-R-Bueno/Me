@@ -2,9 +2,10 @@
    mudar as cores, edite as variaveis em :root. O CSS de cada parte da pagina fica ao lado do
    componente dela. */
 
-/* A Tektur, de letras quadradas, para os destaques da pagina inicial. Vem do proprio site (pacote
-   @fontsource/tektur), so no peso 700. O block segura o texto ate a fonte chegar, em vez de
-   mostra-lo antes em outra letra: a frase de abertura sairia do alinhamento. */
+/* A Tektur, de letras quadradas, so para a frase de abertura da pagina inicial e o nome no topo das
+   outras. Vem do proprio site (pacote @fontsource/tektur), so no peso 700. O block segura o
+   texto ate a fonte chegar, em vez de mostra-lo antes em outra letra: a frase de abertura sairia do
+   alinhamento. */
 @font-face {
   font-family: 'Tektur';
   font-weight: 700;

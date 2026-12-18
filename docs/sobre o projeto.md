@@ -25,7 +25,7 @@
 
 Me é o site pessoal de Luis Fernando Rodrigues Bueno, com duas seções: **Posts** (textos sobre o que ele está desenvolvendo e aprendendo) e **Shower thought** (ideias, anotações e reflexões curtas). Cada post ou shower thought é um registro, escrito num arquivo Markdown.
 
-O site é só frontend, sem backend nem conta, e todas as páginas são públicas. Não usa imagens próprias, e a única fonte que não é a do sistema, a dos destaques da página inicial, vem do próprio site.
+O site é só frontend, sem backend nem conta, e todas as páginas são públicas. Não usa imagens próprias, e a única fonte que não é a do sistema, a do nome em destaque, vem do próprio site.
 
 ## Tecnologias
 
@@ -37,7 +37,7 @@ O site é só frontend, sem backend nem conta, e todas as páginas são pública
 - `rehype-highlight` e `highlight.js` para o destaque de código, no estilo monokai
 - ESLint 10 com `eslint-plugin-react-hooks` e `eslint-plugin-react-refresh`, lendo o TypeScript pelo parser do Babel
 - Vitest 5, com Testing Library e jsdom para as telas
-- `@fontsource/tektur` para a fonte dos destaques da página inicial
+- `@fontsource/tektur` para a fonte do nome em destaque
 - CSS separado por tela e componente, com o reset do Eric Meyer (v2.0) em `estilos/reset.css` e as variáveis de tema em `estilos/global.css`
 - Vercel para a publicação
 
@@ -98,13 +98,13 @@ Uma coluna de texto de até 42rem, centralizada, com fundo preto, igual com o si
 | Variável | Cor | Uso |
 |---|---|---|
 | `--bg` | `#000` | fundo |
-| `--text` | `#e6e6e3` | texto, nome no topo, títulos das seções da página inicial |
+| `--text` | `#e6e6e3` | texto, títulos das seções da página inicial |
 | `--muted` | `#9ba0a6` | menu, datas, anos, descrições, citações, rodapé, avisos |
 | `--rule` | `#2a2e32` | linhas divisórias e bordas |
-| `--accent` | `#5fd0a5` | links, item ativo do menu, contorno de foco |
+| `--accent` | `#5fd0a5` | links, nome no topo, item ativo do menu, contorno de foco |
 | `--code-bg` | `#1c1f22` | fundo do código em linha |
 
-A apresentação e os títulos das seções da página inicial usam a Tektur, de letras quadradas (`--font-destaque`). O resto do texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
+Só a apresentação da página inicial e o nome no topo das outras páginas usam a Tektur, de letras quadradas (`--font-destaque`). O resto do texto usa as fontes do sistema, e o menu, as datas, os anos, o anterior e o próximo, os avisos e o rodapé usam a fonte monoespaçada do sistema. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem. No celular (abaixo de 34rem), a data dos itens das listas fica acima do título.
 
 O navegador não mostra a barra de rolagem. Na página de cada post e de cada shower thought, uma faixa fina na cor de destaque, fixa no topo da janela, cresce conforme a página desce e mostra quanto falta da leitura. A página continua rolando pela roda do mouse, pelo toque e pelo teclado.
 
@@ -112,7 +112,7 @@ Os links são sublinhados; o foco pelo teclado ganha o contorno na cor de destaq
 
 ## Cabeçalho e rodapé
 
-O cabeçalho, em todas as páginas, tem o nome `Luis Fernando` (link para o início) e o menu `Posts`, `Shower thought` e `About me`. Só na página inicial o nome não aparece, porque já vem em destaque na apresentação. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
+O cabeçalho, em todas as páginas, tem o nome `Luis Fernando`, na cor de destaque (link para o início), e o menu `Posts`, `Shower thought` e `About me`. Só na página inicial o nome não aparece, porque já vem em destaque na apresentação. Os itens ficam bem separados, para não se lerem como uma frase só. O item da seção atual fica marcado (`aria-current="page"`) na lista e em cada registro dela.
 
 O rodapé tem `© <ano atual> Luis Fernando Rodrigues Bueno` e o link `GitHub`, sem sublinhado (o destaque aparece ao passar o mouse).
 

@@ -9,7 +9,8 @@
 }
 
 .cabecalho__nome {
-  color: var(--text);
+  color: var(--accent);
+  font-family: var(--font-destaque);
   font-weight: 700;
   text-decoration: none;
 }
@@ -18,7 +19,7 @@
    mais estreitas, nas outras paginas o menu desce para baixo do nome, a esquerda, e aqui ele tambem
    fica a esquerda. A altura da linha e a do nome (a letra e a linha do body, no global.css), para
    o topo nao mudar de altura ao trocar de pagina. */
-@media (min-width: 28rem) {
+@media (min-width: 28.5rem) {
   .cabecalho nav:only-child {
     margin-left: auto;
     line-height: calc(1.0625rem * 1.7);
