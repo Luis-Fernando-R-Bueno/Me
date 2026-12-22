@@ -1,0 +1,50 @@
+/* Redondo, do tamanho dos botoes das redes fechados, com contorno fino que escurece no hover, sem
+   subir como os outros botoes (igual as redes). Os dois icones ficam um sobre o outro, e
+   so o do tema em uso aparece: a lua no claro, o sol no escuro, que entra girando. */
+.botao-tema {
+  /* Uma celula de 32px, como o circulo da logo das redes, com o mesmo espaco e a mesma borda. */
+  display: inline-grid;
+  grid-template: 32px / 32px;
+  place-items: center;
+  min-height: 0;
+  padding: 3.5px;
+  border-color: var(--color-border);
+  /* O fundo da pagina, como as redes, e nao o cinza que o navegador da a todo <button>. */
+  background: var(--color-background);
+  color: var(--color-text);
+  transition: border-color 0.15s ease;
+}
+
+.botao.botao-tema:hover {
+  border-color: var(--color-text);
+  transform: none;
+}
+
+.botao-tema__icone {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.2s ease,
+    transform 0.35s ease;
+}
+
+.botao-tema__sol {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+:root.tema-escuro .botao-tema__lua {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+:root.tema-escuro .botao-tema__sol {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-tema,
+  .botao-tema__icone {
+    transition: none;
+  }
+}

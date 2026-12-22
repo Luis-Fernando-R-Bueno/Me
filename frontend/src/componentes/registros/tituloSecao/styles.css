@@ -17,4 +17,5 @@
   height: 40px;
   border-radius: 12px;
   background: var(--cor-bloco);
+  color: var(--color-sobre-bloco);
 }

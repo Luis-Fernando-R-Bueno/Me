@@ -1,5 +1,5 @@
 /* Tema do site, no visual do Divulga: fundo branco, texto quase preto, blocos de cor saturada e a
-   fonte Inter Tight. Para mudar as cores, edite as variaveis em :root. O CSS de cada parte da pagina
+   fonte Inter Tight, e o tema escuro (:root.tema-escuro). Para mudar as cores, edite as variaveis. O CSS de cada parte da pagina
    fica ao lado do componente dela. */
 
 :root {
@@ -16,6 +16,8 @@
   --color-focus: #5b3df5;
   /* Fundo do menu fixo, quase opaco, para o conteudo passar desfocado por baixo. */
   --color-menu-fundo: rgba(255, 255, 255, 0.88);
+  /* Texto e icones sobre os blocos de cor (lima, ceu...): escuro nos dois temas. */
+  --color-sobre-bloco: #111111;
 
   /* Cores dos blocos (cartoes e icones), aplicadas pelas classes .cor-* abaixo. */
   --color-lima: #d6f45b;
@@ -37,6 +39,26 @@
   --fonte-codigo: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
   color-scheme: light;
+}
+
+/* Tema escuro, o mesmo do Divulga (na tela dos planos dele). A classe vem do public/tema.js, antes de
+   a pagina aparecer, e do botao do topo (compartilhado/botaoTema, com compartilhado/temaDoSite). Troca
+   so as cores de base; o resto do site acompanha, porque usa estas variaveis. As cores dos blocos
+   continuam as mesmas. */
+:root.tema-escuro {
+  --color-background: #0f0f0f;
+  --color-surface-subtle: #1a1a19;
+  --color-text: #f7f7f2;
+  --color-text-muted: #b0b0aa;
+  --color-border: #2c2c2a;
+  --color-border-strong: #77776f;
+  --color-inverse: #f7f7f2;
+  --color-on-inverse: #111111;
+  --color-on-inverse-muted: rgba(17, 17, 17, 0.72);
+  --color-focus: #b9a8ff;
+  --color-menu-fundo: rgba(15, 15, 15, 0.88);
+
+  color-scheme: dark;
 }
 
 /* --- Base ---------------------------------------------------------------- */

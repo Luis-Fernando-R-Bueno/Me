@@ -38,6 +38,15 @@ describe('Cabecalho', () => {
     expect([instagram, github].every((link) => link.getAttribute('target') === '_blank')).toBe(true)
   })
 
+  it('poe o botao do modo escuro ao lado do GitHub', () => {
+    abrir('/')
+
+    const github = screen.getByRole('link', { name: 'GitHub' })
+    const botao = screen.getByRole('button', { name: 'Modo escuro' })
+    expect(github.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(github.parentElement).toBe(botao.parentElement)
+  })
+
   it('marca a secao na lista e em cada registro dela', () => {
     abrir('/shower-thought')
     expect(menu().getByRole('link', { current: 'page' })).toHaveTextContent('Shower thought')

@@ -46,7 +46,7 @@
   height: 30px;
   border-radius: 9px;
   background: var(--cor-bloco);
-  color: var(--color-text);
+  color: var(--color-sobre-bloco);
   transform: rotate(-6deg);
 }
 

@@ -24,7 +24,10 @@ describe('Registro', () => {
     abrir(rotaDoRegistro(registro.secao, registro.slug))
 
     expect(screen.getByRole('link', { name: secao.titulo })).toHaveAttribute('href', secao.rota)
-    expect(screen.getByRole('heading', { level: 1, name: registro.titulo })).toBeInTheDocument()
+    const titulo = screen.getByRole('heading', { level: 1, name: registro.titulo })
+    // O titulo de um registro fica parado: e texto comum, sem as letras que rolam (tituloAnimado).
+    expect(titulo).toHaveTextContent(registro.titulo)
+    expect(titulo.querySelector('.titulo-animado')).toBeNull()
     expect(screen.getByRole('article')).toHaveTextContent(registro.resumo)
     expect(document.querySelector('.barra-de-progresso')).not.toBeNull()
   })

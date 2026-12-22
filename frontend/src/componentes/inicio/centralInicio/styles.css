@@ -40,6 +40,7 @@
   margin-bottom: 10px;
   border-radius: 14px;
   background: var(--cor-bloco);
+  color: var(--color-sobre-bloco);
   transform: rotate(-6deg);
 }
 

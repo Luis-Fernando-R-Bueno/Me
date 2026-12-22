@@ -63,10 +63,88 @@
   gap: 8px;
 }
 
+/* Como o Minha Conta do Divulga: redondo, com contorno fino e so a logo num circulo, que abre para a
+   esquerda (o botao fica alinhado pela direita) e mostra o nome e a seta. A borda escurece no hover. */
 .cabecalho__rede {
-  min-height: 42px;
-  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  /* Sem altura fixa: o circulo, o espaco e a borda dao o tamanho, para o botao fechado ficar redondo
+     tambem onde o navegador desenha a borda de 1,5px com 1px. */
+  padding: 3.5px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--raio-pilula);
+  background: var(--color-background);
+  color: var(--color-text);
   font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.cabecalho__rede:hover {
+  border-color: var(--color-text);
+}
+
+/* Tema claro: o Instagram todo branco, com a logo preta, e o GitHub (--preenchido) todo preto, com a
+   logo e o nome brancos e a borda branca: sem ela, o preto ocuparia ate a borda e o GitHub pareceria
+   maior que o Instagram, cuja borda cinza quase some no branco. O circulo da logo some no fundo do botao. No tema escuro, os dois ficam com
+   o fundo da pagina e a logo num circulo claro (abaixo). */
+:root:not(.tema-escuro) .cabecalho__rede-logo {
+  background: transparent;
+  color: inherit;
+}
+
+:root:not(.tema-escuro) .cabecalho__rede--preenchido {
+  border-color: var(--color-background);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+/* O GitHub nao escurece a borda no hover, que continua branca: em vez disso, o preto clareia um pouco. */
+:root:not(.tema-escuro) .cabecalho__rede--preenchido:hover {
+  border-color: var(--color-background);
+  background: color-mix(in srgb, var(--color-inverse) 86%, #ffffff);
+}
+
+.cabecalho__rede-logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+/* O nome e a seta, fechados (largura zero e transparentes) ate o hover. A coluna da grade vai de 0fr
+   a 1fr: abre exatamente ate a largura do texto de cada rede, devagar, acelerando e freando por
+   igual. Continuam na pagina, entao o leitor de tela le o nome da rede como nome do link. */
+.cabecalho__rede-revelar {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.6s ease-in-out,
+    margin 0.6s ease-in-out,
+    opacity 0.5s ease;
+}
+
+.cabecalho__rede-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.cabecalho__rede:hover .cabecalho__rede-revelar,
+.cabecalho__rede:focus-visible .cabecalho__rede-revelar {
+  grid-template-columns: 1fr;
+  margin: 0 8px;
+  opacity: 1;
 }
 
 /* Telas medias: tudo mais junto, para o menu caber entre o nome e os botoes. */
@@ -87,10 +165,6 @@
     padding: 10px 12px;
     letter-spacing: 0.04em;
   }
-
-  .cabecalho__rede {
-    padding: 0 14px;
-  }
 }
 
 /* Celular e tablet: o nome e os botoes na primeira linha e o menu embaixo, de ponta a ponta. */
@@ -109,20 +183,14 @@
   }
 }
 
-/* Celular: os botoes so com a logo, redondos; o nome da rede continua para o leitor de tela. */
+/* Celular: os botoes ficam so com a logo, sem abrir, para nao empurrar o nome do site. O nome da rede
+   continua para o leitor de tela. */
 @media (max-width: 520px) {
-  .cabecalho__rede {
-    width: 42px;
-    padding: 0;
-  }
-
-  .cabecalho__rede-nome {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .cabecalho__rede:hover .cabecalho__rede-revelar,
+  .cabecalho__rede:focus-visible .cabecalho__rede-revelar {
+    grid-template-columns: 0fr;
+    margin: 0;
+    opacity: 0;
   }
 
   .cabecalho__item {
@@ -136,7 +204,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cabecalho__item {
+  .cabecalho__item,
+  .cabecalho__rede,
+  .cabecalho__rede-revelar {
     transition: none;
   }
 }
