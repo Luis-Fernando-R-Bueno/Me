@@ -1,6 +1,6 @@
-// Os perfis do autor na pagina inicial, na ordem em que aparecem: a rede, o nome de usuario, o endereco e o
-// desenho da logo (o atributo d de um path, numa area de 24 por 24). As logos vem do Simple Icons
-// (https://simpleicons.org, licenca CC0).
+// Os perfis do autor, na ordem em que aparecem (no topo, no rodape e no bloco do fim das paginas): a
+// rede, o nome de usuario, o endereco e o desenho da logo (o atributo d de um path, numa area de 24 por
+// 24). As logos vem do Simple Icons (https://simpleicons.org, licenca CC0).
 export type Rede = {
   nome: string
   usuario: string

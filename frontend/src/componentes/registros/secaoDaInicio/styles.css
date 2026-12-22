@@ -1,26 +1,17 @@
 .secao-da-inicio {
-  margin-top: 3rem;
-}
-
-.secao-da-inicio h2 {
-  margin: 0 0 1rem;
-  padding-bottom: 0.4rem;
-  font-size: 1.1rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.secao-da-inicio h2 a {
-  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .secao-da-inicio__mais {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  align-self: flex-start;
+  margin-top: 20px;
 }
 
 .secao-da-inicio__vazia {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  padding: 20px 4px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
 }

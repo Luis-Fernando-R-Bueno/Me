@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-// O reset zera os estilos padrao do navegador; o CSS global vem depois dele e antes do App, para que
-// o CSS de cada componente possa sobrescreve-lo.
+// A fonte do site (Inter Tight variavel), servida pelo proprio site. O reset zera os estilos padrao do
+// navegador; o CSS global vem depois dele e antes do App, para que o CSS de cada componente possa
+// sobrescreve-lo.
+import '@fontsource-variable/inter-tight'
 import './estilos/reset.css'
 import './estilos/global.css'
 import App from './App'

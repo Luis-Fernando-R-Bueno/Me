@@ -23,7 +23,7 @@ describe('Registro', () => {
     const secao = secaoDoId(registro.secao)
     abrir(rotaDoRegistro(registro.secao, registro.slug))
 
-    expect(screen.getByRole('link', { name: `← ${secao.titulo}` })).toHaveAttribute('href', secao.rota)
+    expect(screen.getByRole('link', { name: secao.titulo })).toHaveAttribute('href', secao.rota)
     expect(screen.getByRole('heading', { level: 1, name: registro.titulo })).toBeInTheDocument()
     expect(screen.getByRole('article')).toHaveTextContent(registro.resumo)
     expect(document.querySelector('.barra-de-progresso')).not.toBeNull()

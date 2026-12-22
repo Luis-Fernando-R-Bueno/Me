@@ -1,17 +1,65 @@
-/* Cada lado fica com metade da largura, na mesma linha: um titulo longo quebra dentro da sua metade, em
-   vez de empurrar o outro para baixo. */
+/* Cada cartao fica com metade da largura, na mesma linha: um titulo longo quebra dentro do seu
+   cartao, em vez de empurrar o outro para baixo. */
 .paginacao {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
-  margin-top: 3rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  gap: 12px;
 }
 
-.paginacao div:last-child {
+.paginacao__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.paginacao__cartao:hover {
+  border-color: var(--color-text);
+  transform: translateY(-2px);
+}
+
+.paginacao__cartao--proximo {
+  align-items: flex-end;
   text-align: right;
+}
+
+.paginacao__rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.paginacao__titulo {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Celular: um cartao embaixo do outro. */
+@media (max-width: 600px) {
+  .paginacao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .paginacao > span:empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paginacao__cartao {
+    transition: none;
+  }
+
+  .paginacao__cartao:hover {
+    transform: none;
+  }
 }

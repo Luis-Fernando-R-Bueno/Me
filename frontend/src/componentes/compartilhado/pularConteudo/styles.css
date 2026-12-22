@@ -4,9 +4,12 @@
 }
 
 .pular-conteudo:focus {
-  left: 1rem;
-  top: 1rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--bg);
-  border: 1px solid var(--rule);
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  padding: 10px 18px;
+  border-radius: var(--raio-pilula);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+  font-weight: 600;
 }

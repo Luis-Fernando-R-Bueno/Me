@@ -9,7 +9,7 @@ import {
   montarLlmsTxt,
   montarRobotsTxt,
   montarSitemap,
-  recursosDaTelaRegistro,
+  recursosDaParte,
   type Pagina,
 } from './paginas'
 import { rotaDoRegistro } from './rotas'
@@ -62,6 +62,7 @@ describe('PAGINAS', () => {
       nome: registro.titulo,
       descricao: registro.resumo,
       data: registro.data,
+      parte: 'registro',
     })
   })
 })
@@ -118,21 +119,49 @@ describe('montarHtml', () => {
   })
 })
 
-describe('recursosDaTelaRegistro', () => {
-  it('traz o CSS e o JavaScript da tela de registro do manifesto do build', () => {
-    const manifesto = {
-      'index.html': { file: 'assets/index-abc.js', css: ['assets/index-abc.css'] },
-      'src/telas/registro/index.tsx': { file: 'assets/registro-def.js', css: ['assets/registro-def.css'] },
-    }
+describe('recursosDaParte', () => {
+  const manifesto = {
+    'index.html': { file: 'assets/index-abc.js', css: ['assets/index-abc.css'] },
+    'src/telas/registro/index.tsx': {
+      file: 'assets/registro-def.js',
+      css: ['assets/registro-def.css'],
+      imports: ['index.html', '_textoMarkdown-ghi.js'],
+    },
+    // O texto, importado pela tela de registro e pelas listas, vira um pedaco compartilhado.
+    '_textoMarkdown-ghi.js': {
+      file: 'assets/texto-ghi.js',
+      name: 'textoMarkdown',
+      css: ['assets/texto-ghi.css'],
+      imports: ['index.html'],
+    },
+  }
 
-    expect(recursosDaTelaRegistro(manifesto)).toEqual([
+  it('traz o CSS e o JavaScript da tela de registro e do texto que ela importa, sem os do site', () => {
+    expect(recursosDaParte(manifesto, 'registro')).toEqual([
       '<link rel="stylesheet" crossorigin href="/assets/registro-def.css">',
+      '<link rel="stylesheet" crossorigin href="/assets/texto-ghi.css">',
       '<link rel="modulepreload" crossorigin href="/assets/registro-def.js">',
+      '<link rel="modulepreload" crossorigin href="/assets/texto-ghi.js">',
     ])
   })
 
-  it('para o build se a tela de registro nao estiver no manifesto', () => {
-    expect(() => recursosDaTelaRegistro({ 'index.html': { file: 'assets/index-abc.js' } })).toThrow(/manifesto/)
+  it('traz so o texto para as paginas com shower thoughts que abrem na lista', () => {
+    expect(recursosDaParte(manifesto, 'texto')).toEqual([
+      '<link rel="stylesheet" crossorigin href="/assets/texto-ghi.css">',
+      '<link rel="modulepreload" crossorigin href="/assets/texto-ghi.js">',
+    ])
+  })
+
+  it('para o build se a parte nao estiver no manifesto', () => {
+    expect(() => recursosDaParte({ 'index.html': { file: 'assets/index-abc.js' } }, 'registro')).toThrow(/manifesto/)
+  })
+})
+
+describe('PAGINAS e as partes baixadas a parte', () => {
+  it('a pagina inicial e a lista de Shower thought trazem o texto; cada registro, a tela dele', () => {
+    const parte = (rota: string) => PAGINAS.find((pagina) => pagina.rota === rota)?.parte
+    expect([parte('/'), parte('/shower-thought'), parte('/posts'), parte('/about-me')]).toEqual(['texto', 'texto', undefined, undefined])
+    expect(PAGINAS.filter(({ data }) => data).every((pagina) => pagina.parte === 'registro')).toBe(true)
   })
 })
 

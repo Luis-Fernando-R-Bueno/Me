@@ -27,6 +27,17 @@ describe('Cabecalho', () => {
     expect(menu().queryByRole('link', { current: 'page' })).toBeNull()
   })
 
+  it('mostra o Instagram e o GitHub, nessa ordem, em outra guia', () => {
+    abrir('/')
+
+    const instagram = screen.getByRole('link', { name: 'Instagram' })
+    const github = screen.getByRole('link', { name: 'GitHub' })
+    expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/luisnanddo')
+    expect(github).toHaveAttribute('href', 'https://github.com/luis-fernando-r-bueno')
+    expect(instagram.compareDocumentPosition(github) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect([instagram, github].every((link) => link.getAttribute('target') === '_blank')).toBe(true)
+  })
+
   it('marca a secao na lista e em cada registro dela', () => {
     abrir('/shower-thought')
     expect(menu().getByRole('link', { current: 'page' })).toHaveTextContent('Shower thought')

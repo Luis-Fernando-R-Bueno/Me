@@ -1,37 +1,142 @@
 .cabecalho {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding: 2rem 0 1.25rem;
-  border-bottom: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-menu-fundo);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.cabecalho__nome {
-  color: var(--accent);
-  font-family: var(--font-destaque);
+/* Tres colunas: o nome, o menu centralizado e os perfis a direita. */
+.cabecalho__barra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: var(--menu-altura);
+}
+
+/* O nome em caixa alta, pequeno e espacado. No HTML continua "Luis Fernando", para o leitor de tela
+   ler normalmente; a caixa alta vem do CSS. */
+.cabecalho__marca {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  font-size: 0.8125rem;
   font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-/* O espaco entre os itens e bem maior que o espaco entre palavras, para "Posts" e "Shower thought"
-   nao se lerem como uma frase so. */
 .cabecalho__menu {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  gap: 4px;
 }
 
-.cabecalho__menu a {
-  color: var(--muted);
+.cabecalho__item {
+  padding: 10px 16px;
+  border-radius: var(--raio-pilula);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 }
 
-.cabecalho__menu a:hover,
-.cabecalho__menu a[aria-current='page'] {
-  color: var(--accent);
+.cabecalho__item:hover {
+  background: var(--color-surface-subtle);
+}
+
+/* A secao aberta fica numa pilula preta. */
+.cabecalho__item[aria-current='page'] {
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+.cabecalho__redes {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cabecalho__rede {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 0.9375rem;
+}
+
+/* Telas medias: tudo mais junto, para o menu caber entre o nome e os botoes. */
+@media (max-width: 1100px) {
+  .cabecalho__barra {
+    gap: 12px;
+  }
+
+  .cabecalho__marca {
+    letter-spacing: 0.14em;
+  }
+
+  .cabecalho__menu {
+    gap: 2px;
+  }
+
+  .cabecalho__item {
+    padding: 10px 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .cabecalho__rede {
+    padding: 0 14px;
+  }
+}
+
+/* Celular e tablet: o nome e os botoes na primeira linha e o menu embaixo, de ponta a ponta. */
+@media (max-width: 900px) {
+  .cabecalho__barra {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+
+  .cabecalho__menu {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-left: -12px;
+  }
+}
+
+/* Celular: os botoes so com a logo, redondos; o nome da rede continua para o leitor de tela. */
+@media (max-width: 520px) {
+  .cabecalho__rede {
+    width: 42px;
+    padding: 0;
+  }
+
+  .cabecalho__rede-nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cabecalho__item {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+
+  .cabecalho__menu {
+    margin-left: -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabecalho__item {
+    transition: none;
+  }
 }

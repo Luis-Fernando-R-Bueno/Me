@@ -5,13 +5,13 @@ import { secaoDoId } from '../secoesDados'
 import VoltarParaSecao from '.'
 
 describe('VoltarParaSecao', () => {
-  it('leva a lista da secao, com a flecha e o nome dela', () => {
+  it('leva a lista da secao, com o nome dela', () => {
     render(
       <MemoryRouter>
         <VoltarParaSecao secao={secaoDoId('shower-thought')} />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('link', { name: '← Shower thought' })).toHaveAttribute('href', '/shower-thought')
+    expect(screen.getByRole('link', { name: 'Shower thought' })).toHaveAttribute('href', '/shower-thought')
   })
 })

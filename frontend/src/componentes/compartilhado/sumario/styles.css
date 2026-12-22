@@ -1,0 +1,58 @@
+/* Fixo abaixo do menu enquanto o conteudo rola. */
+.sumario {
+  position: sticky;
+  top: calc(var(--menu-altura) + 24px);
+}
+
+.sumario ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sumario a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sumario a:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
+/* O icone num quadradinho colorido e inclinado, como nos cartoes. */
+.sumario__icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--cor-bloco);
+  color: var(--color-text);
+  transform: rotate(-6deg);
+}
+
+.sumario__titulo {
+  flex: 1;
+}
+
+.sumario__contagem {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sumario a {
+    transition: none;
+  }
+}

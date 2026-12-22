@@ -20,11 +20,11 @@ if (!modelo.includes('<div id="root"></div>')) {
   throw new Error('O dist/index.html já é a página gerada: rode o npm run build inteiro, e não só este script.')
 }
 
-// O manifesto do build (vite build --manifest) diz os arquivos da tela de registro. Ele so serve a
-// este script: sai de dist depois de lido, para nao ser publicado.
+// O manifesto do build (vite build --manifest) diz os arquivos das partes baixadas a parte (a tela de
+// registro e o texto dos shower thoughts nas listas). Ele so serve a este script: sai de dist depois
+// de lido, para nao ser publicado.
 const pastaDoManifesto = join(pastaDoSite, '.vite')
 const manifesto = JSON.parse(await readFile(join(pastaDoManifesto, 'manifest.json'), 'utf8'))
-const recursosDoRegistro = servidor.recursosDaTelaRegistro(manifesto)
 await rm(pastaDoManifesto, { recursive: true })
 
 async function gravar(arquivo, conteudo) {
@@ -33,10 +33,10 @@ async function gravar(arquivo, conteudo) {
   await writeFile(caminho, conteudo)
 }
 
-// So as paginas de registro tem data, e so elas abrem a tela de registro.
+// Cada pagina traz no <head> a parte que a tela dela baixa a parte, quando tem.
 for (const pagina of servidor.PAGINAS) {
   const conteudo = await servidor.desenharPagina(pagina.rota)
-  const recursos = pagina.data ? recursosDoRegistro : []
+  const recursos = pagina.parte ? servidor.recursosDaParte(manifesto, pagina.parte) : []
   await gravar(servidor.arquivoDaPagina(pagina.rota), servidor.montarHtml(modelo, pagina, conteudo, { recursos }))
 }
 

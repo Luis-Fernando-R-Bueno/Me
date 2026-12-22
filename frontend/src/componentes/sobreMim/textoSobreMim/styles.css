@@ -1,5 +1,43 @@
-/* O reset tira a margem dos paragrafos, e eles ficavam colados. O espaco e o mesmo do texto dos
-   registros. */
-.texto-sobre-mim p + p {
-  margin-top: 1.15rem;
+.texto-sobre-mim {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 6vw, 88px);
+}
+
+.texto-sobre-mim__versao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 52ch;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+.texto-sobre-mim__versao .selo {
+  margin-bottom: 4px;
+}
+
+/* A primeira frase, a saudacao, em destaque. */
+.texto-sobre-mim__versao p:first-of-type {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.texto-sobre-mim__versao p + p {
+  color: var(--color-text-muted);
+}
+
+/* Celular e tablet: uma versao embaixo da outra, separadas por uma linha. */
+@media (max-width: 760px) {
+  .texto-sobre-mim {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .texto-sobre-mim__versao + .texto-sobre-mim__versao {
+    padding-top: 32px;
+    border-top: 1px solid var(--color-border);
+  }
 }

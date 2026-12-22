@@ -1,12 +1,22 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import Rodape from '.'
 
 describe('Rodape', () => {
-  it('mostra o ano atual e o autor, sem links', () => {
-    render(<Rodape />)
+  it('mostra o ano com o autor, as paginas do menu e os perfis, que abrem em outra guia', () => {
+    render(
+      <MemoryRouter>
+        <Rodape />
+      </MemoryRouter>,
+    )
 
     expect(screen.getByText(`© ${new Date().getFullYear()} Luis Fernando Rodrigues Bueno`)).toBeInTheDocument()
-    expect(screen.queryAllByRole('link')).toHaveLength(0)
+    const paginas = within(screen.getByRole('navigation', { name: 'Páginas' })).getAllByRole('link')
+    expect(paginas.map((link) => link.textContent)).toEqual(['Posts', 'Shower thought', 'About me'])
+    const instagram = screen.getByRole('link', { name: 'Instagram: luisnanddo' })
+    const github = screen.getByRole('link', { name: 'GitHub: Luis-Fernando-R-Bueno' })
+    expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/luisnanddo')
+    expect(github).toHaveAttribute('target', '_blank')
   })
 })

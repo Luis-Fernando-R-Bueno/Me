@@ -1,0 +1,5 @@
+/* "Ola! Eu sou" numa linha e "Luis Fernando" na de baixo, em qualquer largura. */
+.inicio__linha {
+  display: block;
+  white-space: nowrap;
+}

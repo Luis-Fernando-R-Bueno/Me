@@ -1,0 +1,33 @@
+/* A abertura e o texto do registro, com o mesmo espaco das outras partes da pagina. */
+.registro {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 6vw, 72px);
+}
+
+/* O sumario dos subtitulos fixo a esquerda e o texto a direita. Sem sumario, so o texto. */
+.registro__corpo {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(40px, 6vw, 88px);
+}
+
+.registro__corpo > .texto-registro:only-child {
+  grid-column: 2;
+}
+
+/* Celular e tablet: so o texto. */
+@media (max-width: 900px) {
+  .registro__corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registro__corpo > .sumario {
+    display: none;
+  }
+
+  .registro__corpo > .texto-registro:only-child {
+    grid-column: 1;
+  }
+}

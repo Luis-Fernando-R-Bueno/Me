@@ -1,5 +1,36 @@
+/* Texto discreto, fundo cinza no hover e a flecha indo para a esquerda. A margem negativa alinha o
+   texto com a etiqueta de baixo. */
 .voltar-para-secao {
-  margin: 0 0 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 20px -14px;
+  padding: 8px 14px;
+  border-radius: var(--raio-pilula);
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.voltar-para-secao svg {
+  transition: transform 0.15s ease;
+}
+
+.voltar-para-secao:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-text);
+}
+
+.voltar-para-secao:hover svg {
+  transform: translateX(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voltar-para-secao,
+  .voltar-para-secao svg {
+    transition: none;
+  }
 }

@@ -1,28 +1,51 @@
+import Sumario from '../../compartilhado/sumario'
 import ListaRegistros from '../listaRegistros'
 import type { Registro } from '../lerRegistro'
 import { agruparPorAno } from '../registrosDados'
-import './styles.css'
+import type { Secao } from '../secoesDados'
+import TituloSecao from '../tituloSecao'
+import '../grade.css'
 
 type HistoricoPorAnoProps = {
-  // Os registros, do mais novo para o mais antigo.
+  secao: Secao
+  // Os registros da secao, do mais novo para o mais antigo.
   registros: Registro[]
 }
 
-// A lista completa de uma secao, agrupada por ano (o ano como h2); sem nada, o aviso.
-function HistoricoPorAno({ registros }: HistoricoPorAnoProps) {
+// A lista completa de uma secao, agrupada por ano (o ano como h2, com o icone da secao), e o sumario
+// dos anos ao lado; sem nada, o aviso.
+function HistoricoPorAno({ secao, registros }: HistoricoPorAnoProps) {
   if (registros.length === 0) {
-    return <p className="historico-por-ano__vazio">Nenhum registro publicado ainda.</p>
+    return (
+      <div className="conteudo">
+        <p className="grade-registros__vazio">Nenhum registro publicado ainda.</p>
+      </div>
+    )
   }
 
+  const anos = agruparPorAno(registros).map((grupo) => ({ ...grupo, id: `ano-${grupo.ano}` }))
+
   return (
-    <>
-      {agruparPorAno(registros).map(({ ano, registros: doAno }) => (
-        <section key={ano} className="historico-por-ano__ano">
-          <h2>{ano}</h2>
-          <ListaRegistros registros={doAno} />
-        </section>
-      ))}
-    </>
+    <div className="conteudo grade-registros">
+      <Sumario
+        rotulo="Anos"
+        itens={anos.map(({ id, ano, registros: doAno }) => ({
+          id,
+          titulo: ano,
+          cor: secao.cor,
+          Icone: secao.Icone,
+          contagem: doAno.length,
+        }))}
+      />
+      <div className="grade-registros__partes">
+        {anos.map(({ id, ano, registros: doAno }) => (
+          <section key={ano} aria-labelledby={id}>
+            <TituloSecao id={id} titulo={ano} cor={secao.cor} Icone={secao.Icone} />
+            <ListaRegistros registros={doAno} />
+          </section>
+        ))}
+      </div>
+    </div>
   )
 }
 

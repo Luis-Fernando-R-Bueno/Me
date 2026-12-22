@@ -68,7 +68,17 @@ describe('desenharPagina', () => {
     expect(html).toContain(registro.titulo)
     expect(html).toContain(registro.resumo)
     // O texto ja vem convertido do Markdown, e nao o espaco vazio da tela baixada a parte.
-    expect(html).toMatch(/<div class="texto-registro"><(p|h2|ul|ol|blockquote|pre)>/)
+    expect(html).toMatch(/<div class="texto-registro"><(p|h2|ul|ol|blockquote|pre)[ >]/)
+    expect(html).not.toContain('<template')
+  })
+
+  it('escreve na pagina inicial o texto dos shower thoughts, que abrem na lista', async () => {
+    const html = await desenharPagina('/')
+    const ideias = REGISTROS.filter(({ secao }) => secao === 'shower-thought').slice(0, 5)
+
+    expect(html).not.toContain('<template')
+    expect(html.match(/<details/g) ?? []).toHaveLength(ideias.length)
+    expect((html.match(/<div class="texto-registro">/g) ?? []).length).toBe(ideias.length)
   })
 
   it('escreve a apresentacao de About me nos dois idiomas', async () => {

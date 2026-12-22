@@ -1,6 +1,9 @@
 /* O reset tira as margens, os marcadores das listas, o negrito e o tamanho dos titulos. Aqui eles
-   voltam, so no texto dos registros. */
+   voltam, so no texto dos registros, numa coluna de leitura confortavel. */
 .texto-registro {
+  max-width: 68ch;
+  font-size: 1.125rem;
+  line-height: 1.7;
   overflow-wrap: break-word;
 }
 
@@ -13,17 +16,20 @@
 .texto-registro h2,
 .texto-registro h3,
 .texto-registro h4 {
-  margin: 2rem 0 0.75rem;
+  margin: 2.25rem 0 0.75rem;
   font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .texto-registro h2 {
-  margin-top: 2.75rem;
-  font-size: 1.45rem;
+  margin-top: 3rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
 }
 
 .texto-registro h3 {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
 }
 
 .texto-registro strong,
@@ -33,6 +39,16 @@
 
 .texto-registro em {
   font-style: italic;
+}
+
+/* Sem sublinhado: o link do texto se destaca pela cor e pelo peso. */
+.texto-registro a {
+  color: var(--color-focus);
+  font-weight: 600;
+}
+
+.texto-registro a:hover {
+  color: var(--color-text);
 }
 
 .texto-registro ul,
@@ -53,7 +69,7 @@
 }
 
 .texto-registro li::marker {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 
 /* Uma lista dentro de outra fica junto do item dela. */
@@ -69,32 +85,47 @@
 }
 
 .texto-registro blockquote {
-  margin: 1.5rem 0;
-  padding-left: 1rem;
-  border-left: 3px solid var(--rule);
-  color: var(--muted);
+  margin: 1.75rem 0;
+  padding: 4px 0 4px 20px;
+  border-left: 4px solid var(--color-lilas);
+  color: var(--color-text-muted);
+}
+
+.texto-registro hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
 }
 
 /* As tabelas: o reset tira o espaco das celulas, e o texto de uma coluna colava no da seguinte. */
 .texto-registro table {
-  margin: 1.5rem 0;
+  margin: 1.75rem 0;
+  font-size: 1rem;
 }
 
 .texto-registro th,
 .texto-registro td {
-  padding: 0.5rem 1.25rem 0.5rem 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 1.25rem 0.6rem 0;
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
 }
 
-/* Os blocos de codigo no monokai, com ou sem linguagem. O espaco interno e o do pre (global.css),
-   e nao o do tema. */
+.texto-registro :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background: var(--color-surface-subtle);
+}
+
+/* Os blocos de codigo no monokai, com ou sem linguagem. */
 .texto-registro pre {
-  /* O reset tira a margem do pre, e o bloco colava no texto de cima e no de baixo. */
-  margin: 1.5rem 0;
+  margin: 1.75rem 0;
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+  border-radius: 16px;
   background: #272822;
   color: #f8f8f2;
+  line-height: 1.5;
 }
 
 .texto-registro pre code.hljs {

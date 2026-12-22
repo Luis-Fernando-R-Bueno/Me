@@ -1,0 +1,47 @@
+/* Bloco preto, com o titulo a esquerda e os botoes a direita. */
+.chamada-contato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px 40px;
+  padding: clamp(36px, 6vw, 64px);
+  border-radius: var(--raio-cartao);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+.chamada-contato__titulo {
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.chamada-contato__texto {
+  margin-top: 12px;
+  color: var(--color-on-inverse-muted);
+  font-size: 1.125rem;
+}
+
+.chamada-contato__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Botoes para fundo preto: lima preenchido e contorno claro. */
+.chamada-contato__botao--claro {
+  background: var(--color-lima);
+  color: var(--color-text);
+}
+
+.chamada-contato__botao--contorno {
+  border-color: var(--color-on-inverse);
+  color: var(--color-on-inverse);
+}
+
+.chamada-contato .botao:focus-visible {
+  outline-color: var(--color-lima);
+}

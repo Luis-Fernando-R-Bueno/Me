@@ -1,9 +1,15 @@
+/* As partes de cada tela, uma embaixo da outra, com o mesmo espaco entre elas. */
 .layout-principal__conteudo {
-  padding: 2.5rem 0 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 6vw, 72px);
+  padding-top: clamp(48px, 7vw, 96px);
+  padding-bottom: clamp(80px, 11vw, 144px);
 }
 
-/* O main recebe o foco pelo "Pular para o conteudo" so para o leitor de tela continuar dali: sem
+/* O main recebe o foco pelo "Pular para o conteudo" so para o proximo Tab comecar nele: sem
    contorno. */
-.layout-principal__conteudo:focus {
+.layout-principal__conteudo:focus,
+.layout-principal__conteudo:focus-visible {
   outline: none;
 }

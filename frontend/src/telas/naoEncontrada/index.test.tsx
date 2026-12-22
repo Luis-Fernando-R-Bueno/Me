@@ -14,6 +14,6 @@ describe('NaoEncontrada', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeInTheDocument()
     expect(screen.getByText('O endereço pode ter mudado ou não existir mais.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← Voltar para o início' })).toHaveAttribute('href', ROTA_INICIO)
+    expect(screen.getByRole('link', { name: 'Voltar para o início' })).toHaveAttribute('href', ROTA_INICIO)
   })
 })

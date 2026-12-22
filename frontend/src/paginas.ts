@@ -18,17 +18,26 @@ export type Pagina = {
   descricao: string
   // Data do registro (AAAA-MM-DD), para o sitemap. So as paginas de registro tem.
   data?: string
+  // A parte que a tela baixa a parte (lazy) e que a pagina gerada ja traz no <head> (ver
+  // recursosDaParte): a tela de registro, ou o texto em Markdown dos shower thoughts que abrem na lista.
+  parte?: Parte
 }
 
 // Todas as paginas do site: o inicio, a lista de cada secao, cada registro e About me.
 export const PAGINAS: Pagina[] = [
-  { rota: ROTA_INICIO, nome: NOME_DO_SITE, descricao: DESCRICAO_DO_SITE },
-  ...SECOES.map(({ rota, titulo, descricao }) => ({ rota, nome: titulo, descricao })),
+  { rota: ROTA_INICIO, nome: NOME_DO_SITE, descricao: DESCRICAO_DO_SITE, parte: 'texto' },
+  ...SECOES.map(({ rota, titulo, descricao, abreNaLista }) => ({
+    rota,
+    nome: titulo,
+    descricao,
+    ...(abreNaLista ? { parte: 'texto' as const } : {}),
+  })),
   ...REGISTROS.map(({ secao, slug, titulo, resumo, data }) => ({
     rota: rotaDoRegistro(secao, slug),
     nome: titulo,
     descricao: resumo,
     data,
+    parte: 'registro' as const,
   })),
   { rota: ROTA_SOBRE_MIM, nome: TITULO_SOBRE_MIM, descricao: DESCRICAO_SOBRE_MIM },
 ]
@@ -65,23 +74,60 @@ function trocar(html: string, procurado: string | RegExp, novo: string): string 
   return html.replace(procurado, () => novo)
 }
 
-// Um arquivo do build no manifesto do Vite (dist/.vite/manifest.json, do vite build --manifest).
-type ArquivoDoBuild = { file: string; css?: string[] }
+// Um arquivo do build no manifesto do Vite (dist/.vite/manifest.json, do vite build --manifest): o
+// JavaScript, o CSS dele e os outros arquivos que ele importa (as chaves do manifesto).
+export type ArquivoDoBuild = { file: string; name?: string; css?: string[]; imports?: string[] }
 
-// O arquivo da tela de registro no manifesto: o App a baixa a parte (lazy).
-const TELA_REGISTRO = 'src/telas/registro/index.tsx'
+// As partes que o App baixa a parte (lazy): o arquivo de cada uma e o nome do pedaco do build. Uma
+// parte que tambem e importada por outra (o texto, pela tela de registro) vira um pedaco compartilhado,
+// que o manifesto guarda pelo nome do arquivo gerado (_textoMarkdown-<hash>.js), e nao pelo caminho.
+const PARTES = {
+  registro: { caminho: 'src/telas/registro/index.tsx', nome: 'registro' },
+  texto: { caminho: 'src/componentes/registros/textoMarkdown/index.tsx', nome: 'textoMarkdown' },
+} as const
 
-// As marcacoes do <head> que trazem a tela de registro junto com a pagina: o CSS dela (o do texto,
-// do codigo e da barra de progresso), para a pagina gerada ja chegar com ele, e o JavaScript, para o
-// navegador baixa-lo junto com o do site em vez de so depois dele.
-export function recursosDaTelaRegistro(manifesto: Record<string, ArquivoDoBuild>): string[] {
-  const tela = manifesto[TELA_REGISTRO]
-  if (!tela) {
-    throw new Error(`A tela de registro (${TELA_REGISTRO}) não está no manifesto do build.`)
+export type Parte = keyof typeof PARTES
+
+// A chave da parte no manifesto: o caminho do arquivo ou, no pedaco compartilhado, o JavaScript com o
+// nome dela.
+function chaveDaParte(manifesto: Record<string, ArquivoDoBuild>, parte: Parte): string {
+  const { caminho, nome } = PARTES[parte]
+  const chave =
+    caminho in manifesto
+      ? caminho
+      : Object.keys(manifesto).find((outra) => manifesto[outra].name === nome && manifesto[outra].file.endsWith('.js'))
+  if (!chave) {
+    throw new Error(`A parte ${parte} (${caminho}) não está no manifesto do build.`)
   }
+  return chave
+}
+
+// O arquivo principal do site, que o index.html ja traz.
+const ENTRADA = 'index.html'
+
+// As marcacoes do <head> que trazem uma parte baixada a parte junto com a pagina: o CSS dela e o dos
+// arquivos que ela importa (o texto, o codigo, a barra de progresso), para a pagina gerada ja chegar
+// com ele, e o JavaScript, para o navegador baixa-lo junto com o do site em vez de so depois dele.
+export function recursosDaParte(manifesto: Record<string, ArquivoDoBuild>, parte: Parte): string[] {
+  const css: string[] = []
+  const js: string[] = []
+  const vistos = new Set<string>()
+
+  function juntar(chave: string) {
+    const arquivo = manifesto[chave]
+    if (chave === ENTRADA || vistos.has(chave) || !arquivo) {
+      return
+    }
+    vistos.add(chave)
+    css.push(...(arquivo.css ?? []))
+    js.push(arquivo.file)
+    ;(arquivo.imports ?? []).forEach(juntar)
+  }
+  juntar(chaveDaParte(manifesto, parte))
+
   return [
-    ...(tela.css ?? []).map((css) => `<link rel="stylesheet" crossorigin href="/${escaparHtml(css)}">`),
-    `<link rel="modulepreload" crossorigin href="/${escaparHtml(tela.file)}">`,
+    ...[...new Set(css)].map((arquivo) => `<link rel="stylesheet" crossorigin href="/${escaparHtml(arquivo)}">`),
+    ...js.map((arquivo) => `<link rel="modulepreload" crossorigin href="/${escaparHtml(arquivo)}">`),
   ]
 }
 
@@ -89,7 +135,7 @@ export function recursosDaTelaRegistro(manifesto: Record<string, ArquivoDoBuild>
 // dentro do #root, o conteudo da tela. O titulo da aba fica o do site. O data-rota diz ao main.tsx de
 // qual endereco e o conteudo, para o React assumir a pagina em vez de desenhar de novo. A pagina nao
 // encontrada fica fora das buscas, sem endereco e sem data-rota (serve qualquer endereco, e o React
-// desenha a tela de novo). Os recursos vao no fim do <head> (ver recursosDaTelaRegistro).
+// desenha a tela de novo). Os recursos vao no fim do <head> (ver recursosDaParte).
 export function montarHtml(
   modelo: string,
   pagina: Pagina,
