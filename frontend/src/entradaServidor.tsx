@@ -18,11 +18,10 @@ export {
 } from './paginas'
 
 // O conteudo do #root no endereco dado: a mesma arvore do main.tsx, com o roteador parado nele. O
-// prerender espera as partes que o App baixa a parte (lazy: a tela de registro e o texto dos shower
-// thoughts nas listas) e escreve o texto delas; o renderToString deixaria so o espaco vazio, para o
-// navegador desenhar. Sem limite de tamanho por parte (progressiveChunkSize): com ele, o React manda
-// as partes grandes depois do resto, com um script para encaixa-las, e a pagina so ficaria inteira com
-// JavaScript.
+// prerender espera a parte que o App baixa a parte (lazy: a tela de registro) e escreve o texto dela;
+// o renderToString deixaria so o espaco vazio, para o navegador desenhar. Sem limite de tamanho por
+// parte (progressiveChunkSize): com ele, o React manda as partes grandes depois do resto, com um script
+// para encaixa-las, e a pagina so ficaria inteira com JavaScript.
 export async function desenharPagina(rota: string): Promise<string> {
   const { prelude } = await prerender(
     <StrictMode>

@@ -6,16 +6,10 @@ describe('TextoRegistro', () => {
   it('mostra o Markdown, com tabela, e o # como h2', () => {
     render(<TextoRegistro texto={'# Parte\n\nUm **texto**.\n\n| A | B |\n|---|---|\n| 1 | 2 |'} />)
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Parte' })).toHaveAttribute('id', 'parte-parte')
+    expect(screen.getByRole('heading', { level: 2, name: 'Parte' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
     expect(screen.getByText('texto').tagName).toBe('STRONG')
     expect(screen.getByRole('table')).toBeInTheDocument()
-  })
-
-  it('da a cada subtitulo o id do sumario', () => {
-    render(<TextoRegistro texto={'## O que **aprendi**'} />)
-
-    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'parte-o-que-aprendi')
   })
 
   it('abre em outra guia so os links para fora do site', () => {

@@ -53,8 +53,31 @@
   font-size: 0.875rem;
 }
 
+/* O sumario fixo a esquerda e as secoes a direita, como na Ajuda do Divulga. */
 .central-inicio__grade {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(40px, 6vw, 88px);
   margin-top: clamp(48px, 6vw, 72px);
+}
+
+.central-inicio__partes {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 72px);
+  max-width: 860px;
+}
+
+/* Celular e tablet: uma coluna, sem o sumario. */
+@media (max-width: 900px) {
+  .central-inicio__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .central-inicio__grade > .sumario {
+    display: none;
+  }
 }
 
 .central-inicio__vazio {

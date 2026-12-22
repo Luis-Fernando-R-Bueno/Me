@@ -7,7 +7,7 @@ import './styles.css'
 // O aviso de endereco que nao existe, com o botao de volta para o inicio.
 function AvisoNaoEncontrada() {
   return (
-    <CabecalhoPagina selo="Erro 404" titulo="Página não encontrada" descricao="O endereço pode ter mudado ou não existir mais.">
+    <CabecalhoPagina coluna titulo="Página não encontrada" descricao="O endereço pode ter mudado ou não existir mais.">
       <Link to={ROTA_INICIO} className="botao botao--primario botao--seta aviso-nao-encontrada__botao">
         <span className="botao__texto">Voltar para o início</span>
         <ArrowRight className="botao__seta" size={18} strokeWidth={2.5} aria-hidden="true" />

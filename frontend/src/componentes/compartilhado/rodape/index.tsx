@@ -1,55 +1,73 @@
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import LinkExterno from '../linkExterno'
 import LogoRede from '../logoRede'
 import { ITENS_DO_MENU } from '../marcacaoMenu'
 import { REDES_DO_AUTOR } from '../redesDados'
-import { AUTOR_DO_SITE, DESCRICAO_DO_SITE, NOME_CURTO } from '../site'
+import { AUTOR_DO_SITE, NOME_CURTO } from '../site'
 import './styles.css'
 
-// O fim de todas as paginas: o nome grande, de ponta a ponta, a descricao do site, as paginas do menu,
-// os perfis do autor e, embaixo, o ano atual com o autor.
+// As letras do nome grande, uma a uma (o espaco fixo, para nao sumir dentro da letra).
+const LETRAS = [...NOME_CURTO].map((letra) => (letra === ' ' ? '\u00a0' : letra))
+const MEIO = (LETRAS.length - 1) / 2
+
+// Onde cada letra comeca, no leque que se fecha enquanto o rodape entra na tela (styles.css): quanto
+// mais longe do meio, mais girada para fora, mais baixa e um pouco mais para o lado.
+function lequeDaLetra(indice: number): CSSProperties {
+  const posicao = MEIO === 0 ? 0 : (indice - MEIO) / MEIO
+  const distancia = Math.abs(posicao)
+  return {
+    '--rodape-lado': `${(Math.sign(posicao) * 0.031 * distancia ** 1.5).toFixed(4)}em`,
+    '--rodape-desce': `${(0.505 * distancia ** 0.8).toFixed(4)}em`,
+    '--rodape-achata': (0.933 + 0.04 * distancia).toFixed(4),
+    '--rodape-giro': `${(25.875 * posicao).toFixed(3)}deg`,
+  } as CSSProperties
+}
+
+// O fim de todas as paginas: uma linha com o ano e o autor, a esquerda, e as paginas do menu (Explore o
+// blog) e os perfis do autor (a logo e o nome da rede), a direita; embaixo, o nome grande, de ponta a ponta, cortado na borda.
 function Rodape() {
   return (
     <footer className="rodape">
       <div className="conteudo">
-        <div className="rodape__letreiro" aria-hidden="true">
-          <span className="rodape__letreiro-nome">{NOME_CURTO}.</span>
-        </div>
+        <div className="rodape__barra">
+          <p>
+            © {new Date().getFullYear()} {AUTOR_DO_SITE}
+          </p>
 
-        <div className="rodape__grade">
-          <p className="rodape__descricao">{DESCRICAO_DO_SITE}</p>
+          <div className="rodape__direita">
+            <nav aria-label="Explore o blog">
+              <ul className="rodape__links">
+                {ITENS_DO_MENU.map(({ nome, rota }) => (
+                  <li key={rota}>
+                    <Link to={rota}>{nome}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-          <nav aria-labelledby="rodape-paginas">
-            <h2 className="rodape__titulo" id="rodape-paginas">
-              Páginas
-            </h2>
-            <ul className="rodape__links">
-              {ITENS_DO_MENU.map(({ nome, rota }) => (
-                <li key={rota}>
-                  <Link to={rota}>{nome}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div>
-            <h2 className="rodape__titulo">Redes</h2>
-            <ul className="rodape__links">
+            <ul className="rodape__links rodape__redes">
               {REDES_DO_AUTOR.map((rede) => (
                 <li key={rede.nome}>
-                  <LinkExterno href={rede.endereco} className="rodape__rede" aria-label={`${rede.nome}: ${rede.usuario}`}>
+                  <LinkExterno href={rede.endereco} aria-label={`${rede.nome}: ${rede.usuario}`}>
                     <LogoRede rede={rede} tamanho={16} />
-                    {rede.usuario}
+                    {rede.nome}
                   </LinkExterno>
                 </li>
               ))}
             </ul>
           </div>
         </div>
+      </div>
 
-        <p className="rodape__base">
-          © {new Date().getFullYear()} {AUTOR_DO_SITE}
-        </p>
+      <div className="rodape__marca" aria-hidden="true">
+        <span className="rodape__nome">
+          {LETRAS.map((letra, indice) => (
+            <span key={indice} className="rodape__letra" style={lequeDaLetra(indice)}>
+              {letra}
+            </span>
+          ))}
+        </span>
       </div>
     </footer>
   )

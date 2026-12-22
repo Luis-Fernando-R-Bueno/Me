@@ -1,9 +1,7 @@
-// Tela About me (/about-me), quem faz o site. So composicao: a etiqueta, o titulo, o texto nos dois
-// idiomas e o bloco do fim.
+// Tela About me (/about-me), quem faz o site. So composicao: o titulo e o texto.
 import CabecalhoPagina from '../../componentes/compartilhado/cabecalhoPagina'
-import ChamadaContato from '../../componentes/compartilhado/chamadaContato'
 import useDadosPagina from '../../componentes/compartilhado/useDadosPagina'
-import { COR_SOBRE_MIM, DESCRICAO_SOBRE_MIM, RESUMO_SOBRE_MIM, TITULO_SOBRE_MIM } from '../../componentes/sobreMim/sobreMimDados'
+import { DESCRICAO_SOBRE_MIM, TITULO_SOBRE_MIM } from '../../componentes/sobreMim/sobreMimDados'
 import TextoSobreMim from '../../componentes/sobreMim/textoSobreMim'
 
 function SobreMim() {
@@ -11,9 +9,8 @@ function SobreMim() {
 
   return (
     <>
-      <CabecalhoPagina selo={RESUMO_SOBRE_MIM} corDoSelo={COR_SOBRE_MIM} titulo={TITULO_SOBRE_MIM} />
+      <CabecalhoPagina coluna titulo={TITULO_SOBRE_MIM} />
       <TextoSobreMim />
-      <ChamadaContato />
     </>
   )
 }

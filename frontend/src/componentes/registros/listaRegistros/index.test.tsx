@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ListaRegistros from '.'
 
@@ -29,21 +28,11 @@ describe('ListaRegistros', () => {
     expect(screen.getByText('Resumo do segundo.')).toBeInTheDocument()
   })
 
-  it('o post e um link para a pagina dele', () => {
+  it('o post e o shower thought sao links para a pagina deles', () => {
     abrir()
 
     expect(screen.getByRole('link', { name: /^Segundo/ })).toHaveAttribute('href', '/posts/segundo')
-  })
-
-  it('o shower thought abre na lista, com o texto e o link para a pagina dele', async () => {
-    const { container } = abrir()
-    const aberto = container.querySelector('details')!
-
-    expect(aberto).not.toHaveAttribute('open')
-    await userEvent.click(screen.getByText('Primeira'))
-
-    expect(aberto).toHaveAttribute('open')
-    expect((await screen.findByText('texto')).tagName).toBe('STRONG')
-    expect(screen.getByRole('link', { name: 'Abrir a página' })).toHaveAttribute('href', '/shower-thought/primeira')
+    expect(screen.getByRole('link', { name: /^Primeira/ })).toHaveAttribute('href', '/shower-thought/primeira')
+    expect(document.querySelector('details')).toBeNull()
   })
 })

@@ -4,9 +4,7 @@ import { plural } from '../../compartilhado/plural'
 
 // As secoes do site, na ordem do menu e da pagina inicial. O id e o nome da pasta dos arquivos
 // (src/conteudo/<id>) e o comeco do endereco de cada registro. A cor (classe .cor-*) e o icone
-// aparecem nos cartoes, nos sumarios e nas etiquetas; a unidade conta os registros (ex.: "4 posts").
-// Os de uma secao que abre na lista (os shower thoughts, curtos) mostram o texto ali mesmo, pelo "+",
-// e os outros levam a pagina deles.
+// aparecem nos cartoes, no sumario e nos titulos; a unidade conta os registros (ex.: "4 posts").
 export const SECOES = [
   {
     id: 'posts',
@@ -17,7 +15,6 @@ export const SECOES = [
     Icone: NotebookPen,
     unidade: ['post', 'posts'],
     verTudo: 'Ver todos os posts',
-    abreNaLista: false,
   },
   {
     id: 'shower-thought',
@@ -28,7 +25,6 @@ export const SECOES = [
     Icone: Lightbulb,
     unidade: ['ideia', 'ideias'],
     verTudo: 'Ver todas as ideias',
-    abreNaLista: true,
   },
 ] as const
 

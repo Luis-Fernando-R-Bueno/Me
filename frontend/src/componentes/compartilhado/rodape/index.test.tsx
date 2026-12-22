@@ -5,18 +5,25 @@ import Rodape from '.'
 
 describe('Rodape', () => {
   it('mostra o ano com o autor, as paginas do menu e os perfis, que abrem em outra guia', () => {
-    render(
+    const { container } = render(
       <MemoryRouter>
         <Rodape />
       </MemoryRouter>,
     )
 
     expect(screen.getByText(`© ${new Date().getFullYear()} Luis Fernando Rodrigues Bueno`)).toBeInTheDocument()
-    const paginas = within(screen.getByRole('navigation', { name: 'Páginas' })).getAllByRole('link')
+    const paginas = within(screen.getByRole('navigation', { name: 'Explore o blog' })).getAllByRole('link')
     expect(paginas.map((link) => link.textContent)).toEqual(['Posts', 'Shower thought', 'About me'])
     const instagram = screen.getByRole('link', { name: 'Instagram: luisnanddo' })
     const github = screen.getByRole('link', { name: 'GitHub: Luis-Fernando-R-Bueno' })
     expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/luisnanddo')
     expect(github).toHaveAttribute('target', '_blank')
+    expect(instagram).toHaveTextContent('Instagram')
+    expect(github).toHaveTextContent('GitHub')
+    // O nome grande, letra a letra, so visual.
+    const nome = container.querySelector('.rodape__marca')
+    expect(nome).toHaveAttribute('aria-hidden', 'true')
+    expect(nome?.textContent).toBe('Luis\u00a0Fernando')
+    expect(nome?.querySelectorAll('.rodape__letra')).toHaveLength(13)
   })
 })

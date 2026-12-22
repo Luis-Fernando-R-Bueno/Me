@@ -20,8 +20,8 @@ if (!modelo.includes('<div id="root"></div>')) {
   throw new Error('O dist/index.html já é a página gerada: rode o npm run build inteiro, e não só este script.')
 }
 
-// O manifesto do build (vite build --manifest) diz os arquivos das partes baixadas a parte (a tela de
-// registro e o texto dos shower thoughts nas listas). Ele so serve a este script: sai de dist depois
+// O manifesto do build (vite build --manifest) diz os arquivos da parte baixada a parte (a tela de
+// registro). Ele so serve a este script: sai de dist depois
 // de lido, para nao ser publicado.
 const pastaDoManifesto = join(pastaDoSite, '.vite')
 const manifesto = JSON.parse(await readFile(join(pastaDoManifesto, 'manifest.json'), 'utf8'))

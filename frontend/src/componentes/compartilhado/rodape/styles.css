@@ -1,98 +1,128 @@
+/* O rodape inteiro e a linha do tempo do leque do nome grande (abaixo): ele se fecha enquanto o
+   rodape entra na tela. */
 .rodape {
-  padding-top: clamp(48px, 7vw, 80px);
-  background: var(--color-surface-subtle);
+  view-timeline: --rodape block;
 }
 
-/* O letreiro mede a propria largura (container), para o nome grande ocupa-la inteira. */
-.rodape__letreiro {
-  container-type: inline-size;
-  margin-bottom: clamp(40px, 6vw, 72px);
-}
-
-/* O nome grande e pesado, em caixa alta e com ponto final, de ponta a ponta. A caixa alta vem do CSS.
-   O desenho de "LUIS FERNANDO." mede 7,30 vezes o tamanho da letra, e o L comeca 0,03 depois da
-   margem: neste tamanho (em cqi) e com a margem negativa, o nome ocupa a largura exata do letreiro. Ao
-   mudar o nome, refaca a medida. */
-.rodape__letreiro-nome {
-  display: block;
-  margin-left: -0.03em;
-  font-size: 13.69cqi;
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.rodape__grade {
-  display: grid;
-  grid-template-columns: 2fr repeat(2, 1fr);
-  gap: 40px 24px;
-}
-
-.rodape__descricao {
-  max-width: 32ch;
-  color: var(--color-text-muted);
-  font-size: 1.125rem;
-  line-height: 1.4;
-}
-
-.rodape__titulo {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.rodape__links {
+/* A linha de cima, com a borda: o ano e o autor a esquerda, as paginas e as redes a direita. No
+   celular, uma coisa embaixo da outra. */
+.rodape__barra {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-/* Sem sublinhado: no hover, o link escurece e desliza um pouco para a direita. */
-.rodape__links a {
-  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  color: var(--color-text-muted);
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.rodape__links a:hover {
-  color: var(--color-text);
-  transform: translateX(2px);
-}
-
-.rodape__base {
-  margin-top: clamp(40px, 6vw, 64px);
-  padding: 24px 0 32px;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 24px 0;
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
-@media (max-width: 860px) {
-  .rodape__grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.rodape__direita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.rodape__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.rodape__redes {
+  gap: 8px 16px;
+}
+
+/* Sem sublinhado: no hover, o link escurece. */
+.rodape__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease;
+}
+
+.rodape__links a:hover {
+  color: var(--color-text);
+}
+
+/* O nome grande, de ponta a ponta da janela, cortado embaixo. A caixa mede a propria largura
+   (container), para o nome ocupa-la inteira. */
+.rodape__marca {
+  container-type: inline-size;
+  overflow: hidden;
+  padding: 0 1vw;
+  user-select: none;
+}
+
+/* Pesado e em caixa alta. A caixa alta vem do CSS. O desenho de "LUIS FERNANDO"
+   (peso 900, letra a letra) mede 7,84 vezes o tamanho da letra, e o L comeca 0,03 depois da margem: neste tamanho (em cqi) e
+   com a margem negativa, o nome ocupa a largura exata da caixa. Ao mudar o nome, refaca a medida. O
+   espaco em cima e o lugar do nome maior, no comeco do leque. */
+.rodape__nome {
+  display: block;
+  margin-left: -0.03em;
+  padding-top: 0.35em;
+  font-size: 12.75cqi;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+}
+
+.rodape__letra {
+  display: inline-block;
+}
+
+/* O leque: enquanto o rodape entra na tela (a linha do tempo --rodape), o nome comeca maior e as letras abertas, giradas para fora,
+   mais baixas quanto mais longe do meio (lequeDaLetra, no index.tsx); no fim da pagina, tudo alinhado.
+   Acompanha a rolagem, so no navegador que liga animacao a rolagem e sem o sistema pedir menos
+   movimento; nos outros casos, o nome ja aparece alinhado. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rodape__nome {
+      animation: rodape-nome linear both;
+      animation-timeline: --rodape;
+      animation-range: entry 0% entry 100%;
+    }
+
+    .rodape__letra {
+      animation: rodape-letra linear both;
+      animation-timeline: --rodape;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes rodape-nome {
+  from {
+    transform: translateY(0.14em) scale(1.5);
   }
 
-  .rodape__descricao {
-    grid-column: 1 / -1;
+  to {
+    transform: none;
+  }
+}
+
+@keyframes rodape-letra {
+  from {
+    transform: translateX(var(--rodape-lado)) translateY(var(--rodape-desce)) scaleY(var(--rodape-achata))
+      rotate(var(--rodape-giro));
+  }
+
+  to {
+    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rodape__links a {
     transition: none;
-  }
-
-  .rodape__links a:hover {
-    transform: none;
   }
 }

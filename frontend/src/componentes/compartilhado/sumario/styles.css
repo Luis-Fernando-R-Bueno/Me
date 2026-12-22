@@ -10,23 +10,31 @@
   gap: 2px;
 }
 
+/* Como no sumario dos termos do Divulga: no hover, o texto escurece e o link desliza um pouco para a
+   direita, sem fundo. */
 .sumario a {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
+  gap: 12px;
+  padding: 8px 10px;
   border-radius: 10px;
   color: var(--color-text-muted);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   line-height: 1.35;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.2s ease;
 }
 
 .sumario a:hover {
-  background: var(--color-surface-subtle);
   color: var(--color-text);
+  transform: translateX(4px);
+}
+
+/* A parte que esta na tela. */
+.sumario a[aria-current='location'] {
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 /* O icone num quadradinho colorido e inclinado, como nos cartoes. */
@@ -34,9 +42,9 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   background: var(--cor-bloco);
   color: var(--color-text);
   transform: rotate(-6deg);
@@ -47,12 +55,16 @@
 }
 
 .sumario__contagem {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sumario a {
     transition: none;
+  }
+
+  .sumario a:hover {
+    transform: none;
   }
 }

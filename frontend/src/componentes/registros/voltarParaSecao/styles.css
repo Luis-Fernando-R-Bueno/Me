@@ -1,5 +1,5 @@
 /* Texto discreto, fundo cinza no hover e a flecha indo para a esquerda. A margem negativa alinha o
-   texto com a etiqueta de baixo. */
+   texto com o titulo de baixo. */
 .voltar-para-secao {
   display: inline-flex;
   align-items: center;

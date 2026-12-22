@@ -125,30 +125,22 @@ describe('recursosDaParte', () => {
     'src/telas/registro/index.tsx': {
       file: 'assets/registro-def.js',
       css: ['assets/registro-def.css'],
-      imports: ['index.html', '_textoMarkdown-ghi.js'],
+      imports: ['index.html', '_progresso-ghi.js'],
     },
-    // O texto, importado pela tela de registro e pelas listas, vira um pedaco compartilhado.
-    '_textoMarkdown-ghi.js': {
-      file: 'assets/texto-ghi.js',
-      name: 'textoMarkdown',
-      css: ['assets/texto-ghi.css'],
+    // Um pedaco que a tela de registro importa.
+    '_progresso-ghi.js': {
+      file: 'assets/progresso-ghi.js',
+      css: ['assets/progresso-ghi.css'],
       imports: ['index.html'],
     },
   }
 
-  it('traz o CSS e o JavaScript da tela de registro e do texto que ela importa, sem os do site', () => {
+  it('traz o CSS e o JavaScript da tela de registro e do que ela importa, sem os do site', () => {
     expect(recursosDaParte(manifesto, 'registro')).toEqual([
       '<link rel="stylesheet" crossorigin href="/assets/registro-def.css">',
-      '<link rel="stylesheet" crossorigin href="/assets/texto-ghi.css">',
+      '<link rel="stylesheet" crossorigin href="/assets/progresso-ghi.css">',
       '<link rel="modulepreload" crossorigin href="/assets/registro-def.js">',
-      '<link rel="modulepreload" crossorigin href="/assets/texto-ghi.js">',
-    ])
-  })
-
-  it('traz so o texto para as paginas com shower thoughts que abrem na lista', () => {
-    expect(recursosDaParte(manifesto, 'texto')).toEqual([
-      '<link rel="stylesheet" crossorigin href="/assets/texto-ghi.css">',
-      '<link rel="modulepreload" crossorigin href="/assets/texto-ghi.js">',
+      '<link rel="modulepreload" crossorigin href="/assets/progresso-ghi.js">',
     ])
   })
 
@@ -158,9 +150,8 @@ describe('recursosDaParte', () => {
 })
 
 describe('PAGINAS e as partes baixadas a parte', () => {
-  it('a pagina inicial e a lista de Shower thought trazem o texto; cada registro, a tela dele', () => {
-    const parte = (rota: string) => PAGINAS.find((pagina) => pagina.rota === rota)?.parte
-    expect([parte('/'), parte('/shower-thought'), parte('/posts'), parte('/about-me')]).toEqual(['texto', 'texto', undefined, undefined])
+  it('so as paginas dos registros trazem a tela de registro', () => {
+    expect(PAGINAS.filter(({ data }) => !data).every((pagina) => pagina.parte === undefined)).toBe(true)
     expect(PAGINAS.filter(({ data }) => data).every((pagina) => pagina.parte === 'registro')).toBe(true)
   })
 })

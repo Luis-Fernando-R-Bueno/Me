@@ -1,4 +1,6 @@
+/* O cabecalho e a medida (cqi) dos titulos que acompanham a largura da pagina (o da pagina inicial). */
 .cabecalho-pagina {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -12,6 +14,11 @@
   line-height: 0.95;
   letter-spacing: -0.045em;
   text-wrap: balance;
+}
+
+/* Sem a flecha de volta em cima (so nos registros), o titulo comeca no topo. */
+.cabecalho-pagina__titulo:first-child {
+  margin-top: 0;
 }
 
 /* O titulo de um registro, que pode ser longo: menor e mais largo. */

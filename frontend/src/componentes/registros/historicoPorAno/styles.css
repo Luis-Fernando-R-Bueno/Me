@@ -1,0 +1,10 @@
+/* Os anos um embaixo do outro. */
+.historico-por-ano {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 72px);
+}
+
+.historico-por-ano__vazio {
+  color: var(--color-text-muted);
+}

@@ -19,19 +19,14 @@ export type Pagina = {
   // Data do registro (AAAA-MM-DD), para o sitemap. So as paginas de registro tem.
   data?: string
   // A parte que a tela baixa a parte (lazy) e que a pagina gerada ja traz no <head> (ver
-  // recursosDaParte): a tela de registro, ou o texto em Markdown dos shower thoughts que abrem na lista.
+  // recursosDaParte): a tela de registro.
   parte?: Parte
 }
 
 // Todas as paginas do site: o inicio, a lista de cada secao, cada registro e About me.
 export const PAGINAS: Pagina[] = [
-  { rota: ROTA_INICIO, nome: NOME_DO_SITE, descricao: DESCRICAO_DO_SITE, parte: 'texto' },
-  ...SECOES.map(({ rota, titulo, descricao, abreNaLista }) => ({
-    rota,
-    nome: titulo,
-    descricao,
-    ...(abreNaLista ? { parte: 'texto' as const } : {}),
-  })),
+  { rota: ROTA_INICIO, nome: NOME_DO_SITE, descricao: DESCRICAO_DO_SITE },
+  ...SECOES.map(({ rota, titulo, descricao }) => ({ rota, nome: titulo, descricao })),
   ...REGISTROS.map(({ secao, slug, titulo, resumo, data }) => ({
     rota: rotaDoRegistro(secao, slug),
     nome: titulo,
@@ -76,31 +71,14 @@ function trocar(html: string, procurado: string | RegExp, novo: string): string 
 
 // Um arquivo do build no manifesto do Vite (dist/.vite/manifest.json, do vite build --manifest): o
 // JavaScript, o CSS dele e os outros arquivos que ele importa (as chaves do manifesto).
-export type ArquivoDoBuild = { file: string; name?: string; css?: string[]; imports?: string[] }
+export type ArquivoDoBuild = { file: string; css?: string[]; imports?: string[] }
 
-// As partes que o App baixa a parte (lazy): o arquivo de cada uma e o nome do pedaco do build. Uma
-// parte que tambem e importada por outra (o texto, pela tela de registro) vira um pedaco compartilhado,
-// que o manifesto guarda pelo nome do arquivo gerado (_textoMarkdown-<hash>.js), e nao pelo caminho.
+// As partes que o App baixa a parte (lazy), pelo arquivo de cada uma, que e a chave dela no manifesto.
 const PARTES = {
-  registro: { caminho: 'src/telas/registro/index.tsx', nome: 'registro' },
-  texto: { caminho: 'src/componentes/registros/textoMarkdown/index.tsx', nome: 'textoMarkdown' },
+  registro: 'src/telas/registro/index.tsx',
 } as const
 
 export type Parte = keyof typeof PARTES
-
-// A chave da parte no manifesto: o caminho do arquivo ou, no pedaco compartilhado, o JavaScript com o
-// nome dela.
-function chaveDaParte(manifesto: Record<string, ArquivoDoBuild>, parte: Parte): string {
-  const { caminho, nome } = PARTES[parte]
-  const chave =
-    caminho in manifesto
-      ? caminho
-      : Object.keys(manifesto).find((outra) => manifesto[outra].name === nome && manifesto[outra].file.endsWith('.js'))
-  if (!chave) {
-    throw new Error(`A parte ${parte} (${caminho}) não está no manifesto do build.`)
-  }
-  return chave
-}
 
 // O arquivo principal do site, que o index.html ja traz.
 const ENTRADA = 'index.html'
@@ -123,7 +101,10 @@ export function recursosDaParte(manifesto: Record<string, ArquivoDoBuild>, parte
     js.push(arquivo.file)
     ;(arquivo.imports ?? []).forEach(juntar)
   }
-  juntar(chaveDaParte(manifesto, parte))
+  if (!(PARTES[parte] in manifesto)) {
+    throw new Error(`A parte ${parte} (${PARTES[parte]}) não está no manifesto do build.`)
+  }
+  juntar(PARTES[parte])
 
   return [
     ...[...new Set(css)].map((arquivo) => `<link rel="stylesheet" crossorigin href="/${escaparHtml(arquivo)}">`),

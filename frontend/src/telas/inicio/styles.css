@@ -1,5 +1,140 @@
-/* "Ola! Eu sou" numa linha e "Luis Fernando" na de baixo, em qualquer largura. */
+/* "Ola! Eu sou" numa linha e "Luis Fernando" na de baixo, em qualquer largura. O nome e 1,3574 vez
+   maior que a saudacao: so assim o "!" fica bem em cima do "i" de Luis. As medidas deste arquivo sao
+   as da Inter Tight 800, em em (a altura da letra), com as letras juntas do titulo (-0.045em); ao
+   mudar a fonte, o peso ou o texto, refaca-as. O nome cabe na largura da pagina (16cqi, com o
+   cabecalho como medida). */
 .inicio__linha {
+  --tamanho-nome: min(clamp(3.25rem, 10vw, 8rem), 16cqi);
   display: block;
+  letter-spacing: -0.045em;
   white-space: nowrap;
+}
+
+.inicio__saudacao {
+  font-size: calc(var(--tamanho-nome) / 1.3574);
+}
+
+.inicio__nome {
+  font-size: var(--tamanho-nome);
+}
+
+/* O "!" e o "i" dividem o mesmo ponto, que desce do "!" ao "i" e volta. Os pontos das duas letras
+   somem sob um pedaco da cor do fundo, e o que se ve e um so, desenhado aqui. As pecas sao medidas a
+   partir da linha de base das letras, nao ocupam lugar na linha (a largura e as margens somam zero) e
+   ficam por cima do texto (position: relative). Com o sistema pedindo menos movimento, fica o texto
+   comum, com os dois pontos. */
+@media (prefers-reduced-motion: no-preference) {
+  .inicio__exclamacao::after,
+  .inicio__i::before,
+  .inicio__i::after {
+    content: '';
+    display: inline-block;
+    position: relative;
+  }
+
+  /* Cobre o ponto do "!", sem chegar na haste. */
+  .inicio__exclamacao::after {
+    width: 0.25em;
+    height: 0.23em;
+    margin-left: -0.25em;
+    vertical-align: -0.03em;
+    background: var(--color-background);
+  }
+
+  /* Cobre o pingo do "i", acima da haste dele e do "s" ao lado. */
+  .inicio__i::before {
+    width: 0.235em;
+    height: 0.215em;
+    margin-right: -0.235em;
+    vertical-align: 0.585em;
+    background: var(--color-background);
+  }
+
+  /* O ponto que se ve, no lugar e no tamanho do pingo do "i". Quatro animacoes independentes, com
+     duracoes que nao se encaixam: o sobe e desce, a forma (recortada pelo clip-path), o tamanho e o
+     giro. Assim a forma muda o tempo todo e quase nunca se repete, nem no alto (no "!") nem embaixo
+     (no "i"). */
+  .inicio__i::after {
+    width: 0.179em;
+    height: 0.166em;
+    margin: 0 -0.0061em 0 -0.1729em;
+    vertical-align: 0.609em;
+    background: var(--color-text);
+    clip-path: polygon(50% 0%, 55.2% 0.3%, 60.4% 1.1%, 65.5% 2.4%, 70.3% 4.3%, 75% 6.7%, 79.4% 9.5%, 83.5% 12.8%, 87.2% 16.5%, 90.5% 20.6%, 93.3% 25%, 95.7% 29.7%, 97.6% 34.5%, 98.9% 39.6%, 99.7% 44.8%, 100% 50%, 99.7% 55.2%, 98.9% 60.4%, 97.6% 65.5%, 95.7% 70.3%, 93.3% 75%, 90.5% 79.4%, 87.2% 83.5%, 83.5% 87.2%, 79.4% 90.5%, 75% 93.3%, 70.3% 95.7%, 65.5% 97.6%, 60.4% 98.9%, 55.2% 99.7%, 50% 100%, 44.8% 99.7%, 39.6% 98.9%, 34.5% 97.6%, 29.7% 95.7%, 25% 93.3%, 20.6% 90.5%, 16.5% 87.2%, 12.8% 83.5%, 9.5% 79.4%, 6.7% 75%, 4.3% 70.3%, 2.4% 65.5%, 1.1% 60.4%, 0.3% 55.2%, 0% 50%, 0.3% 44.8%, 1.1% 39.6%, 2.4% 34.5%, 4.3% 29.7%, 6.7% 25%, 9.5% 20.6%, 12.8% 16.5%, 16.5% 12.8%, 20.6% 9.5%, 25% 6.7%, 29.7% 4.3%, 34.5% 2.4%, 39.6% 1.1%, 44.8% 0.3%);
+    animation:
+      ponto-sobe-e-desce 2.4s ease-in-out infinite alternate,
+      ponto-forma 6.1s ease-in-out infinite,
+      ponto-tamanho 4.7s ease-in-out infinite alternate,
+      ponto-giro 9.3s linear infinite;
+  }
+}
+
+/* Do "!" (em cima) ao "i" (embaixo) e de volta, sem parar. */
+@keyframes ponto-sobe-e-desce {
+  from {
+    translate: 0 -0.2874em;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Circulo, triangulo, quadrado, losango, hexagono e estrela de cinco pontas, um virando o outro, e de
+   volta ao circulo. Cada forma e um poligono com os mesmos 60 pontos, um a cada 6 graus em volta do
+   centro, onde o raio cruza a borda dela (as quinas caem nesses pontos; as do quadrado, a 45 graus,
+   ficam com um chanfro de menos de meio pixel). Todas cabem no circulo do ponto, e o losango e mais
+   alto que largo, para nao parecer o quadrado girado. Os mesmos pontos em todas deixam uma passar
+   para a outra sem se torcer. */
+@keyframes ponto-forma {
+  0%,
+  100% {
+    clip-path: polygon(50% 0%, 55.2% 0.3%, 60.4% 1.1%, 65.5% 2.4%, 70.3% 4.3%, 75% 6.7%, 79.4% 9.5%, 83.5% 12.8%, 87.2% 16.5%, 90.5% 20.6%, 93.3% 25%, 95.7% 29.7%, 97.6% 34.5%, 98.9% 39.6%, 99.7% 44.8%, 100% 50%, 99.7% 55.2%, 98.9% 60.4%, 97.6% 65.5%, 95.7% 70.3%, 93.3% 75%, 90.5% 79.4%, 87.2% 83.5%, 83.5% 87.2%, 79.4% 90.5%, 75% 93.3%, 70.3% 95.7%, 65.5% 97.6%, 60.4% 98.9%, 55.2% 99.7%, 50% 100%, 44.8% 99.7%, 39.6% 98.9%, 34.5% 97.6%, 29.7% 95.7%, 25% 93.3%, 20.6% 90.5%, 16.5% 87.2%, 12.8% 83.5%, 9.5% 79.4%, 6.7% 75%, 4.3% 70.3%, 2.4% 65.5%, 1.1% 60.4%, 0.3% 55.2%, 0% 50%, 0.3% 44.8%, 1.1% 39.6%, 2.4% 34.5%, 4.3% 29.7%, 6.7% 25%, 9.5% 20.6%, 12.8% 16.5%, 16.5% 12.8%, 20.6% 9.5%, 25% 6.7%, 29.7% 4.3%, 34.5% 2.4%, 39.6% 1.1%, 44.8% 0.3%);
+  }
+
+  16.667% {
+    clip-path: polygon(50% 0%, 54.4% 7.7%, 57.8% 13.5%, 60.4% 18%, 62.6% 21.8%, 64.4% 25%, 66.1% 27.9%, 67.6% 30.5%, 69% 32.9%, 70.3% 35.2%, 71.7% 37.5%, 73% 39.8%, 74.3% 42.1%, 75.7% 44.5%, 77.2% 47.1%, 78.9% 50%, 80.7% 53.2%, 82.9% 57%, 85.5% 61.5%, 88.9% 67.3%, 93.3% 75%, 84.4% 75%, 77.8% 75%, 72.5% 75%, 68.2% 75%, 64.4% 75%, 61.1% 75%, 58.1% 75%, 55.3% 75%, 52.6% 75%, 50% 75%, 47.4% 75%, 44.7% 75%, 41.9% 75%, 38.9% 75%, 35.6% 75%, 31.8% 75%, 27.5% 75%, 22.2% 75%, 15.6% 75%, 6.7% 75%, 11.1% 67.3%, 14.5% 61.5%, 17.1% 57%, 19.3% 53.2%, 21.1% 50%, 22.8% 47.1%, 24.3% 44.5%, 25.7% 42.1%, 27% 39.8%, 28.3% 37.5%, 29.7% 35.2%, 31% 32.9%, 32.4% 30.5%, 33.9% 27.9%, 35.6% 25%, 37.4% 21.8%, 39.6% 18%, 42.2% 13.5%, 45.6% 7.7%);
+  }
+
+  33.333% {
+    clip-path: polygon(50% 14.6%, 53.7% 14.6%, 57.5% 14.6%, 61.5% 14.6%, 65.7% 14.6%, 70.4% 14.6%, 75.7% 14.6%, 81.8% 14.6%, 85.4% 18.2%, 85.4% 24.3%, 85.4% 29.6%, 85.4% 34.3%, 85.4% 38.5%, 85.4% 42.5%, 85.4% 46.3%, 85.4% 50%, 85.4% 53.7%, 85.4% 57.5%, 85.4% 61.5%, 85.4% 65.7%, 85.4% 70.4%, 85.4% 75.7%, 85.4% 81.8%, 81.8% 85.4%, 75.7% 85.4%, 70.4% 85.4%, 65.7% 85.4%, 61.5% 85.4%, 57.5% 85.4%, 53.7% 85.4%, 50% 85.4%, 46.3% 85.4%, 42.5% 85.4%, 38.5% 85.4%, 34.3% 85.4%, 29.6% 85.4%, 24.3% 85.4%, 18.2% 85.4%, 14.6% 81.8%, 14.6% 75.7%, 14.6% 70.4%, 14.6% 65.7%, 14.6% 61.5%, 14.6% 57.5%, 14.6% 53.7%, 14.6% 50%, 14.6% 46.3%, 14.6% 42.5%, 14.6% 38.5%, 14.6% 34.3%, 14.6% 29.6%, 14.6% 24.3%, 14.6% 18.2%, 18.2% 14.6%, 24.3% 14.6%, 29.6% 14.6%, 34.3% 14.6%, 38.5% 14.6%, 42.5% 14.6%, 46.3% 14.6%);
+  }
+
+  50% {
+    clip-path: polygon(50% 0%, 54.5% 7.1%, 58% 12.5%, 60.8% 16.8%, 63.1% 20.5%, 65.2% 23.7%, 67% 26.6%, 68.7% 29.2%, 70.3% 31.7%, 71.8% 34.1%, 73.4% 36.5%, 74.9% 38.9%, 76.5% 41.4%, 78.2% 44%, 80% 46.8%, 82% 50%, 80% 53.2%, 78.2% 56%, 76.5% 58.6%, 74.9% 61.1%, 73.4% 63.5%, 71.8% 65.9%, 70.3% 68.3%, 68.7% 70.8%, 67% 73.4%, 65.2% 76.3%, 63.1% 79.5%, 60.8% 83.2%, 58% 87.5%, 54.5% 92.9%, 50% 100%, 45.5% 92.9%, 42% 87.5%, 39.2% 83.2%, 36.9% 79.5%, 34.8% 76.3%, 33% 73.4%, 31.3% 70.8%, 29.7% 68.3%, 28.2% 65.9%, 26.6% 63.5%, 25.1% 61.1%, 23.5% 58.6%, 21.8% 56%, 20% 53.2%, 18% 50%, 20% 46.8%, 21.8% 44%, 23.5% 41.4%, 25.1% 38.9%, 26.6% 36.5%, 28.2% 34.1%, 29.7% 31.7%, 31.3% 29.2%, 33% 26.6%, 34.8% 23.7%, 36.9% 20.5%, 39.2% 16.8%, 42% 12.5%, 45.5% 7.1%);
+  }
+
+  66.667% {
+    clip-path: polygon(50% 0%, 55% 2.9%, 59.5% 5.5%, 63.7% 7.9%, 67.7% 10.2%, 71.7% 12.5%, 75.6% 14.8%, 79.6% 17.1%, 83.8% 19.5%, 88.3% 22.1%, 93.3% 25%, 93.3% 30.7%, 93.3% 35.9%, 93.3% 40.8%, 93.3% 45.4%, 93.3% 50%, 93.3% 54.6%, 93.3% 59.2%, 93.3% 64.1%, 93.3% 69.3%, 93.3% 75%, 88.3% 77.9%, 83.8% 80.5%, 79.6% 82.9%, 75.6% 85.2%, 71.7% 87.5%, 67.7% 89.8%, 63.7% 92.1%, 59.5% 94.5%, 55% 97.1%, 50% 100%, 45% 97.1%, 40.5% 94.5%, 36.3% 92.1%, 32.3% 89.8%, 28.3% 87.5%, 24.4% 85.2%, 20.4% 82.9%, 16.2% 80.5%, 11.7% 77.9%, 6.7% 75%, 6.7% 69.3%, 6.7% 64.1%, 6.7% 59.2%, 6.7% 54.6%, 6.7% 50%, 6.7% 45.4%, 6.7% 40.8%, 6.7% 35.9%, 6.7% 30.7%, 6.7% 25%, 11.7% 22.1%, 16.2% 19.5%, 20.4% 17.1%, 24.4% 14.8%, 28.3% 12.5%, 32.3% 10.2%, 36.3% 7.9%, 40.5% 5.5%, 45% 2.9%);
+  }
+
+  83.333% {
+    clip-path: polygon(50% 0%, 54.1% 11%, 56.8% 18.1%, 58.7% 23.2%, 60.2% 27.2%, 61.3% 30.3%, 62.3% 33%, 65.2% 33.1%, 68.6% 33.3%, 72.8% 33.5%, 78.2% 33.7%, 85.9% 34%, 97.6% 34.5%, 88.4% 41.8%, 82.4% 46.6%, 78.1% 50%, 74.8% 52.6%, 72.2% 54.7%, 70% 56.5%, 70.7% 59.2%, 71.6% 62.5%, 72.8% 66.5%, 74.2% 71.8%, 76.3% 79.2%, 79.4% 90.5%, 69.6% 84%, 63.3% 79.8%, 58.7% 76.8%, 55.2% 74.4%, 52.4% 72.6%, 50% 71%, 47.6% 72.6%, 44.8% 74.4%, 41.3% 76.8%, 36.7% 79.8%, 30.4% 84%, 20.6% 90.5%, 23.7% 79.2%, 25.8% 71.8%, 27.2% 66.5%, 28.4% 62.5%, 29.3% 59.2%, 30% 56.5%, 27.8% 54.7%, 25.2% 52.6%, 21.9% 50%, 17.6% 46.6%, 11.6% 41.8%, 2.4% 34.5%, 14.1% 34%, 21.8% 33.7%, 27.2% 33.5%, 31.4% 33.3%, 34.8% 33.1%, 37.7% 33%, 38.7% 30.3%, 39.8% 27.2%, 41.3% 23.2%, 43.2% 18.1%, 45.9% 11%);
+  }
+}
+
+/* Entre o tamanho do ponto do "!" e um pouco maior que o do "i", esticando ora na largura, ora na
+   altura. */
+@keyframes ponto-tamanho {
+  0% {
+    scale: 0.8 0.8;
+  }
+
+  30% {
+    scale: 1.08 0.86;
+  }
+
+  65% {
+    scale: 0.84 1.12;
+  }
+
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes ponto-giro {
+  to {
+    rotate: 1turn;
+  }
 }

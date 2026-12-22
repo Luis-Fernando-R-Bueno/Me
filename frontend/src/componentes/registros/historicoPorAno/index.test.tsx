@@ -15,7 +15,7 @@ const registro = (slug: string, data: string): Registro => ({
 })
 
 describe('HistoricoPorAno', () => {
-  it('agrupa por ano, do mais recente para o mais antigo, com o sumario dos anos', () => {
+  it('agrupa por ano, do mais recente para o mais antigo, sem sumario', () => {
     render(
       <MemoryRouter>
         <HistoricoPorAno
@@ -27,8 +27,7 @@ describe('HistoricoPorAno', () => {
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)).toEqual(['2026', '2025'])
     expect(screen.getAllByRole('link', { name: /Resumo\./ })).toHaveLength(3)
-    const anos = screen.getByRole('navigation', { name: 'Anos' })
-    expect([...anos.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['#ano-2026', '#ano-2025'])
+    expect(screen.queryByRole('navigation')).toBeNull()
   })
 
   it('sem nada, avisa', () => {

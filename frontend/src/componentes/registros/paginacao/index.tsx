@@ -17,7 +17,7 @@ function Paginacao({ anterior, proximo }: PaginacaoProps) {
   }
 
   return (
-    <nav className="conteudo paginacao" aria-label="Anterior e próximo">
+    <nav className="conteudo conteudo--coluna paginacao" aria-label="Anterior e próximo">
       {anterior ? (
         <Link to={rotaDoRegistro(anterior.secao, anterior.slug)} rel="prev" className="paginacao__cartao">
           <span className="paginacao__rotulo">

@@ -8,7 +8,6 @@ import SecaoDaInicio from '../../registros/secaoDaInicio'
 import { contagemDaSecao, idNaInicio } from '../../registros/secoesDados'
 import { COR_SOBRE_MIM, ICONE_SOBRE_MIM, RESUMO_SOBRE_MIM, TITULO_SOBRE_MIM } from '../../sobreMim/sobreMimDados'
 import useBuscaRegistros from '../useBuscaRegistros'
-import '../../registros/grade.css'
 import './styles.css'
 
 // O meio da pagina inicial, como a Ajuda do Divulga: a busca, os cartoes das secoes (com quantos
@@ -68,7 +67,7 @@ function CentralInicio() {
           </button>
         </div>
       ) : (
-        <div className="grade-registros central-inicio__grade">
+        <div className="central-inicio__grade">
           <Sumario
             rotulo="Nesta página"
             itens={secoes.map(({ secao, registros }) => ({
@@ -79,7 +78,7 @@ function CentralInicio() {
               contagem: registros.length,
             }))}
           />
-          <div className="grade-registros__partes">
+          <div className="central-inicio__partes">
             {secoes.map(({ secao, registros }) => (
               <SecaoDaInicio key={secao.id} secao={secao} registros={registros} buscando={buscando} />
             ))}

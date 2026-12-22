@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import useSecaoAtual from '../useSecaoAtual'
 import './styles.css'
 
 export type ItemSumario = {
@@ -18,17 +19,21 @@ type SumarioProps = {
 }
 
 // O sumario fixo ao lado do conteudo enquanto a pagina rola: um link para cada parte, com o icone num
-// quadradinho colorido e inclinado e a contagem. Some no celular (styles.css).
+// quadradinho colorido e inclinado e a contagem. A parte que esta na tela fica em negrito
+// (aria-current), como no sumario dos termos do Divulga; antes de medir a rolagem, a primeira. Some no
+// celular (styles.css).
 function Sumario({ rotulo, itens }: SumarioProps) {
+  const atual = useSecaoAtual(itens.map(({ id }) => id)) ?? itens[0]?.id
+
   return (
     <nav className="sumario" aria-label={rotulo}>
       <ol>
         {itens.map(({ id, titulo, cor, Icone, contagem }) => (
           <li key={id}>
-            <a href={`#${id}`}>
+            <a href={`#${id}`} aria-current={id === atual ? 'location' : undefined}>
               {Icone && (
                 <span className={`sumario__icone cor-${cor}`} aria-hidden="true">
-                  <Icone size={14} strokeWidth={2.25} />
+                  <Icone size={17} strokeWidth={2.25} />
                 </span>
               )}
               <span className="sumario__titulo">{titulo}</span>

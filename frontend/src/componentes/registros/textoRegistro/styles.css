@@ -1,7 +1,6 @@
 /* O reset tira as margens, os marcadores das listas, o negrito e o tamanho dos titulos. Aqui eles
-   voltam, so no texto dos registros, numa coluna de leitura confortavel. */
+   voltam, so no texto dos registros. */
 .texto-registro {
-  max-width: 68ch;
   font-size: 1.125rem;
   line-height: 1.7;
   overflow-wrap: break-word;

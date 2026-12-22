@@ -72,19 +72,17 @@ describe('desenharPagina', () => {
     expect(html).not.toContain('<template')
   })
 
-  it('escreve na pagina inicial o texto dos shower thoughts, que abrem na lista', async () => {
+  it('a pagina inicial traz os shower thoughts como links, sem o texto deles', async () => {
     const html = await desenharPagina('/')
-    const ideias = REGISTROS.filter(({ secao }) => secao === 'shower-thought').slice(0, 5)
 
-    expect(html).not.toContain('<template')
-    expect(html.match(/<details/g) ?? []).toHaveLength(ideias.length)
-    expect((html.match(/<div class="texto-registro">/g) ?? []).length).toBe(ideias.length)
+    expect(html).not.toContain('<details')
+    expect(html).not.toContain('texto-registro')
   })
 
-  it('escreve a apresentacao de About me nos dois idiomas', async () => {
+  it('escreve a apresentacao de About me so em portugues', async () => {
     const html = await desenharPagina('/about-me')
 
-    expect(html).toContain("Hi! I&#x27;m Luis Fernando Rodrigues Bueno.")
+    expect(html).not.toContain('Hi! I')
     expect(html).toContain('Olá! Eu sou Luis Fernando Rodrigues Bueno.')
   })
 

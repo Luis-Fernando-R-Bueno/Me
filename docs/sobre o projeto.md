@@ -52,10 +52,10 @@ Me/
 │   ├── src/
 │   │   ├── componentes/
 │   │   │   ├── inicio/         a busca, os cartões e as seções da página inicial
-│   │   │   ├── registros/      as seções, a leitura dos arquivos, os registros publicados, a flecha de volta, a lista, a seção da página inicial, a lista por ano, o título de cada parte, a data, o texto em Markdown (com e sem o destaque de código), os subtítulos do texto e o anterior e o próximo
+│   │   │   ├── registros/      as seções, a leitura dos arquivos, os registros publicados, a flecha de volta, a lista, a seção da página inicial, a lista por ano, o título de cada parte, a data, o texto em Markdown e o anterior e o próximo
 │   │   │   ├── sobreMim/       os textos da página About me
 │   │   │   ├── naoEncontrada/  o aviso da página não encontrada
-│   │   │   └── compartilhado/  layout, barra de progresso da leitura, cabeçalho, menu, rodapé, bloco do fim, perfis e logos das redes, busca, sumário, pular para o conteúdo, abertura das páginas, dados e endereço do site, datas, plural, descrição e link canônico de cada página e rolagem ao trocar de página
+│   │   │   └── compartilhado/  layout, barra de progresso da leitura, cabeçalho, menu, rodapé, perfis e logos das redes, busca, sumário e a seção que está na tela, pular para o conteúdo, abertura das páginas, dados e endereço do site, datas, plural, descrição e link canônico de cada página e rolagem ao trocar de página
 │   │   ├── conteudo/           os registros: posts/ e shower-thought/, um arquivo Markdown cada
 │   │   ├── estilos/            reset, tema e regras globais
 │   │   ├── telas/              inicio, secao, registro, sobreMim e naoEncontrada
@@ -94,22 +94,22 @@ Me/
 
 ## Tema visual
 
-O visual da tela de Ajuda do Divulga, sempre claro. O conteúdo ocupa até 1200px, centralizado, com margens de 16px a 40px conforme a largura da tela (`.conteudo`). As cores e as medidas ficam nas variáveis de `estilos/global.css`:
+O visual da tela de Ajuda do Divulga, sempre claro. O conteúdo ocupa até 1200px, centralizado, com margens de 16px a 40px conforme a largura da tela (`.conteudo`). Fora da página inicial, tudo fica numa coluna de 800px no meio da página (`.conteudo--coluna`), com o título e o texto alinhados à esquerda dentro dela. As cores e as medidas ficam nas variáveis de `estilos/global.css`:
 
 | Variável | Cor | Uso |
 |---|---|---|
 | `--color-background` | `#ffffff` | fundo |
-| `--color-surface-subtle` | `#f4f4f1` | rodapé, etiquetas, fundo ao passar o mouse, código em linha |
+| `--color-surface-subtle` | `#f4f4f1` | fundo ao passar o mouse, código em linha |
 | `--color-text` | `#111111` | texto e títulos |
 | `--color-text-muted` | `#5a5a5a` | descrições, resumos, datas, sumário |
 | `--color-border` | `#e4e4e0` | linhas das listas, cartões, topo |
-| `--color-inverse` | `#111111` | item atual do menu, botões preenchidos, bloco do fim, barra de progresso |
+| `--color-inverse` | `#111111` | item atual do menu, botões preenchidos, barra de progresso |
 | `--color-focus` | `#5b3df5` | contorno de foco e links dentro do texto |
-| `--color-lima`, `--color-ceu`, `--color-lilas` | `#d6f45b`, `#94d4ff`, `#c8b5ff` | Posts, Shower thought e About me (cartões, ícones e etiquetas) |
+| `--color-lima`, `--color-ceu`, `--color-lilas` | `#d6f45b`, `#94d4ff`, `#c8b5ff` | Posts, Shower thought e About me (cartões e ícones) |
 
-A fonte é a Inter Tight variável, do próprio site; só o código usa a fonte monoespaçada do sistema. Os títulos das páginas são enormes (até 6,5rem, peso 800, letras juntas), com uma etiqueta em pílula acima (`.selo`) e a descrição em cinza abaixo (`compartilhado/cabecalhoPagina`). Os ícones vêm do Lucide e, em cada seção, ficam num quadrado da cor dela, inclinado nos cartões e no sumário. Os botões são pílulas (`.botao`); nos que têm seta (`.botao--seta`), o texto desliza e a seta aparece ao passar o mouse.
+A fonte é a Inter Tight variável, do próprio site; só o código usa a fonte monoespaçada do sistema. Os títulos das páginas são enormes (até 6,5rem, peso 800, letras juntas), com a descrição em cinza abaixo (`compartilhado/cabecalhoPagina`). Os ícones vêm do Lucide e, em cada seção, ficam num quadrado da cor dela, inclinado nos cartões e no sumário. Os botões são pílulas (`.botao`); nos que têm seta (`.botao--seta`), o texto desliza e a seta aparece ao passar o mouse.
 
-No texto dos registros (`registros/textoMarkdown`), numa coluna de até 68 caracteres, os subtítulos, os negritos, os itálicos, os marcadores das listas e o espaço entre os parágrafos, que o reset tira, voltam pelo CSS dele. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem, na página do registro.
+No texto dos registros (`registros/textoRegistro`), os subtítulos, os negritos, os itálicos, os marcadores das listas e o espaço entre os parágrafos, que o reset tira, voltam pelo CSS dele. Os blocos de código ficam no estilo monokai, com as cores de cada linguagem.
 
 O navegador não mostra a barra de rolagem. Na página de cada post e de cada shower thought, uma faixa fina preta, fixa no topo da janela, cresce conforme a página desce e mostra quanto falta da leitura. A página continua rolando pela roda do mouse, pelo toque e pelo teclado.
 
@@ -121,36 +121,35 @@ Com o sistema pedindo menos movimento (`prefers-reduced-motion`), os botões, os
 
 O cabeçalho, em todas as páginas, fica fixo no topo ao rolar, com fundo branco translúcido. À esquerda, o nome `LUIS FERNANDO` em caixa alta, pequeno e espaçado (link para o início); no centro, o menu `POSTS`, `SHOWER THOUGHT` e `ABOUT ME`, com a seção atual numa pílula preta (`aria-current="page"`), também em cada registro dela; à direita, os botões `Instagram` (contorno) e `GitHub` (preto), com a logo de cada rede (`compartilhado/redesDados`, logos do Simple Icons). No celular e no tablet (até 900px), o menu desce para uma segunda linha e, abaixo de 520px, os botões ficam só com a logo.
 
-O rodapé, em cinza-claro, tem o nome `LUIS FERNANDO.` enorme, em caixa alta, de ponta a ponta (o tamanho acompanha a largura; ao mudar o nome, refaça a medida do `rodape/styles.css`), a descrição do site, a coluna `Páginas` (os itens do menu), a coluna `Redes` (a logo e o nome de usuário de cada perfil) e, embaixo, `© <ano atual> Luis Fernando Rodrigues Bueno`.
+O rodapé segue o do Morphin (https://morphin.dev), nas cores do site. Em cima, uma linha com a borda: `© <ano atual> Luis Fernando Rodrigues Bueno` à esquerda e, à direita, as páginas do menu (`Explore o blog`, para o leitor de tela) e as logos do Instagram e do GitHub. No celular, uma coisa embaixo da outra. Embaixo, o nome `LUIS FERNANDO.` enorme, em caixa alta e peso 900, de ponta a ponta da janela e cortado na borda de baixo (o tamanho acompanha a largura; ao mudar o nome, refaça a medida do `rodape/styles.css`). Enquanto o rodapé entra na tela, o nome começa maior e com as letras abertas em leque, giradas para fora e mais baixas quanto mais longe do meio, e se alinha até o fim da página. A animação acompanha a rolagem só com CSS (`animation-timeline`); no navegador sem esse recurso, ou com o sistema pedindo menos movimento, o nome já aparece alinhado.
 
 ## Página inicial
 
-A etiqueta `Site pessoal` e o título `Olá! Eu sou`, com `Luis Fernando` na linha de baixo. Depois (`inicio/centralInicio`):
+O título `Olá! Eu sou`, com `Luis Fernando` na linha de baixo, maior, de modo que o `!` fica bem em cima do `i` de Luis. Os dois dividem o mesmo ponto, que sobe e desce entre o `!` e o `i` sem parar e muda de forma o tempo todo, passando por círculo, triângulo, quadrado, losango, hexágono e estrela (`clip-path`): a forma, o tamanho e o giro são animações independentes, com durações que não se encaixam, e a forma quase nunca se repete, nem no alto nem embaixo (`telas/inicio/styles.css`, com as medidas da Inter Tight 800; ao mudar a fonte, o peso ou o texto, refaça-as). Com o sistema pedindo menos movimento, fica o texto comum, com os dois pontos. O nome cabe na largura da tela, também no celular. Depois (`inicio/centralInicio`):
 
 - A busca, `Busque um post ou uma ideia`, que filtra os registros enquanto se digita, pelo título, pelo resumo e pelo texto, sem diferença de acentos e de maiúsculas, com todas as palavras em qualquer ordem (`inicio/useBuscaRegistros`). O resultado é anunciado ao leitor de tela (`3 resultados para “site”`); sem nada, `Nenhum resultado`, uma sugestão e o `Limpar a busca`.
 - Os cartões: `Posts` (`4 posts`) e `Shower thought` (`5 ideias`), que levam à seção deles mais abaixo, e `About me` (`Quem sou eu`), que leva à página.
-- O sumário fixo à esquerda (`Nesta página`, só a partir de 901px) e, à direita, uma seção para Posts e outra para Shower thought, com o título e o ícone, os 5 registros mais recentes e o `Ver todos os posts` ou `Ver todas as ideias`; sem nada publicado, `Em breve.`. Na busca, cada seção mostra todos os achados, sem esse link, e some quando não acha nada.
-- O bloco preto do fim (`compartilhado/chamadaContato`), `Vamos conversar?`, com os botões `Instagram` (lima) e `GitHub` (contorno claro).
+- O sumário fixo à esquerda (`Nesta página`, só a partir de 901px; ao passar o mouse, o item escurece e desliza um pouco para a direita, como no sumário dos Termos do Divulga; a seção que está na tela fica em negrito e acompanha a rolagem, com `compartilhado/useSecaoAtual`) e, à direita, uma seção para Posts e outra para Shower thought, com o título e o ícone, os 5 registros mais recentes e o `Ver todos os posts` ou `Ver todas as ideias`; sem nada publicado, `Em breve.`. Na busca, cada seção mostra todos os achados, sem esse link, e some quando não acha nada.
 
-Cada registro é uma linha da lista, com o título, o resumo e a data curta (`15 dez. 2026`; no celular, embaixo do resumo), separada por linhas finas. Um post é um link, com a seta, para a página dele. Um shower thought abre ali mesmo pelo `+` (que vira `x`), com o texto e o link `Abrir a página`. O texto dele chega numa parte à parte, só com o Markdown, sem o destaque de código, e as páginas geradas já o trazem escrito.
+Cada registro é uma linha da lista, com o título, o resumo e a data curta (`15 dez. 2026`; no celular, embaixo do resumo), separada por linhas finas. Cada um, post ou shower thought, é um link, com a seta, para a página dele.
 
 ## Listas de Posts e Shower thought
 
-A etiqueta com quantos registros a seção tem (`4 posts`, `5 ideias`), na cor dela, o título e a descrição. Embaixo, o sumário dos anos à esquerda e os registros agrupados por ano, do mais recente para o mais antigo, cada ano com o ícone da seção e as linhas como na página inicial (os shower thoughts abrem na lista). Sem nada publicado: `Nenhum registro publicado ainda.`.
+O título e a descrição. Embaixo, os registros agrupados por ano, sem sumário, do mais recente para o mais antigo, cada ano com o ícone da seção e as linhas como na página inicial. Sem nada publicado: `Nenhum registro publicado ainda.`.
 
 ## Página de cada registro
 
-No topo, a barra de progresso da leitura, a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`), a etiqueta da seção, com o ícone e a cor dela, o título, o resumo e a data por extenso (`15 de dezembro de 2026`). Depois, o texto e, à esquerda dele, o sumário `Nesta página` com os subtítulos (os `#` e `##` do texto, que viram `h2`), fixo ao rolar, quando o texto tem pelo menos dois (`registros/titulosDoTexto`). No celular e no tablet, só o texto. No fim, dois cartões: o anterior (o mais antigo) à esquerda e o seguinte (o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio e, sem nenhum dos dois, essa parte não aparece. Um endereço sem arquivo abre a página não encontrada.
+No topo, a barra de progresso da leitura, a flecha de volta para a lista da seção (`← Posts` ou `← Shower thought`), o título, o resumo e a data por extenso (`15 de dezembro de 2026`). Depois, o texto, sem sumário (os `#` e `##` do texto viram `h2`). No fim, dois cartões: o anterior (o mais antigo) à esquerda e o seguinte (o mais novo) à direita, na mesma seção e por data; o lado sem vizinho fica vazio e, sem nenhum dos dois, essa parte não aparece. Um endereço sem arquivo abre a página não encontrada.
 
-O JavaScript desta página fica num arquivo à parte, porque o Markdown e o destaque de código são a maior parte do JavaScript do site: as outras páginas não baixam o destaque de código, e a página gerada de cada registro já pede a tela, com o CSS dela e o do texto, junto com o resto do site.
+O JavaScript desta página fica num arquivo à parte, porque o Markdown e o destaque de código são a maior parte do JavaScript do site: as outras páginas não baixam o destaque de código, e a página gerada de cada registro já pede a tela, com o CSS dela, junto com o resto do site.
 
 ## About me
 
-A etiqueta `Quem sou eu`, o título `About me` e a apresentação em inglês e em português, lado a lado (no celular, uma embaixo da outra), cada uma com a etiqueta do idioma e a primeira frase em destaque (`sobreMim/sobreMimDados`). Cada versão vai marcada com o idioma (`lang`), para o leitor de tela pronunciar certo. No fim, o mesmo bloco preto da página inicial.
+O título `About me` e a apresentação em português, com a primeira frase em destaque (`sobreMim/sobreMimDados`).
 
 ## Página não encontrada
 
-A etiqueta `Erro 404`, `Página não encontrada`, `O endereço pode ter mudado ou não existir mais.` e o botão `Voltar para o início`.
+`Página não encontrada`, `O endereço pode ter mudado ou não existir mais.` e o botão `Voltar para o início`.
 
 ## Registros em Markdown
 
@@ -203,8 +202,8 @@ O `frontend/vercel.json` fixa o comando do build, serve as páginas sem o `.html
 
 Cada endereço do site chega pronto em HTML, com o texto da tela, para quem não roda JavaScript (buscadores, prévias de link e ferramentas de IA) ler o site. Depois do build do site, o `npm run build` faz:
 
-1. `vite build --ssr src/entradaServidor.tsx --outDir dist-ssr`: o `entradaServidor.tsx` desenha cada tela em HTML, com o mesmo `App` do navegador. Ele usa o `prerender` do React, que espera as partes baixadas à parte (a tela de registro e o texto dos shower thoughts nas listas) e escreve o texto delas, sem limite de tamanho por parte: com limite, o React mandaria as partes grandes depois, para um script encaixá-las, e a página só ficaria inteira com JavaScript.
-2. `node gerarPaginas.mjs`: com o `dist/index.html` do build como modelo, grava em `dist` o HTML de cada página (`index.html`, `posts.html`, `posts/<arquivo>.html` etc.), a `404.html` (que a Vercel serve, com o status 404, em todo endereço que não existe), o `sitemap.xml`, o `robots.txt` e o `llms.txt`. Cada página traz no `<head>` o CSS e o JavaScript da parte que a tela dela baixa à parte: a de um registro, a tela de registro e o texto; a inicial e a lista de Shower thought, só o texto. O manifesto do build (`dist/.vite`), que diz esses arquivos, sai de `dist` depois de lido.
+1. `vite build --ssr src/entradaServidor.tsx --outDir dist-ssr`: o `entradaServidor.tsx` desenha cada tela em HTML, com o mesmo `App` do navegador. Ele usa o `prerender` do React, que espera a parte baixada à parte (a tela de registro) e escreve o texto dela, sem limite de tamanho por parte: com limite, o React mandaria as partes grandes depois, para um script encaixá-las, e a página só ficaria inteira com JavaScript.
+2. `node gerarPaginas.mjs`: com o `dist/index.html` do build como modelo, grava em `dist` o HTML de cada página (`index.html`, `posts.html`, `posts/<arquivo>.html` etc.), a `404.html` (que a Vercel serve, com o status 404, em todo endereço que não existe), o `sitemap.xml`, o `robots.txt` e o `llms.txt`. A página de cada registro traz no `<head>` o CSS e o JavaScript da tela de registro, que é baixada à parte. O manifesto do build (`dist/.vite`), que diz esses arquivos, sai de `dist` depois de lido.
 
 O `src/paginas.ts` diz as páginas e o que vai em cada uma. Cada página leva a própria descrição (a do site, a da seção, o resumo do registro ou a de About me), o link canônico e a prévia de link (`og:url`, `og:title` com o título da página e `og:description`); o título da aba fica o do site. A página não encontrada fica fora das buscas (`noindex`) e do sitemap. O sitemap traz a data de cada registro, e o `llms.txt` (https://llmstxt.org) descreve o site e lista as páginas e os registros, com o resumo de cada um.
 
@@ -247,5 +246,5 @@ npm run build
 
 A cada envio para a `main` e em cada pull request, o GitHub Actions (`.github/workflows/validar.yml`) roda o lint, a checagem de tipos, os testes e o build. O resultado aparece na aba `Actions` e ao lado do commit.
 
-- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o cabeçalho (com os perfis), o rodapé e o bloco do fim; a busca sem acentos, o campo de busca, o plural e o sumário; a barra de progresso (quanto da página já passou); a lista (o post como link e o shower thought que abre na lista), a seção da página inicial (os 5 mais recentes, todos os achados na busca e o `Em breve.`), a busca da página inicial, a lista por ano, o texto em Markdown (com o código colorido e o id dos subtítulos), os subtítulos do texto e o anterior e o próximo (que some sem vizinhos); a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas; as páginas geradas no build (a lista, o arquivo de cada uma, a descrição, o endereço e a prévia de link, a página não encontrada, o CSS e o JavaScript das partes baixadas à parte, o sitemap, o robots.txt e o llms.txt), o texto de cada tela no HTML (com o dos shower thoughts na página inicial, sem partes a encaixar por script) e, para cada endereço, que o React assume a página gerada sem achar diferença entre o HTML e o que ele desenharia.
+- **Frontend:** as datas (curta, por extenso, validação e o dia em São Paulo); a leitura dos arquivos (o topo, a seção, o slug, a data e os erros de cada arquivo fora do formato), a ordem, os de data futura, o anterior e o seguinte e o agrupamento por ano; o menu e o item marcado; o cabeçalho (com os perfis) e o rodapé; a busca sem acentos, o campo de busca, o plural, o sumário e a seção que está na tela (a última que passou de 40% da altura, a da âncora ao clicar e nenhuma antes da primeira); a barra de progresso (quanto da página já passou); a lista (cada registro como link), a seção da página inicial (os 5 mais recentes, todos os achados na busca e o `Em breve.`), a busca da página inicial, a lista por ano, o texto em Markdown (com o código colorido) e o anterior e o próximo (que some sem vizinhos); a flecha de volta para a lista; a descrição e o link canônico de cada página, com o título da aba fixo; as telas; as páginas geradas no build (a lista, o arquivo de cada uma, a descrição, o endereço e a prévia de link, a página não encontrada, o CSS e o JavaScript da tela de registro, o sitemap, o robots.txt e o llms.txt), o texto de cada tela no HTML (sem partes a encaixar por script, a página inicial sem o texto dos shower thoughts e About me só em português) e, para cada endereço, que o React assume a página gerada sem achar diferença entre o HTML e o que ele desenharia.
 - **Scripts:** a versão do Node, a quebra de linha do `package-lock` e o aviso do git.

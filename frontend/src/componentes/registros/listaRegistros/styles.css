@@ -6,22 +6,13 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* A linha inteira e clicavel: o titulo e o resumo a esquerda, a data e a seta (ou o "+") a direita. */
+/* A linha inteira e clicavel: o titulo e o resumo a esquerda, a data e a seta a direita. */
 .lista-registros__linha {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px 24px;
   padding: 20px 4px;
-  cursor: pointer;
-}
-
-.lista-registros__linha::-webkit-details-marker {
-  display: none;
-}
-
-summary.lista-registros__linha {
-  list-style: none;
 }
 
 .lista-registros__linha:focus-visible {
@@ -60,31 +51,13 @@ summary.lista-registros__linha {
   white-space: nowrap;
 }
 
-.lista-registros__icone {
+.lista-registros__seta {
   flex-shrink: 0;
   transition: transform 0.2s ease;
 }
 
 .lista-registros__linha:hover .lista-registros__seta {
   transform: translateX(4px);
-}
-
-/* O "+" vira "x" quando abre. */
-.lista-registros__aberto[open] .lista-registros__mais {
-  transform: rotate(45deg);
-}
-
-/* O texto aberto, com o link para a pagina do registro embaixo. */
-.lista-registros__texto {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  padding: 0 4px 28px;
-}
-
-.lista-registros__texto > p {
-  color: var(--color-text-muted);
 }
 
 /* Celular: a data vai para baixo do resumo. */
@@ -97,7 +70,7 @@ summary.lista-registros__linha {
     grid-row: 2;
   }
 
-  .lista-registros__icone {
+  .lista-registros__seta {
     grid-row: 1 / span 2;
     grid-column: 2;
   }
@@ -105,7 +78,7 @@ summary.lista-registros__linha {
 
 @media (prefers-reduced-motion: reduce) {
   .lista-registros__titulo,
-  .lista-registros__icone {
+  .lista-registros__seta {
     transition: none;
   }
 
