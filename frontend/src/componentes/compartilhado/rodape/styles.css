@@ -60,14 +60,14 @@
 }
 
 /* Pesado e em caixa alta. A caixa alta vem do CSS. O desenho de "LUIS FERNANDO"
-   (peso 900, letra a letra) mede 7,84 vezes o tamanho da letra, e o L comeca 0,03 depois da margem: neste tamanho (em cqi) e
+   (peso 900, letra a letra) mede 7,55 vezes o tamanho da letra, e o L comeca 0,03 depois da margem: neste tamanho (em cqi) e
    com a margem negativa, o nome ocupa a largura exata da caixa. Ao mudar o nome, refaca a medida. O
    espaco em cima e o lugar do nome maior, no comeco do leque. */
 .rodape__nome {
   display: block;
   margin-left: -0.03em;
   padding-top: 0.35em;
-  font-size: 12.75cqi;
+  font-size: 13.24cqi;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.015em;
