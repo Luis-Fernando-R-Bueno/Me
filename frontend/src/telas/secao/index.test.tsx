@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import Secao from '.'
 
 describe('Secao', () => {
-  it('mostra o titulo e a descricao da secao, e a descricao vai para os buscadores', () => {
+  it('mostra o titulo, a descricao e a busca da secao, e a descricao vai para os buscadores', () => {
     render(
       <MemoryRouter initialEntries={['/shower-thought']}>
         <Secao id="shower-thought" />
@@ -13,6 +13,8 @@ describe('Secao', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Shower thought' })).toBeInTheDocument()
     expect(screen.getByText('Ideias, anotações e reflexões curtas.')).toBeInTheDocument()
+    // A busca da secao, so nas ideias.
+    expect(screen.getByRole('searchbox', { name: 'Buscar nas ideias' })).toHaveAttribute('placeholder', 'Busque uma ideia')
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       'Ideias, anotações e reflexões curtas.',

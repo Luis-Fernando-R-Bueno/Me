@@ -19,7 +19,7 @@ type SumarioProps = {
 }
 
 // O sumario fixo ao lado do conteudo enquanto a pagina rola: um link para cada parte, com o icone num
-// quadradinho colorido e inclinado e a contagem. A parte que esta na tela fica em negrito
+// quadradinho branco e inclinado e a contagem. A parte que esta na tela fica em negrito
 // (aria-current), como no sumario dos termos do Divulga; antes de medir a rolagem, a primeira. Some no
 // celular (styles.css).
 function Sumario({ rotulo, itens }: SumarioProps) {

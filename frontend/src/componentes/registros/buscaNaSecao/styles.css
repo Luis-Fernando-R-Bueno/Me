@@ -1,0 +1,30 @@
+/* A busca no alto da lista, com a linha do resultado embaixo (sempre com altura, para a lista nao
+   pular ao digitar). */
+.busca-na-secao__resultado {
+  min-height: 1.5em;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Sem achado: o aviso e o botao de limpar, sem caixa (todo preto do site e o fundo). */
+.busca-na-secao__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Sem espaco em cima, embaixo e a esquerda; a direita fica o lugar da seta (link-seta). */
+.busca-na-secao__vazio button {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

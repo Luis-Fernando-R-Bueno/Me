@@ -5,6 +5,7 @@ import LogoRede from '../logoRede'
 import { ITENS_DO_MENU } from '../marcacaoMenu'
 import { REDES_DO_AUTOR } from '../redesDados'
 import { AUTOR_DO_SITE, NOME_CURTO } from '../site'
+import TexturaPontos from '../texturaPontos'
 import './styles.css'
 
 // As letras do nome grande, uma a uma (o espaco fixo, para nao sumir dentro da letra).
@@ -26,9 +27,12 @@ function lequeDaLetra(indice: number): CSSProperties {
 
 // O fim de todas as paginas: uma linha com o ano e o autor, a esquerda, e as paginas do menu (Explore o
 // blog) e os perfis do autor (a logo e o nome da rede), a direita; embaixo, o nome grande, de ponta a ponta, cortado na borda.
+// Atras de tudo, a textura de pontos em onda (texturaPontos).
 function Rodape() {
   return (
     <footer className="rodape">
+      <TexturaPontos />
+
       <div className="conteudo">
         <div className="rodape__barra">
           <p>

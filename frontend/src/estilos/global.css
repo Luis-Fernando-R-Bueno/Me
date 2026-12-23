@@ -1,8 +1,32 @@
-/* Tema do site, no visual do Divulga: fundo branco, texto quase preto, blocos de cor saturada e a
-   fonte Inter Tight, e o tema escuro (:root.tema-escuro). Para mudar as cores, edite as variaveis. O CSS de cada parte da pagina
-   fica ao lado do componente dela. */
+/* Tema do site, escuro (o mesmo do Divulga, na tela dos planos dele): fundo preto puro (#000000, o
+   mesmo em todo fundo escuro do site; so os textos escuros usam #111111), texto claro,
+   blocos de cor saturada e a fonte Inter Tight. O site so tem este tema. Para mudar as cores, edite as
+   variaveis. O CSS de cada parte da pagina fica ao lado do componente dela. */
 
-:root {
+/* As cores de base. A classe .paleta-escura as aplica de novo a uma parte da pagina, e a .paleta-clara
+   (abaixo) aplica as cores claras: o menu do rascunho da pagina inicial as usa em cima de um bloco de
+   cor (compartilhado/useMenuAcompanhaFundo). */
+:root,
+.paleta-escura {
+  --color-background: #000000;
+  --color-surface-subtle: #000000;
+  --color-text: #f7f7f2;
+  --color-text-muted: #b0b0aa;
+  --color-border: #2c2c2a;
+  --color-border-strong: #77776f;
+  --color-inverse: #f7f7f2;
+  --color-on-inverse: #111111;
+  --color-on-inverse-muted: rgba(17, 17, 17, 0.72);
+  /* Contorno de foco e links do texto: branco, como tudo que nao e preto ou cinza. */
+  --color-focus: #ffffff;
+  --color-menu-fundo: rgba(0, 0, 0, 0.88);
+
+  color-scheme: dark;
+}
+
+/* As cores claras, so para uma parte da pagina em cima de um bloco branco: o nome no menu do rascunho,
+   em cima da frase, fica escuro. Os itens do menu nao mudam: continuam brancos, com o texto escuro. */
+.paleta-clara {
   --color-background: #ffffff;
   --color-surface-subtle: #f4f4f1;
   --color-text: #111111;
@@ -10,22 +34,23 @@
   --color-border: #e4e4e0;
   /* Borda de campos de formulario: contraste minimo de 3:1 com o branco. */
   --color-border-strong: #8c8c86;
-  --color-inverse: #111111;
+  --color-inverse: #000000;
   --color-on-inverse: #f7f7f2;
   --color-on-inverse-muted: rgba(247, 247, 242, 0.72);
-  --color-focus: #5b3df5;
+  --color-focus: #111111;
   /* Fundo do menu fixo, quase opaco, para o conteudo passar desfocado por baixo. */
   --color-menu-fundo: rgba(255, 255, 255, 0.88);
-  /* Texto e icones sobre os blocos de cor (lima, ceu...): escuro nos dois temas. */
+
+  color-scheme: light;
+}
+
+:root {
+  /* Texto e icones sobre os blocos: escuro. */
   --color-sobre-bloco: #111111;
 
-  /* Cores dos blocos (cartoes e icones), aplicadas pelas classes .cor-* abaixo. */
-  --color-lima: #d6f45b;
-  --color-lilas: #c8b5ff;
-  --color-coral: #ff8a6b;
-  --color-ceu: #94d4ff;
-  --color-sol: #ffd54a;
-  --color-menta: #7fe3b5;
+  /* Os blocos (cartoes, icones, capas, a frase do rascunho) sao brancos em todo o site, pelas classes
+     .cor-* abaixo. */
+  --color-bloco: #ffffff;
 
   --raio-pilula: 999px;
   --raio-cartao: 28px;
@@ -36,29 +61,18 @@
 
   /* Inter Tight variavel, servida pelo proprio site (@fontsource-variable/inter-tight, no main.tsx). */
   --fonte-base: 'Inter Tight Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Anton, condensada e pesada, so nos titulos gigantes do rascunho da pagina inicial (a frase, o
+     carrossel e os numeros do rodape). Servida pelo proprio site (@fontsource/anton, importada por quem
+     usa); o navegador so a baixa nas paginas que a mostram. */
+  --fonte-display: 'Anton', 'Inter Tight Variable', system-ui, sans-serif;
   --fonte-codigo: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-
-  color-scheme: light;
 }
 
-/* Tema escuro, o mesmo do Divulga (na tela dos planos dele). A classe vem do public/tema.js, antes de
-   a pagina aparecer, e do botao do topo (compartilhado/botaoTema, com compartilhado/temaDoSite). Troca
-   so as cores de base; o resto do site acompanha, porque usa estas variaveis. As cores dos blocos
-   continuam as mesmas. */
-:root.tema-escuro {
-  --color-background: #0f0f0f;
-  --color-surface-subtle: #1a1a19;
-  --color-text: #f7f7f2;
-  --color-text-muted: #b0b0aa;
-  --color-border: #2c2c2a;
-  --color-border-strong: #77776f;
-  --color-inverse: #f7f7f2;
-  --color-on-inverse: #111111;
-  --color-on-inverse-muted: rgba(17, 17, 17, 0.72);
-  --color-focus: #b9a8ff;
-  --color-menu-fundo: rgba(15, 15, 15, 0.88);
-
-  color-scheme: dark;
+/* Numa parte com a paleta propria, o texto herdado acompanha a paleta (e nao a cor ja calculada no
+   body). */
+.paleta-clara,
+.paleta-escura {
+  color: var(--color-text);
 }
 
 /* --- Base ---------------------------------------------------------------- */
@@ -225,28 +239,15 @@ pre {
   font-weight: 600;
 }
 
-.cor-lima {
-  --cor-bloco: var(--color-lima);
-}
-
-.cor-lilas {
-  --cor-bloco: var(--color-lilas);
-}
-
-.cor-coral {
-  --cor-bloco: var(--color-coral);
-}
-
-.cor-ceu {
-  --cor-bloco: var(--color-ceu);
-}
-
-.cor-sol {
-  --cor-bloco: var(--color-sol);
-}
-
+/* Cada classe .cor-* da a um bloco a sua cor (--cor-bloco): branca em todo o site. Os nomes (lima,
+   ceu, lilas...) ficaram das cores de antes, nos dados das secoes. */
+.cor-lima,
+.cor-lilas,
+.cor-coral,
+.cor-ceu,
+.cor-sol,
 .cor-menta {
-  --cor-bloco: var(--color-menta);
+  --cor-bloco: var(--color-bloco);
 }
 
 @media (prefers-reduced-motion: reduce) {

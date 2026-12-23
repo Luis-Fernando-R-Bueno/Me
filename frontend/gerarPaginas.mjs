@@ -46,8 +46,14 @@ await gravar(
   servidor.montarHtml(modelo, naoEncontrada, await servidor.desenharPagina(naoEncontrada.rota), { indexar: false }),
 )
 
+const rascunho = servidor.PAGINA_RASCUNHO
+await gravar(
+  servidor.arquivoDaPagina(rascunho.rota),
+  servidor.montarHtml(modelo, rascunho, await servidor.desenharPagina(rascunho.rota), { indexar: false }),
+)
+
 await gravar('sitemap.xml', servidor.montarSitemap())
 await gravar('robots.txt', servidor.montarRobotsTxt())
 await gravar('llms.txt', servidor.montarLlmsTxt())
 
-console.log(`Páginas geradas: ${servidor.PAGINAS.length} e a 404, com sitemap.xml, robots.txt e llms.txt.`)
+console.log(`Páginas geradas: ${servidor.PAGINAS.length}, a 404 e o rascunho, com sitemap.xml, robots.txt e llms.txt.`)

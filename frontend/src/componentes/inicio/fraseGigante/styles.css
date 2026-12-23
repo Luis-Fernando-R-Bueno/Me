@@ -1,0 +1,181 @@
+/* Um bloco branco (como todo bloco do site), de cantos retos: ele sobe por cima da abertura, como uma
+   pagina sobre outra (ver telas/rascunho). O texto e escuro, como em todo bloco, e o contorno de foco
+   e preto (o branco do site sumiria no bloco). */
+.frase-gigante {
+  --color-focus: var(--color-background);
+  position: relative;
+  z-index: 1;
+  background: var(--cor-bloco);
+  color: var(--color-sobre-bloco);
+}
+
+/* Sem o efeito (navegador sem animacao ligada a rolagem ou sistema pedindo menos movimento): a frase
+   quebra em linhas, grande, e o subtitulo e o botao vem embaixo. */
+.frase-gigante__palco {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(40px, 7vh, 72px);
+  min-height: 100svh;
+  padding: clamp(72px, 12vh, 128px) 0 clamp(32px, 5vh, 48px);
+}
+
+.frase-gigante__texto {
+  padding: 0 var(--conteudo-margem);
+  font-family: var(--fonte-display);
+  font-size: clamp(3.5rem, 13vw, 10rem);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Um losango mais alto que largo (uma das formas do ponto da abertura), como adesivo entre os trechos,
+   na cor do texto, com as pontas arredondadas: a mascara e um losango em SVG com contorno de juncao
+   redonda (as pontas ficam onde ficavam, nos cantos da caixa). */
+.frase-gigante__adesivo {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin: 0 0.06em;
+  vertical-align: 0.04em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,8 74,50 50,92 26,50' stroke='%23000' stroke-width='16' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+/* O subtitulo a esquerda e o botao para About me a direita, como no manifesto do vap. Na frente da
+   frase: com o efeito, ela anda (translate) e fica por cima do que nao tem posicao, e a area de clique
+   das letras enormes desce ate esta linha, cobrindo o botao. */
+.frase-gigante__rodape {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.frase-gigante__subtitulo {
+  max-width: 30ch;
+  font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* O botao para About me, preto, de cantos um pouco arredondados (12px). Ao passar o mouse (ou com o
+   foco do teclado), ele vira pilula (o raio vai a metade da altura) e a seta entra depois do texto,
+   deslizando para a frente: ela comeca sem largura e transparente, e o botao cresce para abrir o lugar. */
+.frase-gigante__link {
+  --link-altura: 48px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--link-altura);
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--color-background);
+  color: var(--cor-bloco);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-transform: lowercase;
+  transition: border-radius 0.25s ease;
+}
+
+.frase-gigante__seta {
+  display: inline-flex;
+  width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    width 0.25s ease,
+    margin-left 0.25s ease,
+    opacity 0.2s ease,
+    transform 0.25s ease;
+}
+
+.frase-gigante__seta svg {
+  flex-shrink: 0;
+}
+
+.frase-gigante__link:hover,
+.frase-gigante__link:focus-visible {
+  border-radius: calc(var(--link-altura) / 2);
+}
+
+.frase-gigante__link:hover .frase-gigante__seta,
+.frase-gigante__link:focus-visible .frase-gigante__seta {
+  width: 18px;
+  margin-left: 8px;
+  opacity: 1;
+  transform: none;
+}
+
+/* Com o efeito: o palco, preso na tela, mostra a frase numa linha so, com as letras quase da altura da
+   tela (48% dela; no celular, no maximo 56% da largura, para caberem quatro ou cinco letras), que corre
+   da direita para a esquerda enquanto o bloco passa (do comeco ao fim da linha do tempo
+   --frase-gigante, com o palco preso). A frase fica com uns 8 mil pixels de largura numa tela de
+   1440x900: o bloco tem 8 telas de altura (5 no celular), para ela andar cerca de 1px para o lado a
+   cada 1px de rolagem. O adesivo gira uma volta no caminho. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .frase-gigante {
+      height: 800svh;
+      view-timeline: --frase-gigante block;
+    }
+
+    .frase-gigante__palco {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 0;
+      overflow: clip;
+    }
+
+    .frase-gigante__texto {
+      width: max-content;
+      font-size: min(48svh, 56vw);
+      line-height: 0.82;
+      white-space: nowrap;
+      animation: frase-gigante-corre linear both;
+      animation-timeline: --frase-gigante;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .frase-gigante__adesivo {
+      animation: frase-gigante-gira linear both;
+      animation-timeline: --frase-gigante;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+/* No celular, a frase e menor (56% da largura): bastam 5 telas de rolagem. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+    .frase-gigante {
+      height: 500svh;
+    }
+  }
+}
+
+/* Do comeco da frase, na margem da esquerda, ao fim dela, na margem da direita. */
+@keyframes frase-gigante-corre {
+  to {
+    translate: calc(-100% + 100vw);
+  }
+}
+
+@keyframes frase-gigante-gira {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frase-gigante__link,
+  .frase-gigante__seta {
+    transition: none;
+  }
+}

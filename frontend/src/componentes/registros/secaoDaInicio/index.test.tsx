@@ -5,10 +5,10 @@ import type { Registro } from '../lerRegistro'
 import { secaoDoId } from '../secoesDados'
 import SecaoDaInicio from '.'
 
-function abrir(registros: Registro[], buscando = false) {
+function abrir(registros: Registro[]) {
   render(
     <MemoryRouter>
-      <SecaoDaInicio secao={secaoDoId('posts')} registros={registros} buscando={buscando} />
+      <SecaoDaInicio secao={secaoDoId('posts')} registros={registros} />
     </MemoryRouter>,
   )
 }
@@ -30,13 +30,6 @@ describe('SecaoDaInicio', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(5)
     expect(screen.queryByText('Post 6')).toBeNull()
     expect(screen.getByRole('link', { name: 'Ver todos os posts' })).toHaveAttribute('href', '/posts')
-  })
-
-  it('na busca, mostra todos os achados, sem o link para a lista', () => {
-    abrir([1, 2, 3, 4, 5, 6, 7].map(registro), true)
-
-    expect(screen.getAllByRole('listitem')).toHaveLength(7)
-    expect(screen.queryByRole('link', { name: 'Ver todos os posts' })).toBeNull()
   })
 
   it('sem nada publicado, diz Em breve.', () => {

@@ -40,7 +40,7 @@
   font-style: italic;
 }
 
-/* Sem sublinhado: o link do texto se destaca pela cor e pelo peso. */
+/* Sem sublinhado: o link do texto se destaca pelo peso (e pelo branco puro). */
 .texto-registro a {
   color: var(--color-focus);
   font-weight: 600;
@@ -86,7 +86,7 @@
 .texto-registro blockquote {
   margin: 1.75rem 0;
   padding: 4px 0 4px 20px;
-  border-left: 4px solid var(--color-lilas);
+  border-left: 4px solid var(--color-bloco);
   color: var(--color-text-muted);
 }
 

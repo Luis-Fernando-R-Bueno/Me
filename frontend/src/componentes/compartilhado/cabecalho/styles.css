@@ -7,7 +7,17 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-/* Tres colunas: o nome, o menu centralizado e os perfis a direita. */
+/* No rascunho da pagina inicial (compartilhado/useMenuAcompanhaFundo): sem fundo, sem o desfoque e sem
+   a linha de baixo, para os blocos passarem por baixo dele junto com a rolagem. A paleta do bloco
+   (.paleta-clara ou .paleta-escura, no proprio menu) troca a cor do nome; os itens nao mudam. */
+.cabecalho[data-acompanha-fundo] {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+/* Tres colunas: o nome, o menu centralizado e uma vazia a direita, do tamanho da do nome, para o menu
+   ficar no meio da pagina. */
 .cabecalho__barra {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -30,25 +40,87 @@
   white-space: nowrap;
 }
 
+/* Os itens lado a lado, com as bordas inclinadas paralelas: cada um entra por baixo da inclinacao do
+   anterior, e sobra entre as formas sempre o mesmo vao (--item-vao). */
 .cabecalho__menu {
+  --item-altura: 40px;
+  --item-inclinacao: 14px;
+  /* O giro das bordas: o que inclina --item-inclinacao na altura do item. */
+  --item-giro: atan2(var(--item-inclinacao), var(--item-altura));
+  --item-vao: 6px;
+  --item-raio: 8px;
+
   display: flex;
-  gap: 4px;
 }
 
-/* A margem dos lados de cada item, que o sublinhado acompanha. */
+.cabecalho__item + .cabecalho__item {
+  margin-left: calc(var(--item-vao) - var(--item-inclinacao));
+}
+
+/* A margem dos lados de cada item (a inclinacao e um respiro), que o sublinhado acompanha. O texto e
+   escuro, sobre a forma branca. */
 .cabecalho__item {
-  --item-lado: 16px;
+  --item-lado: calc(var(--item-inclinacao) + 12px);
 
   display: inline-flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
   position: relative;
-  padding: 10px var(--item-lado);
+  isolation: isolate;
+  height: var(--item-altura);
+  padding: 0 var(--item-lado);
+  color: var(--color-sobre-bloco);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* A forma, branca e de cantos arredondados, atras do texto: a primeira inclinada para a direita (\), a
+   do meio mais estreita embaixo e a ultima inclinada para a esquerda (/). Sao duas metades que se
+   sobrepoem no meio, cada uma retangular, arredondada e inclinada (skewX) para o lado da sua borda:
+   assim os cantos ficam redondos, o que o recorte com clip-path nao faz. Fica numa peca a parte, e nao
+   no proprio link, para nao cortar o contorno do foco do teclado. */
+.cabecalho__forma {
+  --forma-esquerda: var(--item-giro);
+  --forma-direita: calc(-1 * var(--item-giro));
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.cabecalho__item:first-child .cabecalho__forma {
+  --forma-direita: var(--item-giro);
+}
+
+.cabecalho__item:last-child .cabecalho__forma {
+  --forma-esquerda: calc(-1 * var(--item-giro));
+}
+
+/* Cada metade ocupa 65% do item, e a inclinacao, a partir do meio da altura, leva a borda de fora da
+   ponta do item (no alto ou embaixo) a --item-inclinacao dela. */
+.cabecalho__forma::before,
+.cabecalho__forma::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 65%;
+  border-radius: var(--item-raio);
+  background: var(--color-bloco);
+}
+
+.cabecalho__forma::before {
+  left: calc(var(--item-inclinacao) / 2);
+  transform: skewX(var(--forma-esquerda));
+}
+
+.cabecalho__forma::after {
+  right: calc(var(--item-inclinacao) / 2);
+  transform: skewX(var(--forma-direita));
 }
 
 /* Uma copia invisivel do nome, ja em negrito, sem altura: guarda a largura do item em negrito, para o
@@ -61,127 +133,12 @@
   font-weight: 800;
 }
 
-/* O sublinhado: uma barra na cor do texto, logo abaixo das letras, que sobe por baixo e aparece no
-   hover (e com o foco do teclado). */
-.cabecalho__item::after {
-  content: '';
-  position: absolute;
-  right: var(--item-lado);
-  bottom: 6px;
-  left: var(--item-lado);
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-text);
-  opacity: 0;
-  transform: translateY(5px);
-  transition:
-    opacity 0.2s ease,
-    transform 0.25s ease;
-}
-
-.cabecalho__item:hover::after,
-.cabecalho__item:focus-visible::after {
-  opacity: 1;
-  transform: none;
-}
-
 /* A secao aberta fica em negrito. */
 .cabecalho__item[aria-current='page'] {
   font-weight: 800;
 }
 
-.cabecalho__redes {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Como o Minha Conta do Divulga: redondo, com contorno fino e so a logo num circulo, que abre para a
-   esquerda (o botao fica alinhado pela direita) e mostra o nome e a seta. A borda escurece no hover. */
-.cabecalho__rede {
-  display: inline-flex;
-  align-items: center;
-  /* Sem altura fixa: o circulo, o espaco e a borda dao o tamanho, para o botao fechado ficar redondo
-     tambem onde o navegador desenha a borda de 1,5px com 1px. */
-  padding: 3.5px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--raio-pilula);
-  background: var(--color-background);
-  color: var(--color-text);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.cabecalho__rede:hover {
-  border-color: var(--color-text);
-}
-
-/* Tema claro: o Instagram todo branco, com a logo preta, e o GitHub (--preenchido) todo preto, com a
-   logo e o nome brancos e a borda branca: sem ela, o preto ocuparia ate a borda e o GitHub pareceria
-   maior que o Instagram, cuja borda cinza quase some no branco. O circulo da logo some no fundo do botao. No tema escuro, os dois ficam com
-   o fundo da pagina e a logo num circulo claro (abaixo). */
-:root:not(.tema-escuro) .cabecalho__rede-logo {
-  background: transparent;
-  color: inherit;
-}
-
-:root:not(.tema-escuro) .cabecalho__rede--preenchido {
-  border-color: var(--color-background);
-  background: var(--color-inverse);
-  color: var(--color-on-inverse);
-}
-
-/* O GitHub nao escurece a borda no hover, que continua branca: em vez disso, o preto clareia um pouco. */
-:root:not(.tema-escuro) .cabecalho__rede--preenchido:hover {
-  border-color: var(--color-background);
-  background: color-mix(in srgb, var(--color-inverse) 86%, #ffffff);
-}
-
-.cabecalho__rede-logo {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--color-inverse);
-  color: var(--color-on-inverse);
-}
-
-/* O nome e a seta, fechados (largura zero e transparentes) ate o hover. A coluna da grade vai de 0fr
-   a 1fr: abre exatamente ate a largura do texto de cada rede, devagar, acelerando e freando por
-   igual. Continuam na pagina, entao o leitor de tela le o nome da rede como nome do link. */
-.cabecalho__rede-revelar {
-  display: grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-columns 0.6s ease-in-out,
-    margin 0.6s ease-in-out,
-    opacity 0.5s ease;
-}
-
-.cabecalho__rede-texto {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.cabecalho__rede:hover .cabecalho__rede-revelar,
-.cabecalho__rede:focus-visible .cabecalho__rede-revelar {
-  grid-template-columns: 1fr;
-  margin: 0 8px;
-  opacity: 1;
-}
-
-/* Telas medias: tudo mais junto, para o menu caber entre o nome e os botoes. */
+/* Telas medias: tudo mais junto, para o menu caber ao lado do nome. */
 @media (max-width: 1100px) {
   .cabecalho__barra {
     gap: 12px;
@@ -191,22 +148,18 @@
     letter-spacing: 0.14em;
   }
 
-  .cabecalho__menu {
-    gap: 2px;
-  }
-
   .cabecalho__item {
-    --item-lado: 12px;
+    --item-lado: calc(var(--item-inclinacao) + 8px);
 
     letter-spacing: 0.04em;
   }
 }
 
-/* Celular e tablet: o nome e os botoes na primeira linha e o menu embaixo, de ponta a ponta. */
+/* Celular e tablet: o nome na primeira linha e o menu embaixo, de ponta a ponta. */
 @media (max-width: 900px) {
   .cabecalho__barra {
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 4px;
+    row-gap: 8px;
     padding-top: 12px;
     padding-bottom: 10px;
   }
@@ -214,36 +167,20 @@
   .cabecalho__menu {
     grid-column: 1 / -1;
     grid-row: 2;
-    margin-left: -12px;
   }
 }
 
-/* Celular: os botoes ficam so com a logo, sem abrir, para nao empurrar o nome do site. O nome da rede
-   continua para o leitor de tela. */
+/* Celular: os itens do menu menores, menos inclinados e mais juntos. */
 @media (max-width: 520px) {
-  .cabecalho__rede:hover .cabecalho__rede-revelar,
-  .cabecalho__rede:focus-visible .cabecalho__rede-revelar {
-    grid-template-columns: 0fr;
-    margin: 0;
-    opacity: 0;
+  .cabecalho__menu {
+    --item-altura: 34px;
+    --item-inclinacao: 10px;
+    --item-raio: 7px;
   }
 
   .cabecalho__item {
-    --item-lado: 10px;
+    --item-lado: calc(var(--item-inclinacao) + 6px);
 
-    padding-block: 8px;
     font-size: 0.75rem;
-  }
-
-  .cabecalho__menu {
-    margin-left: -10px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cabecalho__item::after,
-  .cabecalho__rede,
-  .cabecalho__rede-revelar {
-    transition: none;
   }
 }

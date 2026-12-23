@@ -1,0 +1,126 @@
+/* Um bloco preto, o mesmo do fundo da pagina, de cantos retos, para os cartoes brancos se destacarem, com o texto claro. Ele
+   tambem chega como uma pagina sobre a outra, por cima da frase gigante. */
+.carrossel-registros {
+  --carrossel-fundo: var(--color-background);
+  --carrossel-texto: #f7f7f2;
+  --carrossel-texto-apagado: rgba(247, 247, 242, 0.66);
+  --cartao-largura: clamp(190px, min(20vw, 32svh), 280px);
+
+  position: relative;
+  z-index: 1;
+  background: var(--carrossel-fundo);
+  color: var(--carrossel-texto);
+}
+
+/* Sem o efeito (navegador sem animacao ligada a rolagem ou sistema pedindo menos movimento): os
+   cartoes numa fila que se arrasta para o lado. */
+.carrossel-registros__palco {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(72px, 12vh, 128px) 0;
+}
+
+.carrossel-registros__trilho {
+  display: flex;
+  gap: clamp(16px, 2vw, 28px);
+  padding: 8px var(--conteudo-margem) 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--conteudo-margem);
+  scrollbar-width: none;
+}
+
+.carrossel-registros__item {
+  flex: 0 0 var(--cartao-largura);
+  scroll-snap-align: start;
+}
+
+.carrossel-registros__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* O lugar da capa, branco (como todo bloco), que inclina um pouco ao passar o mouse. */
+.carrossel-registros__capa {
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: var(--cor-bloco);
+  transition: transform 0.25s ease;
+}
+
+.carrossel-registros__cartao:hover .carrossel-registros__capa,
+.carrossel-registros__cartao:focus-visible .carrossel-registros__capa {
+  transform: rotate(-3deg) scale(1.02);
+}
+
+.carrossel-registros__nome {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.carrossel-registros__detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--carrossel-texto-apagado);
+  font-size: 0.875rem;
+}
+
+.carrossel-registros__etiqueta {
+  color: var(--cor-bloco);
+  font-weight: 600;
+}
+
+/* Com o efeito: o bloco fica 3 telas alto e o palco, preso na tela, leva a fila de cartoes da direita
+   para a esquerda enquanto o bloco passa (a linha do tempo --carrossel, com o palco preso). Com o foco
+   do teclado num cartao, a fila para e volta a se arrastar para o lado, para o navegador mostrar o
+   cartao com o foco. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .carrossel-registros {
+      height: 300svh;
+      view-timeline: --carrossel block;
+    }
+
+    .carrossel-registros__palco {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+
+    .carrossel-registros__trilho {
+      width: max-content;
+      overflow: visible;
+      animation: carrossel-corre linear both;
+      animation-timeline: --carrossel;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .carrossel-registros__palco:has(:focus-visible) {
+      overflow-x: auto;
+    }
+
+    .carrossel-registros__palco:has(:focus-visible) .carrossel-registros__trilho {
+      animation: none;
+    }
+  }
+}
+
+/* Do primeiro cartao, na margem da esquerda, ao ultimo, na margem da direita. */
+@keyframes carrossel-corre {
+  to {
+    translate: calc(-100% + 100vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrossel-registros__capa {
+    transition: none;
+  }
+}

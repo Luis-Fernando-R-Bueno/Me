@@ -1,11 +1,12 @@
 import { ROTA_SOBRE_MIM } from '../../../rotas'
 import { SECOES } from '../../registros/secoesDados'
-import { TITULO_SOBRE_MIM } from '../../sobreMim/sobreMimDados'
 
-// Os itens do menu do topo: as secoes do site, na mesma ordem, e o About me por ultimo.
+// Os itens do menu do topo (e das paginas do menu no rodape): a pagina About me primeiro, so como
+// "About" (a pagina continua com o titulo About me), e as secoes do site na ordem inversa (Shower
+// thought e Posts por ultimo).
 export const ITENS_DO_MENU = [
-  ...SECOES.map(({ titulo, rota }) => ({ nome: titulo, rota })),
-  { nome: TITULO_SOBRE_MIM, rota: ROTA_SOBRE_MIM },
+  { nome: 'About', rota: ROTA_SOBRE_MIM },
+  ...SECOES.map(({ titulo, rota }) => ({ nome: titulo, rota })).reverse(),
 ]
 
 // Se o item do menu fica marcado no endereco atual: na propria pagina e, numa secao, em qualquer

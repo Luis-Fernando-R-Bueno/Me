@@ -2,7 +2,7 @@
 // as pastas) e conferidos por lerRegistro.
 import { hojeEmSaoPaulo } from '../../compartilhado/datas'
 import { lerRegistro, publicados, type Registro } from '../lerRegistro'
-import type { IdSecao } from '../secoesDados'
+import { SECOES, type IdSecao } from '../secoesDados'
 
 const ARQUIVOS = import.meta.glob<string>('../../../conteudo/*/*.md', {
   query: '?raw',
@@ -55,4 +55,19 @@ export function agruparPorAno(registros: Registro[]): { ano: string; registros: 
     }
   }
   return grupos
+}
+
+// Os mais recentes de cada secao, intercalados (um post, um shower thought, um post...), para o
+// carrossel do rascunho da pagina inicial. Quando uma secao tem menos, a outra continua sozinha no fim.
+export function ultimosIntercalados(quantidadePorSecao = 5, registros: Registro[] = REGISTROS): Registro[] {
+  const filas = SECOES.map(({ id }) => registrosDaSecao(id, registros).slice(0, quantidadePorSecao))
+  const intercalados: Registro[] = []
+  for (let posicao = 0; posicao < quantidadePorSecao; posicao++) {
+    for (const fila of filas) {
+      if (fila[posicao]) {
+        intercalados.push(fila[posicao])
+      }
+    }
+  }
+  return intercalados
 }

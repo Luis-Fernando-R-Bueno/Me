@@ -2,11 +2,11 @@ import { ROTA_POSTS, ROTA_SHOWER_THOUGHT, ROTA_SOBRE_MIM } from '../../../rotas'
 import { ITENS_DO_MENU, itemAtivo } from '.'
 
 describe('ITENS_DO_MENU', () => {
-  it('tem Posts, Shower thought e About me, nessa ordem', () => {
+  it('tem About (a pagina About me), Shower thought e Posts, nessa ordem', () => {
     expect(ITENS_DO_MENU).toEqual([
-      { nome: 'Posts', rota: ROTA_POSTS },
+      { nome: 'About', rota: ROTA_SOBRE_MIM },
       { nome: 'Shower thought', rota: ROTA_SHOWER_THOUGHT },
-      { nome: 'About me', rota: ROTA_SOBRE_MIM },
+      { nome: 'Posts', rota: ROTA_POSTS },
     ])
   })
 })

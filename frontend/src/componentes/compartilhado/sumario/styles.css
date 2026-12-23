@@ -37,7 +37,7 @@
   font-weight: 700;
 }
 
-/* O icone num quadradinho colorido e inclinado, como nos cartoes. */
+/* O icone num quadradinho branco e inclinado, como nos cartoes. */
 .sumario__icone {
   display: grid;
   flex-shrink: 0;

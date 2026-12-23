@@ -15,36 +15,24 @@ function abrir(endereco: string) {
 const menu = () => within(screen.getByRole('navigation', { name: 'Principal' }))
 
 describe('Cabecalho', () => {
-  it('leva o nome ao inicio e mostra Posts, Shower thought e About me', () => {
+  it('leva o nome ao inicio e mostra About, Shower thought e Posts', () => {
     abrir('/')
 
     expect(screen.getByRole('link', { name: 'Luis Fernando' })).toHaveAttribute('href', ROTA_INICIO)
     expect(menu().getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Posts',
+      'About',
       'Shower thought',
-      'About me',
+      'Posts',
     ])
     expect(menu().queryByRole('link', { current: 'page' })).toBeNull()
   })
 
-  it('mostra o Instagram e o GitHub, nessa ordem, em outra guia', () => {
+  it('nao tem os perfis do autor nem botao: so o nome e o menu', () => {
     abrir('/')
 
-    const instagram = screen.getByRole('link', { name: 'Instagram' })
-    const github = screen.getByRole('link', { name: 'GitHub' })
-    expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/luisnanddo')
-    expect(github).toHaveAttribute('href', 'https://github.com/luis-fernando-r-bueno')
-    expect(instagram.compareDocumentPosition(github) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect([instagram, github].every((link) => link.getAttribute('target') === '_blank')).toBe(true)
-  })
-
-  it('poe o botao do modo escuro ao lado do GitHub', () => {
-    abrir('/')
-
-    const github = screen.getByRole('link', { name: 'GitHub' })
-    const botao = screen.getByRole('button', { name: 'Modo escuro' })
-    expect(github.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(github.parentElement).toBe(botao.parentElement)
+    expect(screen.queryByRole('link', { name: /Instagram|GitHub/ })).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getAllByRole('link')).toHaveLength(4)
   })
 
   it('marca a secao na lista e em cada registro dela', () => {

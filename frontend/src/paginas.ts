@@ -8,7 +8,7 @@ import { DESCRICAO_DO_SITE, NOME_DO_SITE } from './componentes/compartilhado/sit
 import { REGISTROS, registrosDaSecao } from './componentes/registros/registrosDados'
 import { SECOES } from './componentes/registros/secoesDados'
 import { DESCRICAO_SOBRE_MIM, TITULO_SOBRE_MIM } from './componentes/sobreMim/sobreMimDados'
-import { ROTA_INICIO, ROTA_SOBRE_MIM, rotaDoRegistro } from './rotas'
+import { ROTA_INICIO, ROTA_RASCUNHO, ROTA_SOBRE_MIM, rotaDoRegistro } from './rotas'
 
 export type Pagina = {
   rota: string
@@ -42,6 +42,14 @@ export const PAGINAS: Pagina[] = [
 export const PAGINA_NAO_ENCONTRADA: Pagina = {
   rota: '/404',
   nome: 'Página não encontrada',
+  descricao: DESCRICAO_DO_SITE,
+}
+
+// O rascunho da nova pagina inicial: gerado para dar para abrir no site publicado, mas fora das buscas,
+// do sitemap e do llms.txt, como a pagina nao encontrada.
+export const PAGINA_RASCUNHO: Pagina = {
+  rota: ROTA_RASCUNHO,
+  nome: 'Rascunho da página inicial',
   descricao: DESCRICAO_DO_SITE,
 }
 

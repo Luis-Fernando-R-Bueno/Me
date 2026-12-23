@@ -1,5 +1,5 @@
 import { ordenarPorData, type Registro } from '../lerRegistro'
-import { REGISTROS, agruparPorAno, registroDoEndereco, registrosDaSecao, vizinhos } from '.'
+import { REGISTROS, agruparPorAno, registroDoEndereco, registrosDaSecao, ultimosIntercalados, vizinhos } from '.'
 import { hojeEmSaoPaulo } from '../../compartilhado/datas'
 
 const registro = (secao: Registro['secao'], slug: string, data: string): Registro => ({
@@ -62,5 +62,23 @@ describe('agruparPorAno', () => {
       ['2026', 2],
       ['2025', 1],
     ])
+  })
+})
+
+describe('ultimosIntercalados', () => {
+  const posts = ['p1', 'p2', 'p3'].map((slug, indice) => registro('posts', slug, `2026-03-0${9 - indice}`))
+  const ideias = ['s1', 's2', 's3', 's4'].map((slug, indice) => registro('shower-thought', slug, `2026-02-0${9 - indice}`))
+  const slugs = (registros: Registro[]) => registros.map(({ slug }) => slug)
+
+  it('alterna post e shower thought, do mais novo para o mais antigo de cada um', () => {
+    expect(slugs(ultimosIntercalados(2, ordenarPorData([...posts, ...ideias])))).toEqual(['p1', 's1', 'p2', 's2'])
+  })
+
+  it('quando uma secao acaba, a outra continua sozinha no fim', () => {
+    expect(slugs(ultimosIntercalados(5, ordenarPorData([...posts, ...ideias])))).toEqual(['p1', 's1', 'p2', 's2', 'p3', 's3', 's4'])
+  })
+
+  it('pega no maximo a quantidade pedida de cada secao', () => {
+    expect(ultimosIntercalados(5, REGISTROS).filter(({ secao }) => secao === 'posts').length).toBeLessThanOrEqual(5)
   })
 })

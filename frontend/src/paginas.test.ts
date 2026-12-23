@@ -164,6 +164,7 @@ describe('arquivos para buscadores e IAs', () => {
     expect(sitemap.match(/<lastmod>/g) ?? []).toHaveLength(REGISTROS.length)
     expect(sitemap).toContain(`<loc>${ENDERECO_DO_SITE}/</loc>`)
     expect(sitemap).not.toContain('404')
+    expect(sitemap).not.toContain('rascunho')
   })
 
   it('o robots.txt libera o site inteiro e aponta o sitemap', () => {
@@ -179,6 +180,7 @@ describe('arquivos para buscadores e IAs', () => {
 
     expect(llms.startsWith(`# ${NOME_DO_SITE}\n`)).toBe(true)
     expect(llms).toContain(`[About me](${ENDERECO_DO_SITE}/about-me)`)
+    expect(llms).not.toContain('rascunho')
     for (const { secao, slug, titulo } of REGISTROS) {
       expect(llms).toContain(`[${titulo}](${ENDERECO_DO_SITE}${rotaDoRegistro(secao, slug)})`)
     }

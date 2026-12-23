@@ -86,6 +86,13 @@ describe('desenharPagina', () => {
     expect(html).toContain('Olá! Eu sou Luis Fernando Rodrigues Bueno.')
   })
 
+  it('desenha o rascunho da pagina inicial com a frase gigante e o carrossel', async () => {
+    const html = await desenharPagina('/rascunho')
+
+    expect(html).toContain('frase-gigante')
+    expect(html).toContain('carrossel-registros__cartao')
+  })
+
   it('desenha a pagina nao encontrada para um endereco que nao existe', async () => {
     expect(await desenharPagina('/404')).toContain('Página não encontrada')
   })

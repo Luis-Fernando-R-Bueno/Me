@@ -39,11 +39,11 @@
   border-color: var(--color-text);
 }
 
-/* Foco: borda escura e um halo lilas. */
+/* Foco: borda na cor do texto e um halo branco. */
 .campo-busca__entrada:focus {
   outline: none;
   border-color: var(--color-text);
-  box-shadow: 0 0 0 4px rgba(200, 181, 255, 0.7);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.45);
 }
 
 /* O "x" do navegador (azul no Chrome) sai; no lugar, o botao proprio, no visual do site. */

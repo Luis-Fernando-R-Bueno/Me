@@ -3,18 +3,18 @@
    as da Inter Tight 800, em em (a altura da letra), com as letras juntas do titulo (-0.045em); ao
    mudar a fonte, o peso ou o texto, refaca-as. O nome cabe na largura da pagina (16cqi, com o
    cabecalho como medida). */
-.inicio__linha {
+.saudacao-inicio__linha {
   --tamanho-nome: min(clamp(3.25rem, 10vw, 8rem), 16cqi);
   display: block;
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
 
-.inicio__saudacao {
+.saudacao-inicio__saudacao {
   font-size: calc(var(--tamanho-nome) / 1.3574);
 }
 
-.inicio__nome {
+.saudacao-inicio__nome {
   font-size: var(--tamanho-nome);
 }
 
@@ -24,16 +24,16 @@
    ficam por cima do texto (position: relative). Com o sistema pedindo menos movimento, fica o texto
    comum, com os dois pontos. */
 @media (prefers-reduced-motion: no-preference) {
-  .inicio__exclamacao::after,
-  .inicio__i::before,
-  .inicio__i::after {
+  .saudacao-inicio__exclamacao::after,
+  .saudacao-inicio__i::before,
+  .saudacao-inicio__i::after {
     content: '';
     display: inline-block;
     position: relative;
   }
 
   /* Cobre o ponto do "!", sem chegar na haste. */
-  .inicio__exclamacao::after {
+  .saudacao-inicio__exclamacao::after {
     width: 0.25em;
     height: 0.23em;
     margin-left: -0.25em;
@@ -42,7 +42,7 @@
   }
 
   /* Cobre o pingo do "i", acima da haste dele e do "s" ao lado. */
-  .inicio__i::before {
+  .saudacao-inicio__i::before {
     width: 0.235em;
     height: 0.215em;
     margin-right: -0.235em;
@@ -55,7 +55,7 @@
      independentes, com duracoes que nao se encaixam: o sobe e desce, a forma (recortada pelo
      clip-path) e o giro. Assim a forma muda o tempo todo e quase nunca se repete, nem no alto (no "!")
      nem embaixo (no "i"). */
-  .inicio__i::after {
+  .saudacao-inicio__i::after {
     width: 0.2148em;
     height: 0.1992em;
     margin: 0 -0.024em 0 -0.1908em;

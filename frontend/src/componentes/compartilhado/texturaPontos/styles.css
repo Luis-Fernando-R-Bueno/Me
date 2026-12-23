@@ -1,0 +1,12 @@
+/* O canvas cobre o pai inteiro (que precisa de position e de isolation), atras do conteudo dele, e nao
+   recebe o mouse. Em cima, os pontos aparecem aos poucos, para a textura entrar sem corte. */
+.textura-pontos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--textura-pontos-entrada, 120px));
+}

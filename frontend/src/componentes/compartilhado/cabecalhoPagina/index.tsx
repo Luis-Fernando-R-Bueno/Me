@@ -14,7 +14,7 @@ type CabecalhoPaginaProps = {
   // Na coluna de leitura no meio da pagina (.conteudo--coluna), como o texto embaixo: todas as
   // paginas menos a inicial.
   coluna?: boolean
-  // O que vem embaixo da descricao (a data de um registro, a busca da pagina inicial).
+  // O que vem embaixo da descricao (a data de um registro).
   children?: ReactNode
 }
 

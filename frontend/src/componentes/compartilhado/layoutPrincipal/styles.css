@@ -7,6 +7,12 @@
   padding-bottom: clamp(80px, 11vw, 144px);
 }
 
+/* No rascunho da pagina inicial: as partes de ponta a ponta e coladas. */
+.layout-principal__conteudo--inteiro {
+  gap: 0;
+  padding: 0;
+}
+
 /* O main recebe o foco pelo "Pular para o conteudo" so para o proximo Tab comecar nele: sem
    contorno. */
 .layout-principal__conteudo:focus,
