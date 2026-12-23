@@ -10,7 +10,7 @@ import { NOME_CURTO } from '../site'
 import './styles.css'
 
 // O topo de todas as paginas, fixo ao rolar: o nome (link para o inicio) a esquerda, o menu das
-// secoes no centro, com a secao atual marcada (aria-current), e os perfis do autor a direita, seguidos
+// secoes no centro, com a secao atual em negrito (aria-current) e um sublinhado que sobe no hover, e os perfis do autor a direita, seguidos
 // do botao do modo escuro. Cada perfil e um botao redondo so com a logo, que abre para a esquerda ao
 // passar o mouse (ou com o foco do teclado) e mostra o nome da rede e a seta de link para fora, como o
 // Minha Conta do Divulga. O nome continua na pagina, fechado, como nome do link para o leitor de tela.
@@ -27,7 +27,13 @@ function Cabecalho() {
 
         <nav className="cabecalho__menu" aria-label="Principal">
           {ITENS_DO_MENU.map(({ nome, rota }) => (
-            <Link key={rota} className="cabecalho__item" to={rota} aria-current={itemAtivo(rota, pathname) ? 'page' : undefined}>
+            <Link
+              key={rota}
+              className="cabecalho__item"
+              to={rota}
+              aria-current={itemAtivo(rota, pathname) ? 'page' : undefined}
+              data-texto={nome}
+            >
               {nome}
             </Link>
           ))}
