@@ -14,10 +14,16 @@ describe('Inicio', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Olá! Eu sou Luis Fernando$/)
-    // O "!" e o "i" que dividem o mesmo ponto.
-    expect(container.querySelector('.saudacao-inicio__exclamacao')).toHaveTextContent(/^!$/)
-    expect(container.querySelector('.saudacao-inicio__i')).toHaveTextContent(/^i$/)
+    // O nome inteiro para o leitor de tela; na tela, LUIS diminui e FERNANDO cresce, letra a letra.
+    expect(screen.getByRole('heading', { level: 1, name: 'Olá! Eu sou Luis Fernando' })).toBeInTheDocument()
+    // Cada letra e uma peca que cai, e o O do fim e a bola de demolicao; o botao de reconstruir so
+    // aparece depois de o nome cair.
+    const letras = container.querySelectorAll('[data-demolicao-letra]')
+    expect([...letras].map((letra) => letra.textContent).join('')).toBe('LuisFernand')
+    expect(letras[0].closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-demolicao-bola]')).toHaveLength(1)
+    expect(screen.getByRole('region', { name: 'Abertura' })).toContainElement(letras[0] as HTMLElement)
+    expect(screen.queryByRole('button', { name: 'Reconstruir' })).toBeNull()
     expect(screen.queryByRole('searchbox')).toBeNull()
 
     // A frase gigante, com o adesivo so visual, e o botao para About me (a seta e so visual).

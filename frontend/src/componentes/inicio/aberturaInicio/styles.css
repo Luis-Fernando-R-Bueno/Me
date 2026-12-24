@@ -1,0 +1,85 @@
+/* A abertura ocupa a tela abaixo do menu e fica presa ao rolar, enquanto a frase gigante sobe por
+   cima dela, como uma carta sobre outra (o par, em telas/inicio, delimita ate onde ela fica presa).
+   Ela e a area da demolicao: o chao e a borda de baixo dela, e as paredes, as dos lados. */
+.abertura-inicio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  min-height: calc(100svh - var(--menu-altura));
+  padding: 48px 0;
+}
+
+/* O botao, preto (o fundo da pagina), embaixo e no meio. As letras caidas batem nele e param em cima
+   (ele e um obstaculo da demolicao), sem o cobrir. */
+.abertura-inicio__reconstruir {
+  background: var(--color-background);
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  z-index: 3;
+  translate: -50% 0;
+}
+
+/* A camada da demolicao (inicio/useDemolicao), fixa na tela e por cima do menu (z-index 10,
+   cabecalho/styles.css): as copias das letras, que seguem a fisica, o cabo, que sai de fora da tela, e
+   a bola. As pecas batem na borda da janela, e nao na do menu. O useDemolicao a corta embaixo, onde a
+   abertura deixa de aparecer (a frase gigante, subindo, cobre as pecas junto com ela), e poe o palco
+   no lugar da abertura na tela. So a bola recebe o ponteiro; o resto continua clicavel e rolavel. */
+.demolicao {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.demolicao[hidden] {
+  display: none;
+}
+
+.demolicao__palco {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.demolicao__letra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-text);
+  font-family: var(--fonte-display);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.demolicao__cabo {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--color-text);
+  transform-origin: 50% 0;
+}
+
+/* A bola: agarra-se com o mouse ou o dedo (touch-action: none, para o toque nela nao rolar a pagina). */
+.demolicao__bola {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  color: var(--color-text);
+  background: currentColor;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  will-change: transform;
+}
+
+.demolicao__bola--agarrada {
+  cursor: grabbing;
+}

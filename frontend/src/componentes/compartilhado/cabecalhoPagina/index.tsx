@@ -19,8 +19,7 @@ type CabecalhoPaginaProps = {
   children?: ReactNode
 }
 
-// A abertura de uma pagina: o titulo grande (o h1), parado, e, quando tem, a descricao em cinza. O da
-// pagina inicial, montado com partes, tem a propria animacao.
+// A abertura de uma pagina: o titulo grande (o h1), parado, e, quando tem, a descricao em cinza.
 function CabecalhoPagina({
   antes,
   titulo,

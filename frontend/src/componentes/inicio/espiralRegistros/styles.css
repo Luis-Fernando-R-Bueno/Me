@@ -2,8 +2,8 @@
    so a capa: o texto fica so para o leitor de tela). Sem JavaScript, os cartoes ficam numa grade,
    como uma parte comum. */
 .espiral-registros {
-  /* Os cartoes da espiral; o central cresce ate 1,3 vez (useEspiral). */
-  --cartao-largura: clamp(170px, min(17vw, 30svh), 300px);
+  /* Os cartoes da espiral, do tamanho deles na frente da mola (useEspiral). */
+  --cartao-largura: clamp(190px, min(22vw, 38svh), 380px);
   /* As margens da area dos cartoes no palco da espiral: abaixo do menu e longe das outras bordas; a de
      baixo igual a de cima, para a mola terminar, na base, como comeca, no alto. */
   --espiral-topo: calc(var(--menu-altura) + 16px);
@@ -102,20 +102,25 @@
   padding: 0;
 }
 
-/* Os cartoes ficam um ao lado do outro na mola, a 2px um do outro (a separacao do useEspiral); a
-   borda preta, da cor do fundo, desenha essa linha tambem onde um cartao passa por cima do vizinho,
-   nos lados da mola. O useEspiral esconde (display: none) os que nao cabem nela. */
+/* Os cartoes sao as faces de um prisma em volta do eixo da mola, a 2px um do outro (a separacao do
+   useEspiral); a borda preta, da cor do fundo, desenha essa linha tambem onde um cartao passa por
+   cima do vizinho, nos lados da mola. O transform do useEspiral conta a partir do canto do palco
+   (transform-origin: 0 0). O useEspiral esconde (display: none) os que nao cabem nela. */
 .espiral-registros[data-espiral] .espiral-registros__item {
   display: block;
   position: absolute;
   top: 0;
   left: 0;
   width: var(--cartao-largura);
+  transform-origin: 0 0;
   will-change: transform, opacity;
 }
 
+/* Cada cartao e uma camada solida: o de tras fica escuro (a luz do useEspiral), mas nao transparente,
+   e o da frente o cobre de verdade. */
 .espiral-registros[data-espiral] .espiral-registros__capa {
   box-shadow: 0 0 0 2px var(--color-background);
+  filter: brightness(var(--espiral-luz, 1));
 }
 
 @media (max-width: 900px) {

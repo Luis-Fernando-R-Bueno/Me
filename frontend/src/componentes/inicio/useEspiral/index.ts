@@ -1,48 +1,44 @@
 import { useEffect, type RefObject } from 'react'
 
 // A espiral de cartoes, uma mola vertical: um eixo vertical no meio do palco e os cartoes em volta
-// dele, um ao lado do outro ao longo das voltas da mola, so com uma linha preta entre um e o
-// seguinte, e cada um bem mais alto que o anterior, como os degraus de uma escada em caracol. A mola
-// e vista um pouco de cima e de perto, entao cada volta aparece como uma elipse: o cartao na frente
-// da mola fica mais baixo, maior, por cima e nitido; o de tras, mais alto, menor, mais perto do eixo,
-// por baixo e apagado. Cada cartao gira em volta do proprio eixo vertical, virado para fora da mola:
-// de frente no meio, de lado nas bordas. Sem objetos 3D: a posicao, o tamanho, o giro, a
-// transparencia e a ordem de cada cartao, cada um com a propria perspectiva. A
-// mola e mais alta que a tela: com o palco preso, ela sobe enquanto a pagina rola, como uma camera
-// descendo por ela, do alto ate a base. Ao mesmo tempo, todos os cartoes sobem juntos pela mola, e o
-// do alto some e reaparece na base, numa sequencia sem fim. O que cruza o meio da tela e o cartao
-// central: maior, inteiro e por cima de todos. O CSS de quem usa (inicio/espiralRegistros) monta o
-// palco quando a parte ganha o data-espiral; aqui ficam a mola, a camera e a posicao de cada cartao a
-// cada quadro. Com o sistema pedindo menos movimento, a mola cabe inteira na tela, parada. Sem
-// JavaScript, nada disso acontece, e os cartoes ficam numa grade. So na pagina inicial.
+// dele, ao longo das voltas da mola, como os degraus de uma escada em caracol. Cada cartao e uma face
+// plana de um prisma em volta do eixo, virada para fora, e encosta no vizinho pela borda (so com uma
+// linha preta entre os dois), em qualquer ponto da volta: na frente, de lado e atras. Cada um fica
+// bem mais alto que o anterior. Os cartoes sao colocados em 3D com o CSS (rotateY em volta do eixo,
+// com a perspectiva), e o olho fica sempre na altura do cartao, um pouco acima: cada volta aparece
+// igual, como uma elipse vista de cima, com o lado da frente mais baixo, maior, claro e por cima, e o
+// de tras mais alto, menor, mais perto do eixo, escuro e por baixo (cada cartao e uma camada: o da
+// frente cobre o de tras). A mola e mais alta que a tela: com o palco preso, ela sobe enquanto a
+// pagina rola, como uma camera descendo por ela, do alto ate a base. Ao mesmo tempo, todos os
+// cartoes sobem juntos pela mola, e o do alto some e reaparece na base, numa sequencia sem fim. O CSS
+// de quem usa (inicio/espiralRegistros) monta o palco quando a parte ganha o data-espiral; aqui ficam
+// a mola, a camera e a posicao de cada cartao a cada quadro. Com o sistema pedindo menos movimento,
+// a mola cabe inteira na tela, parada. Sem JavaScript, nada disso acontece, e os cartoes ficam numa
+// grade. So na pagina inicial.
 
 export const ESPIRAL = {
   // Quantas voltas a mola da, de baixo ate em cima.
-  voltas: 4,
-  // Quantos cartoes cabem em cada volta, no maximo: o raio da mola e o que deixa esses cartoes um ao
-  // lado do outro. Numa area estreita, cabem menos (pelo menos 3), para eles nao se cobrirem.
+  voltas: 3,
+  // Quantos cartoes cabem em cada volta, no maximo: o raio da mola e o do prisma com uma face por
+  // cartao, entao mais cartoes por volta deixam a mola mais larga. Numa area estreita, cabem menos
+  // (pelo menos 3).
   cartoesPorVolta: 9,
-  // O vao entre um cartao e o seguinte, na frente da mola (px): a linha preta que separa um do outro.
+  // O vao entre a borda de um cartao e a do seguinte (px): a linha preta que separa um do outro.
   separacao: 2,
   // Quanto cada cartao fica mais alto que o anterior, em fracao da altura do cartao.
   subidaPorCartao: 0.3,
   // O quanto a mola se abre para cada lado na tela, no maximo (px); numa area estreita, ate a borda
   // dela, descontada a metade do cartao.
   raioMaximo: 520,
-  // A altura da elipse de cada volta, em fracao do raio: quanto a mola e vista de cima.
-  achatamento: 0.12,
-  // O tamanho e a transparencia do cartao atras do eixo; na frente, 1. O tamanho tambem aproxima do
-  // eixo o lado de tras da mola, como numa foto de perto.
-  escalaAtras: 0.6,
-  opacidadeAtras: 0.35,
-  // A distancia de quem olha para cada cartao girado (px, a perspectiva do CSS): menor, o lado do
-  // cartao que se afasta encolhe mais.
-  perspectiva: 500,
-  // O cartao central, o que cruza o meio da tela: o tamanho dele (em relacao ao da frente) e ate onde
-  // o destaque vai, em lugares do caminho (ele cresce ao chegar ao meio, fica de frente e volta ao
-  // tamanho e ao giro ao sair).
-  destaqueCentral: 1.3,
-  alcanceDoDestaque: 0.45,
+  // O quanto a mola e vista de cima, em graus: a altura da elipse de cada volta.
+  inclinacao: 8,
+  // A distancia do olho ate a frente da mola, em raios (menor, o lado de tras e os lados dos cartoes
+  // girados encolhem mais), e no minimo, em larguras do cartao, para uma mola estreita nao deformar.
+  perspectiva: 2.5,
+  perspectivaMinima: 4,
+  // A luz do cartao atras do eixo (filter: brightness); na frente, 1. Escurece sem ficar
+  // transparente.
+  luzAtras: 0.35,
   // Quantas posicoes os cartoes andam enquanto a parte passa pela tela (da borda de baixo, ao entrar,
   // a borda de cima, ao sair).
   passos: 10,
@@ -61,6 +57,8 @@ export const ATRIBUTO_ESTADO = 'data-espiral'
 export const ATRIBUTO_PALCO = 'data-espiral-palco'
 export const ATRIBUTO_CARTAO = 'data-espiral-cartao'
 
+const GRAU = Math.PI / 180
+
 // A lista repetida do comeco ate ter a quantidade (com a marca de quais sao repeticoes, para o leitor
 // de tela e o Tab nao passarem duas vezes pelo mesmo registro).
 export function completarAte<T>(lista: T[], quantidade: number): { item: T; repetido: boolean }[] {
@@ -73,68 +71,75 @@ export function completarAte<T>(lista: T[], quantidade: number): { item: T; repe
   }))
 }
 
-// O tamanho da area do palco e o de um cartao (do tamanho da frente), em pixels.
+// O tamanho da area do palco e o de um cartao, em pixels.
 export type Medidas = { largura: number; altura: number; larguraDoCartao: number; alturaDoCartao: number }
 
-// A mola montada na area do palco, em pixels: o eixo, a altura do eixo no primeiro lugar (o centro
-// da elipse da primeira volta), o raio (a abertura para cada lado e um pouco menor, pelo lado de tras
-// mais perto do eixo), a altura da elipse, quanto o eixo sobe de um lugar ao seguinte, quantos
+// A mola montada na area do palco, em pixels: o eixo, a altura do eixo no primeiro lugar, o raio do
+// prisma, a distancia do olho ate a frente da mola (a perspectiva), quanto o cartao da frente fica
+// abaixo do eixo (a meia altura da elipse), quanto o eixo sobe de um lugar ao seguinte, quantos
 // lugares ha em cada volta e quantos cartoes cabem nela.
 export type Mola = {
   eixo: number
   base: number
   raio: number
+  perspectiva: number
   elipse: number
   subida: number
   porVolta: number
   quantidade: number
 }
 
-// A altura do foco na area do palco (o meio da tela): o cartao que passa pelo lugar da mola nessa
-// altura e o central.
-export type Foco = { y: number }
-
-// O tamanho de um ponto da mola pela distancia: 1 na frente, escalaAtras atras.
-function profundidade(frente: number): number {
-  return ESPIRAL.escalaAtras + (1 - ESPIRAL.escalaAtras) * frente
-}
-
-// A maior abertura da mola para um lado, em fracao do raio: com o lado de tras mais perto do eixo, o
-// ponto mais longe dele fica um pouco na frente do lado.
-const ABERTURA = Math.max(
-  ...Array.from({ length: 721 }, (_, indice) => {
-    const angulo = (indice / 720) * Math.PI
-    return Math.sin(angulo) * profundidade((Math.cos(angulo) + 1) / 2)
-  }),
-)
-
-// O raio em que dois cartoes vizinhos, um de cada lado da frente da mola, ficam a separacao um do
-// outro na tela: girados, eles ocupam menos largura, e a distancia e em linha reta, e nao pela volta
-// (que com poucos cartoes por volta e maior).
+// O raio do prisma com porVolta faces da largura do cartao, com a separacao entre uma face e a outra.
 function raioPara(porVolta: number, larguraDoCartao: number): number {
-  const meio = Math.PI / porVolta
-  const passo = larguraDoCartao * Math.cos(meio) + ESPIRAL.separacao
-  return passo / (2 * Math.sin(meio) * profundidade((Math.cos(meio) + 1) / 2))
+  return (larguraDoCartao + ESPIRAL.separacao) / (2 * Math.tan(Math.PI / porVolta))
 }
 
-// Monta a mola nas medidas: os cartoes de uma volta um ao lado do outro, na frente, com a separacao,
-// e cada um mais alto que o anterior. Numa area estreita, cabem menos por volta (pelo menos 3). A mola
-// e mais alta que a area, e a camera (de 0, no alto, a 1, na base) diz que parte dela aparece.
+function perspectivaPara(raio: number, larguraDoCartao: number): number {
+  return Math.max(ESPIRAL.perspectiva * raio, ESPIRAL.perspectivaMinima * larguraDoCartao, 1)
+}
+
+// O tamanho na tela de um ponto a uma distancia z da frente da mola (negativa, para tras).
+function escalaNaProfundidade(z: number, perspectiva: number): number {
+  return perspectiva / (perspectiva - z)
+}
+
+// O quanto o centro dos cartoes se afasta do eixo na tela, para um lado, no maximo: o ponto mais longe
+// fica um pouco na frente do lado, que a perspectiva aumenta.
+function aberturaDe(raio: number, perspectiva: number): number {
+  const inclinacao = ESPIRAL.inclinacao * GRAU
+  let maior = 0
+  for (let grau = 0; grau <= 180; grau += 1) {
+    const angulo = grau * GRAU
+    const z = raio * Math.cos(angulo) * Math.cos(inclinacao) - raio
+    maior = Math.max(maior, raio * Math.sin(angulo) * escalaNaProfundidade(z, perspectiva))
+  }
+  return maior
+}
+
+// Monta a mola nas medidas: o prisma com uma face por cartao e cada cartao mais alto que o anterior.
+// Numa area estreita, cabem menos por volta (pelo menos 3; e, se nem assim couber, o raio encolhe). A
+// mola e mais alta que a area, e a camera (de 0, no alto, a 1, na base) diz que parte dela aparece.
 // Parada, ela cabe inteira na area.
 export function montarMola(
   { largura, altura, larguraDoCartao, alturaDoCartao }: Medidas,
   camera: number,
   parado = false,
 ): Mola {
-  const { voltas, cartoesPorVolta, subidaPorCartao, raioMaximo, achatamento } = ESPIRAL
-  const raioQueCabe = Math.max(Math.min((largura - larguraDoCartao) / 2, raioMaximo), 0) / ABERTURA
+  const { voltas, cartoesPorVolta, subidaPorCartao, raioMaximo } = ESPIRAL
+  const limite = Math.max(Math.min((largura - larguraDoCartao) / 2, raioMaximo), 0)
+  const abertura = (raio: number) => aberturaDe(raio, perspectivaPara(raio, larguraDoCartao))
   let porVolta: number = cartoesPorVolta
-  while (larguraDoCartao > 0 && porVolta > 3 && raioPara(porVolta, larguraDoCartao) > raioQueCabe) {
+  while (porVolta > 3 && abertura(raioPara(porVolta, larguraDoCartao)) > limite) {
     porVolta -= 1
   }
-  const raio = larguraDoCartao > 0 ? Math.min(raioQueCabe, raioPara(porVolta, larguraDoCartao)) : raioQueCabe
+  let raio = raioPara(porVolta, larguraDoCartao)
+  for (let tentativa = 0; tentativa < 6 && abertura(raio) > limite; tentativa += 1) {
+    raio *= limite / abertura(raio)
+  }
+  const perspectiva = perspectivaPara(raio, larguraDoCartao)
+  const inclinacao = ESPIRAL.inclinacao * GRAU
+  const elipse = raio * Math.sin(inclinacao) * escalaNaProfundidade(raio * Math.cos(inclinacao) - raio, perspectiva)
   const quantidade = voltas * porVolta + 1
-  const elipse = raio * achatamento
 
   // O que aparece da mola: a area menos metade do cartao em cima e embaixo.
   const visivel = Math.max(altura - alturaDoCartao, 0)
@@ -146,6 +151,7 @@ export function montarMola(
     eixo: largura / 2,
     base: alturaDoCartao / 2 - descida + alturaDaMola - elipse,
     raio,
+    perspectiva,
     elipse,
     subida,
     porVolta,
@@ -153,60 +159,46 @@ export function montarMola(
   }
 }
 
-// Um ponto da mola: onde fica na area, quanto esta na frente do eixo (0, atras; 1, na frente) e o
-// giro do cartao ali, em graus.
-type PontoDaMola = { x: number; y: number; frente: number; giro: number }
-
-// O giro de um cartao virado para fora da mola, no angulo dela: de -90 a 90 graus. Atras, aparece o
-// verso do cartao, virado para quem olha, entao conta o mesmo que o giro de meia volta antes; nos
-// lados, o cartao fica de perfil, e a troca de um sinal para o outro nao aparece.
-function giroNoAngulo(angulo: number): number {
-  const graus = (((angulo * 180) / Math.PI) % 180 + 180) % 180
-  return graus > 90 ? graus - 180 : graus
-}
-
-// O ponto da mola em que esta o lugar do caminho (de 0, embaixo, a quantidade - 1, em cima): o
-// primeiro na frente, e cada volta mais alta; na frente da mola, a elipse desce, e atras, sobe.
-function pontoDaMola(caminho: number, mola: Mola): PontoDaMola {
+// Onde aparece na tela um ponto do cartao que esta no lugar do caminho: u e v sao o ponto no cartao, a
+// partir do centro dele (u para a direita do cartao, v para baixo), em pixels. As mesmas contas do
+// transform do CSS (ver useEspiral): o cartao vai para a face do prisma (translateZ do raio), gira em
+// volta do eixo (rotateY), a volta se inclina para ser vista de cima (rotateX), a frente da mola vai
+// para a altura do olho (translateZ, para tras, do raio) e a perspectiva projeta, com o olho na altura
+// do eixo naquele lugar.
+export function pontoNaTela(caminho: number, u: number, v: number, mola: Mola): { x: number; y: number } {
   const angulo = (caminho / mola.porVolta) * 2 * Math.PI
-  const frente = (Math.cos(angulo) + 1) / 2
-  return {
-    x: mola.eixo + mola.raio * Math.sin(angulo) * profundidade(frente),
-    y: mola.base - caminho * mola.subida + mola.elipse * Math.cos(angulo),
-    frente,
-    giro: giroNoAngulo(angulo),
-  }
-}
-
-// O lugar do caminho em que o eixo da mola esta na altura do foco. Pelo caminho, e nao pela altura na
-// tela, porque dois cartoes em lados opostos da mola podem ficar na mesma altura: assim, so um e o
-// central.
-export function lugarNoFoco(foco: Foco, mola: Mola): number {
-  return mola.subida > 0 ? (mola.base - foco.y) / mola.subida : 0
+  const inclinacao = ESPIRAL.inclinacao * GRAU
+  const x = u * Math.cos(angulo) + mola.raio * Math.sin(angulo)
+  const z = -u * Math.sin(angulo) + mola.raio * Math.cos(angulo)
+  const y = v * Math.cos(inclinacao) + z * Math.sin(inclinacao)
+  const profundidade = -v * Math.sin(inclinacao) + z * Math.cos(inclinacao) - mola.raio
+  const escala = escalaNaProfundidade(profundidade, mola.perspectiva)
+  return { x: mola.eixo + x * escala, y: mola.base - caminho * mola.subida + y * escala }
 }
 
 export type PosicaoNaEspiral = {
-  // O centro do cartao na area do palco, em pixels.
+  // O centro do cartao na tela, em pixels.
   x: number
   y: number
+  // A altura do eixo da mola no lugar do cartao, em pixels.
+  alturaDoEixo: number
+  // O angulo do cartao em volta do eixo, em graus (0, na frente; 90, no lado direito).
+  angulo: number
+  // O tamanho do cartao, so ao sumir e reaparecer entre o alto e a base; na mola, 1.
   escala: number
-  // O giro do cartao em volta do eixo vertical dele, em graus (0, de frente; 90, de perfil, com o
-  // lado direito para longe).
-  giro: number
+  // O quanto o cartao fica claro (filter: brightness), de luzAtras, atras, a 1, na frente.
+  luz: number
+  // So o sumir e o reaparecer entre o alto e a base.
   opacidade: number
-  // A ordem de cima para baixo (z-index): o que passa na frente fica por cima, e o central, por cima
-  // de todos.
+  // A ordem de cima para baixo (z-index): o que passa na frente fica por cima.
   camada: number
 }
 
 // Onde fica um cartao no lugar s do caminho (de 0, embaixo, a quantidade - 1, em cima, com a
 // quantidade de cartoes no caminho). Entre o alto e a base (s maior que quantidade - 1), o cartao
 // continua subindo pela mola alem do alto e some, encolhendo, e reaparece abaixo da base, crescendo,
-// no lugar de antes do primeiro: a volta nao atravessa a mola, e ele nunca fica em cima de outro. O que
-// esta perto do foco (o meio da tela) e o cartao central: cresce ate o tamanho do destaque, inteiro,
-// de frente e por cima de todos.
-export function posicaoNaEspiral(lugar: number, quantidade: number, mola: Mola, foco?: Foco): PosicaoNaEspiral {
-  const { opacidadeAtras, destaqueCentral, alcanceDoDestaque } = ESPIRAL
+// no lugar de antes do primeiro: a volta nao atravessa a mola.
+export function posicaoNaEspiral(lugar: number, quantidade: number, mola: Mola): PosicaoNaEspiral {
   const ultimo = Math.max(quantidade - 1, 1)
 
   let caminho = lugar
@@ -217,24 +209,22 @@ export function posicaoNaEspiral(lugar: number, quantidade: number, mola: Mola, 
     presenca = volta < 0.5 ? 1 - 2 * volta : 2 * volta - 1
   }
 
-  const { x, y, frente, giro } = pontoDaMola(caminho, mola)
-  // De 1, no lugar do foco, a quase 0 a um alcance dali, pelo caminho.
-  const destaque = foco ? Math.exp(-(((caminho - lugarNoFoco(foco, mola)) / alcanceDoDestaque) ** 2)) : 0
-  const escalaNaMola = profundidade(frente)
-  const opacidadeNaMola = opacidadeAtras + (1 - opacidadeAtras) * frente
+  const angulo = (caminho / mola.porVolta) * 360
+  const frente = (Math.cos(angulo * GRAU) + 1) / 2
+  const { x, y } = pontoNaTela(caminho, 0, 0, mola)
 
   return {
     x,
     y,
-    escala: (escalaNaMola + (destaqueCentral - escalaNaMola) * destaque) * (0.6 + 0.4 * presenca),
-    giro: giro * (1 - destaque),
-    opacidade: (opacidadeNaMola + (1 - opacidadeNaMola) * destaque) * presenca,
-    // O destaque manda: perto do foco, o cartao passa por cima de todos, mesmo dos da frente. Em
-    // milesimos, para dois vizinhos nao ficarem na mesma camada.
-    camada: Math.round(frente * 1000 * (1 - destaque) + destaque * 3000),
+    alturaDoEixo: mola.base - caminho * mola.subida,
+    angulo,
+    escala: 0.6 + 0.4 * presenca,
+    luz: ESPIRAL.luzAtras + (1 - ESPIRAL.luzAtras) * frente,
+    opacidade: presenca,
+    // Em milesimos, para dois vizinhos quase nunca ficarem na mesma camada.
+    camada: Math.round(frente * 1000),
   }
 }
-
 // Quanto a parte ja passou pela tela, de 0 (o topo dela na borda de baixo da tela) a 1 (o fim dela na
 // borda de cima).
 export function progressoDaParte(topo: number, alturaDaParte: number, alturaDaTela: number): number {
@@ -285,7 +275,6 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         parado ? 0 : progressoPreso(caixa.top, caixa.height - ESPIRAL.telasNoFim * window.innerHeight, window.innerHeight),
         parado,
       )
-      const foco = { y: height / 2 }
       const andado = parado ? 0 : progressoDaParte(caixa.top, caixa.height, window.innerHeight) * ESPIRAL.passos
       const naMola = Math.min(cartoes.length, mola.quantidade)
 
@@ -296,10 +285,13 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         }
         cartao.style.removeProperty('display')
         const lugar = (((indice + andado) % naMola) + naMola) % naMola
-        const { x, y, escala, giro, opacidade, camada } = posicaoNaEspiral(lugar, naMola, mola, foco)
+        const { alturaDoEixo, angulo, escala, luz, opacidade, camada } = posicaoNaEspiral(lugar, naMola, mola)
+        // As contas do pontoNaTela, com a origem no canto do palco (transform-origin: 0 0, no CSS).
         cartao.style.transform =
-          `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) ` +
-          `perspective(${ESPIRAL.perspectiva}px) rotateY(${giro.toFixed(2)}deg) scale(${escala.toFixed(3)})`
+          `translate(${mola.eixo.toFixed(1)}px, ${alturaDoEixo.toFixed(1)}px) perspective(${mola.perspectiva.toFixed(0)}px) ` +
+          `translateZ(${(-mola.raio).toFixed(1)}px) rotateX(${-ESPIRAL.inclinacao}deg) rotateY(${angulo.toFixed(2)}deg) ` +
+          `translateZ(${mola.raio.toFixed(1)}px) scale(${escala.toFixed(3)}) translate(-50%, -50%)`
+        cartao.style.setProperty('--espiral-luz', luz.toFixed(3))
         cartao.style.opacity = opacidade.toFixed(3)
         cartao.style.zIndex = String(camada)
       })
@@ -326,6 +318,7 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         cartao.style.removeProperty('display')
         cartao.style.removeProperty('transform')
         cartao.style.removeProperty('opacity')
+        cartao.style.removeProperty('--espiral-luz')
         cartao.style.removeProperty('z-index')
       })
     }

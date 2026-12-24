@@ -6,8 +6,8 @@ import useEspiral, {
   ESPIRAL,
   MAXIMO_DE_CARTOES,
   completarAte,
-  lugarNoFoco,
   montarMola,
+  pontoNaTela,
   posicaoNaEspiral,
   progressoDaParte,
   progressoPreso,
@@ -35,16 +35,17 @@ const medidas = { largura: 1400, altura: 800, larguraDoCartao: 240, alturaDoCart
 const mola = montarMola(medidas, 0)
 const { quantidade, porVolta } = mola
 const eixo = medidas.largura / 2
+const meiaLargura = medidas.larguraDoCartao / 2
 // O lugar do caminho em que a mola esta num angulo, em voltas.
 const lugarDoAngulo = (voltas: number) => voltas * porVolta
 const ultimo = quantidade - 1
 
-// O foco na altura em que o eixo da mola passa pelo lugar (o lugarNoFoco muda em linha reta com a
-// altura).
-function focoNoLugar(lugar: number) {
-  const noZero = lugarNoFoco({ y: 0 }, mola)
-  const noUm = lugarNoFoco({ y: 1 }, mola)
-  return { y: (lugar - noZero) / (noUm - noZero) }
+// A distancia na tela entre a borda direita de um cartao e a esquerda do seguinte, as duas na mesma
+// altura do cartao (a do meio).
+function vaoEntre(lugar: number, area = mola, largura = medidas.larguraDoCartao) {
+  const direita = pontoNaTela(lugar, largura / 2, 0, area)
+  const esquerda = pontoNaTela(lugar + 1, -largura / 2, 0, area)
+  return Math.hypot(esquerda.x - direita.x, esquerda.y - (direita.y - area.subida))
 }
 
 describe('montarMola', () => {
@@ -55,19 +56,17 @@ describe('montarMola', () => {
   })
 
   it('numa area estreita, cabem menos por volta, pelo menos 3, e a mola nao passa da area', () => {
-    const estreita = montarMola({ ...medidas, largura: 700 }, 0)
-    const celular = montarMola({ ...medidas, largura: 300, larguraDoCartao: 170 }, 0)
+    const estreita = { ...medidas, largura: 700 }
+    const celular = { ...medidas, largura: 300, larguraDoCartao: 170 }
 
-    expect(estreita.porVolta).toBeLessThan(ESPIRAL.cartoesPorVolta)
-    expect(estreita.porVolta).toBeGreaterThanOrEqual(3)
-    expect(celular.porVolta).toBe(3)
-    for (const [area, medidaDaArea] of [
-      [estreita, { ...medidas, largura: 700 }],
-      [celular, { ...medidas, largura: 300, larguraDoCartao: 170 }],
-    ] as const) {
-      for (let lugar = 0; lugar <= area.quantidade - 1; lugar += 0.05) {
-        const { x } = posicaoNaEspiral(lugar, area.quantidade, area)
-        expect(Math.abs(x - medidaDaArea.largura / 2)).toBeLessThanOrEqual((medidaDaArea.largura - medidaDaArea.larguraDoCartao) / 2 + 0.001)
+    expect(montarMola(estreita, 0).porVolta).toBeLessThan(ESPIRAL.cartoesPorVolta)
+    expect(montarMola(estreita, 0).porVolta).toBeGreaterThanOrEqual(3)
+    expect(montarMola(celular, 0).porVolta).toBe(3)
+    for (const area of [estreita, celular, medidas]) {
+      const montada = montarMola(area, 0)
+      for (let lugar = 0; lugar <= montada.quantidade - 1; lugar += 0.05) {
+        const { x } = posicaoNaEspiral(lugar, montada.quantidade, montada)
+        expect(Math.abs(x - area.largura / 2)).toBeLessThanOrEqual((area.largura - area.larguraDoCartao) / 2 + 0.001)
       }
     }
   })
@@ -106,83 +105,59 @@ describe('posicaoNaEspiral', () => {
     const naFrente = [0, 1, 2].map((volta) => posicaoNaEspiral(lugarDoAngulo(volta), quantidade, mola).y)
     expect(naFrente[1]).toBeCloseTo(naFrente[0] - porVolta * mola.subida)
     expect(naFrente[2]).toBeLessThan(naFrente[1])
+    // Vista de cima: na frente, o cartao fica abaixo do eixo; atras, acima.
+    const frente = posicaoNaEspiral(lugarDoAngulo(1), quantidade, mola)
+    const atras = posicaoNaEspiral(lugarDoAngulo(1.5), quantidade, mola)
+    expect(frente.y).toBeGreaterThan(frente.alturaDoEixo)
+    expect(atras.y).toBeLessThan(atras.alturaDoEixo)
   })
 
-  it('dois vizinhos, um de cada lado da frente, ficam a separacao um do outro; atras, menores e mais perto', () => {
-    // Girados, cada um ocupa menos largura na tela.
-    const giro = posicaoNaEspiral(porVolta + 0.5, quantidade, mola).giro
-    const passo = medidas.larguraDoCartao * Math.cos((giro * Math.PI) / 180) + ESPIRAL.separacao
-    // Na frente, no fim da primeira volta.
-    const naFrente = posicaoNaEspiral(porVolta + 0.5, quantidade, mola).x - posicaoNaEspiral(porVolta - 0.5, quantidade, mola).x
-    expect(naFrente).toBeCloseTo(passo, 0)
-    // Atras, os dois diminuem juntos: a distancia acompanha o tamanho.
-    const meiaVolta = porVolta / 2
-    const atras = posicaoNaEspiral(meiaVolta - 0.5, quantidade, mola)
-    const distanciaAtras = atras.x - posicaoNaEspiral(meiaVolta + 0.5, quantidade, mola).x
-    expect(Math.abs(distanciaAtras - passo * (atras.escala / posicaoNaEspiral(porVolta - 0.5, quantidade, mola).escala))).toBeLessThan(3)
-  })
-
-  it('cada cartao gira virado para fora da mola: de frente no meio, de perfil nos lados', () => {
-    expect(posicaoNaEspiral(lugarDoAngulo(0), quantidade, mola).giro).toBeCloseTo(0)
-    expect(posicaoNaEspiral(lugarDoAngulo(0.5), quantidade, mola).giro).toBeCloseTo(0)
-    // Na frente, a direita do eixo, o lado direito do cartao se afasta; a esquerda, o esquerdo.
-    expect(posicaoNaEspiral(lugarDoAngulo(0.1), quantidade, mola).giro).toBeCloseTo(36)
-    expect(posicaoNaEspiral(lugarDoAngulo(0.9), quantidade, mola).giro).toBeCloseTo(-36)
-    // Atras, a direita do eixo, o verso aparece, com o lado direito para perto.
-    expect(posicaoNaEspiral(lugarDoAngulo(0.4), quantidade, mola).giro).toBeCloseTo(-36)
-    expect(Math.abs(posicaoNaEspiral(lugarDoAngulo(0.25), quantidade, mola).giro)).toBeCloseTo(90)
-    for (let lugar = 0; lugar <= ultimo; lugar += 0.1) {
-      expect(Math.abs(posicaoNaEspiral(lugar, quantidade, mola).giro)).toBeLessThanOrEqual(90)
+  it('cada cartao encosta no seguinte pela borda, com a separacao, em qualquer ponto da volta', () => {
+    for (let lugar = 0; lugar < ultimo; lugar += 0.1) {
+      expect(vaoEntre(lugar)).toBeLessThanOrEqual(ESPIRAL.separacao + 0.01)
+    }
+    // Na frente, quase a separacao inteira (a quina entre os dois fica um pouco para tras); atras,
+    // menor, como tudo la.
+    expect(vaoEntre(porVolta - 0.5)).toBeGreaterThan(0.9 * ESPIRAL.separacao)
+    expect(vaoEntre(porVolta / 2 - 0.5)).toBeLessThan(ESPIRAL.separacao)
+    // Tambem numa area estreita, com menos cartoes por volta.
+    const celular = { ...medidas, largura: 360, larguraDoCartao: 170, alturaDoCartao: 212 }
+    const estreita = montarMola(celular, 0)
+    for (let lugar = 0; lugar < estreita.quantidade - 1; lugar += 0.1) {
+      expect(vaoEntre(lugar, estreita, celular.larguraDoCartao)).toBeLessThanOrEqual(ESPIRAL.separacao + 0.01)
     }
   })
 
-  it('o da frente fica maior, por cima e inteiro; o de tras, menor, por baixo e apagado', () => {
-    // Na frente, na base (longe do meio, onde fica o cartao central).
-    const frente = posicaoNaEspiral(lugarDoAngulo(0), quantidade, mola)
+  it('na frente, o cartao fica do tamanho dele; atras, menor; e cada um virado para fora da mola', () => {
+    const naFrente = lugarDoAngulo(1)
+    const largura = pontoNaTela(naFrente, meiaLargura, 0, mola).x - pontoNaTela(naFrente, -meiaLargura, 0, mola).x
+    // Quase exato: vista de cima, a frente fica um pouco para tras.
+    expect(Math.abs(largura - medidas.larguraDoCartao)).toBeLessThan(0.01 * medidas.larguraDoCartao)
+    const atras = lugarDoAngulo(1.5)
+    // Atras aparece o verso: a borda direita do cartao fica a esquerda.
+    const larguraAtras = pontoNaTela(atras, -meiaLargura, 0, mola).x - pontoNaTela(atras, meiaLargura, 0, mola).x
+    expect(larguraAtras).toBeGreaterThan(0)
+    expect(larguraAtras).toBeLessThan(0.7 * medidas.larguraDoCartao)
+    expect(posicaoNaEspiral(lugarDoAngulo(0.25), quantidade, mola).angulo).toBeCloseTo(90)
+  })
+
+  it('o da frente fica claro e por cima; o de tras, escuro e por baixo, mas sem ficar transparente', () => {
+    const frente = posicaoNaEspiral(lugarDoAngulo(1), quantidade, mola)
     const atras = posicaoNaEspiral(lugarDoAngulo(1.5), quantidade, mola)
 
-    expect(frente.escala).toBeCloseTo(1)
-    expect(frente.opacidade).toBeCloseTo(1)
-    expect(atras.escala).toBeCloseTo(ESPIRAL.escalaAtras)
-    expect(atras.opacidade).toBeCloseTo(ESPIRAL.opacidadeAtras)
+    expect(frente.luz).toBeCloseTo(1)
+    expect(atras.luz).toBeCloseTo(ESPIRAL.luzAtras)
     expect(frente.camada).toBeGreaterThan(atras.camada)
+    // Cada cartao e uma camada: nao se ve um atraves do outro.
+    expect(frente.opacidade).toBe(1)
+    expect(atras.opacidade).toBe(1)
+    expect(frente.escala).toBe(1)
   })
 
   it('nos lados da mola, onde um vizinho passa por cima do outro, fica por cima o mais perto da frente', () => {
     const antesDoLado = posicaoNaEspiral(lugarDoAngulo(0.2), quantidade, mola)
     const depoisDoLado = posicaoNaEspiral(lugarDoAngulo(0.3), quantidade, mola)
     expect(antesDoLado.camada).toBeGreaterThan(depoisDoLado.camada)
-  })
-
-  it('o cartao que cruza o foco (o meio da tela) e o central: maior, inteiro, de frente e por cima de todos', () => {
-    // Um lugar de lado na mola, e nao na frente.
-    const lugarCentral = lugarDoAngulo(1.25)
-    const foco = focoNoLugar(lugarCentral)
-    expect(lugarNoFoco(foco, mola)).toBeCloseTo(lugarCentral)
-    const central = posicaoNaEspiral(lugarCentral, quantidade, mola, foco)
-
-    expect(central.escala).toBeCloseTo(ESPIRAL.destaqueCentral)
-    expect(central.opacidade).toBeCloseTo(1)
-    // De lado na mola, ele estaria de perfil; como central, fica de frente.
-    expect(Math.abs(posicaoNaEspiral(lugarCentral, quantidade, mola).giro)).toBeCloseTo(90)
-    expect(central.giro).toBeCloseTo(0)
-    for (let lugar = 0; lugar <= ultimo; lugar += 0.5) {
-      if (lugar !== lugarCentral) {
-        expect(posicaoNaEspiral(lugar, quantidade, mola, foco).camada).toBeLessThan(central.camada)
-      }
-    }
-    // Ele cresce ao chegar ao foco e volta ao tamanho ao sair; sem foco, nenhum destaque.
-    expect(posicaoNaEspiral(lugarCentral - 0.2, quantidade, mola, foco).escala).toBeLessThan(central.escala)
-    expect(posicaoNaEspiral(0, quantidade, mola, foco).escala).toBeCloseTo(posicaoNaEspiral(0, quantidade, mola).escala, 2)
-    expect(posicaoNaEspiral(lugarCentral, quantidade, mola).escala).toBeLessThan(1)
-  })
-
-  it('o destaque segue o caminho da mola: o cartao do outro lado, meia volta adiante, nao cresce', () => {
-    const lugarCentral = lugarDoAngulo(1)
-    const foco = focoNoLugar(lugarCentral)
-    const atras = lugarCentral + porVolta / 2
-
-    expect(posicaoNaEspiral(atras, quantidade, mola, foco).escala).toBeCloseTo(posicaoNaEspiral(atras, quantidade, mola).escala)
   })
 
   it('entre o alto e a base, some subindo alem do alto e reaparece abaixo da base, sem ficar em cima de outro', () => {
@@ -195,15 +170,14 @@ describe('posicaoNaEspiral', () => {
     // da base, um pouco antes (a esquerda).
     expect(saindo.y).toBeLessThan(alto.y - 0.2 * mola.subida)
     expect(saindo.x).toBeGreaterThan(alto.x)
-    expect(saindo.opacidade).toBeCloseTo(alto.opacidade * 0.5)
+    expect(saindo.opacidade).toBeCloseTo(0.5)
     expect(saindo.escala).toBeLessThan(alto.escala)
     expect(voltando.y).toBeGreaterThan(base.y + 0.2 * mola.subida)
     expect(voltando.x).toBeLessThan(base.x)
-    expect(voltando.opacidade).toBeCloseTo(base.opacidade * 0.5)
+    expect(voltando.opacidade).toBeCloseTo(0.5)
     expect(posicaoNaEspiral(ultimo + 0.5, quantidade, mola).opacidade).toBeCloseTo(0)
   })
 })
-
 describe('progressoPreso', () => {
   it('vai de 0, com o topo da parte no topo da tela, a 1, com o fim dela no fim da tela', () => {
     expect(progressoPreso(0, 4800, 800)).toBe(0)
@@ -262,9 +236,10 @@ describe('useEspiral', () => {
     expect(parte).toHaveAttribute(ATRIBUTO_ESTADO, 'ativa')
     for (const cartao of cartoes) {
       expect(cartao.style.transform).toMatch(
-        /^translate\(.+\) translate\(-50%, -50%\) perspective\(\d+px\) rotateY\(-?[\d.]+deg\) scale\(.+\)$/,
+        /^translate\(.+\) perspective\(\d+px\) translateZ\(-?[\d.]+px\) rotateX\(-?[\d.]+deg\) rotateY\(-?[\d.]+deg\) translateZ\([\d.]+px\) scale\(.+\) translate\(-50%, -50%\)$/,
       )
       expect(cartao.style.opacity).not.toBe('')
+      expect(cartao.style.getPropertyValue('--espiral-luz')).not.toBe('')
       expect(cartao.style.zIndex).not.toBe('')
     }
 
@@ -274,6 +249,7 @@ describe('useEspiral', () => {
     for (const cartao of cartoes) {
       expect(cartao.style.transform).toBe('')
       expect(cartao.style.opacity).toBe('')
+      expect(cartao.style.getPropertyValue('--espiral-luz')).toBe('')
     }
   })
 

@@ -1,8 +1,6 @@
-/* "Ola! Eu sou" numa linha e "Luis Fernando" na de baixo, em qualquer largura. O nome e 1,3574 vez
-   maior que a saudacao: so assim o "!" fica bem em cima do "i" de Luis. As medidas deste arquivo sao
-   as da Inter Tight 800, em em (a altura da letra), com as letras juntas do titulo (-0.045em); ao
-   mudar a fonte, o peso ou o texto, refaca-as. O nome cabe na largura da pagina (16cqi, com o
-   cabecalho como medida). */
+/* "Ola! Eu sou" numa linha e "LUIS FERNANDO" na de baixo, em qualquer largura. A saudacao fica 1,3574
+   vez menor que o --tamanho-nome, que acompanha a largura da pagina (cqi, com o cabecalho como
+   medida). */
 .saudacao-inicio__linha {
   --tamanho-nome: min(clamp(3.25rem, 10vw, 8rem), 16cqi);
   display: block;
@@ -14,109 +12,219 @@
   font-size: calc(var(--tamanho-nome) / 1.3574);
 }
 
-.saudacao-inicio__nome {
-  font-size: var(--tamanho-nome);
+/* O nome na Anton, condensada (a mesma da frase gigante): cada letra e um retangulo em pe, alto e
+   estreito. A Anton so tem o peso normal; com o 800 do titulo, o navegador a engrossaria. */
+/* O nome maior que o resto do titulo: --tamanho-letras, o das maiores letras (o L e o O do fim), e
+   1,3 vez o --tamanho-nome, ate o nome, esticado (abaixo), quase encher a largura da pagina (14cqi:
+   o nome tem umas 5,2 vezes o tamanho das letras de largura, vezes o esticamento). */
+/* As cores das letras (a classe saudacao-inicio__cor--<cor>), as mesmas dos botoes do menu. */
+.saudacao-inicio__cor--destaque {
+  color: var(--color-destaque);
 }
 
-/* O "!" e o "i" dividem o mesmo ponto, que desce do "!" ao "i" e volta. Os pontos das duas letras
-   somem sob um pedaco da cor do fundo, e o que se ve e um so, desenhado aqui. As pecas sao medidas a
-   partir da linha de base das letras, nao ocupam lugar na linha (a largura e as margens somam zero) e
-   ficam por cima do texto (position: relative). Com o sistema pedindo menos movimento, fica o texto
-   comum, com os dois pontos. */
-@media (prefers-reduced-motion: no-preference) {
-  .saudacao-inicio__exclamacao::after,
-  .saudacao-inicio__i::before,
-  .saudacao-inicio__i::after {
-    content: '';
-    display: inline-block;
-    position: relative;
-  }
-
-  /* Cobre o ponto do "!", sem chegar na haste. */
-  .saudacao-inicio__exclamacao::after {
-    width: 0.25em;
-    height: 0.23em;
-    margin-left: -0.25em;
-    vertical-align: -0.03em;
-    background: var(--color-background);
-  }
-
-  /* Cobre o pingo do "i", acima da haste dele e do "s" ao lado. */
-  .saudacao-inicio__i::before {
-    width: 0.235em;
-    height: 0.215em;
-    margin-right: -0.235em;
-    vertical-align: 0.585em;
-    background: var(--color-background);
-  }
-
-  /* O ponto que se ve, com o centro no do pingo do "i" e uma caixa 1,2 vez maior que ele, para o
-     triangulo e a estrela caberem maiores (ponto-forma). Sem mudar de tamanho. Tres animacoes
-     independentes, com duracoes que nao se encaixam: o sobe e desce, a forma (recortada pelo
-     clip-path) e o giro. Assim a forma muda o tempo todo e quase nunca se repete, nem no alto (no "!")
-     nem embaixo (no "i"). */
-  .saudacao-inicio__i::after {
-    width: 0.2148em;
-    height: 0.1992em;
-    margin: 0 -0.024em 0 -0.1908em;
-    vertical-align: 0.5924em;
-    background: var(--color-text);
-    clip-path: polygon(50% 8.3%, 54.4% 8.6%, 58.7% 9.2%, 62.9% 10.4%, 66.9% 11.9%, 70.8% 13.9%, 74.5% 16.3%, 77.9% 19%, 81% 22.1%, 83.7% 25.5%, 86.1% 29.2%, 88.1% 33.1%, 89.6% 37.1%, 90.8% 41.3%, 91.4% 45.6%, 91.7% 50%, 91.4% 54.4%, 90.8% 58.7%, 89.6% 62.9%, 88.1% 66.9%, 86.1% 70.8%, 83.7% 74.5%, 81% 77.9%, 77.9% 81%, 74.5% 83.7%, 70.8% 86.1%, 66.9% 88.1%, 62.9% 89.6%, 58.7% 90.8%, 54.4% 91.4%, 50% 91.7%, 45.6% 91.4%, 41.3% 90.8%, 37.1% 89.6%, 33.1% 88.1%, 29.2% 86.1%, 25.5% 83.7%, 22.1% 81%, 19% 77.9%, 16.3% 74.5%, 13.9% 70.8%, 11.9% 66.9%, 10.4% 62.9%, 9.2% 58.7%, 8.6% 54.4%, 8.3% 50%, 8.6% 45.6%, 9.2% 41.3%, 10.4% 37.1%, 11.9% 33.1%, 13.9% 29.2%, 16.3% 25.5%, 19% 22.1%, 22.1% 19%, 25.5% 16.3%, 29.2% 13.9%, 33.1% 11.9%, 37.1% 10.4%, 41.3% 9.2%, 45.6% 8.6%);
-    animation:
-      ponto-sobe-e-desce 2.4s ease-in-out infinite alternate,
-      ponto-forma 6.1s ease-in-out infinite,
-      ponto-giro 9.3s linear infinite;
-  }
+.saudacao-inicio__cor--posts {
+  color: var(--color-posts);
 }
 
-/* Do "!" (em cima) ao "i" (embaixo) e de volta, sem parar. */
-@keyframes ponto-sobe-e-desce {
-  from {
-    translate: 0 -0.2874em;
-  }
-
-  to {
-    translate: 0 0;
-  }
+.saudacao-inicio__cor--shower-thought {
+  color: var(--color-shower-thought);
 }
 
-/* Circulo, triangulo, quadrado, losango, hexagono e estrela de cinco pontas, um virando o outro, e de
-   volta ao circulo. Cada forma e um poligono com os mesmos 60 pontos, um a cada 6 graus em volta do
-   centro, onde o raio cruza a borda dela (as quinas caem nesses pontos; as do quadrado, a 45 graus,
-   ficam com um chanfro de menos de meio pixel). O circulo, o quadrado, o losango e o hexagono tem o
-   tamanho do pingo do "i" (41,7% da caixa); o triangulo e a estrela, que ocupam menos area, usam a
-   caixa inteira, 1,2 vez maiores, para parecerem do mesmo tamanho (mais que isso, a ponta encostaria
-   na haste do "!"). O losango e mais alto que largo, para nao parecer o quadrado girado. Os mesmos
-   pontos em todas deixam uma passar para a outra sem se torcer. */
-@keyframes ponto-forma {
-  0%,
-  100% {
-    clip-path: polygon(50% 8.3%, 54.4% 8.6%, 58.7% 9.2%, 62.9% 10.4%, 66.9% 11.9%, 70.8% 13.9%, 74.5% 16.3%, 77.9% 19%, 81% 22.1%, 83.7% 25.5%, 86.1% 29.2%, 88.1% 33.1%, 89.6% 37.1%, 90.8% 41.3%, 91.4% 45.6%, 91.7% 50%, 91.4% 54.4%, 90.8% 58.7%, 89.6% 62.9%, 88.1% 66.9%, 86.1% 70.8%, 83.7% 74.5%, 81% 77.9%, 77.9% 81%, 74.5% 83.7%, 70.8% 86.1%, 66.9% 88.1%, 62.9% 89.6%, 58.7% 90.8%, 54.4% 91.4%, 50% 91.7%, 45.6% 91.4%, 41.3% 90.8%, 37.1% 89.6%, 33.1% 88.1%, 29.2% 86.1%, 25.5% 83.7%, 22.1% 81%, 19% 77.9%, 16.3% 74.5%, 13.9% 70.8%, 11.9% 66.9%, 10.4% 62.9%, 9.2% 58.7%, 8.6% 54.4%, 8.3% 50%, 8.6% 45.6%, 9.2% 41.3%, 10.4% 37.1%, 11.9% 33.1%, 13.9% 29.2%, 16.3% 25.5%, 19% 22.1%, 22.1% 19%, 25.5% 16.3%, 29.2% 13.9%, 33.1% 11.9%, 37.1% 10.4%, 41.3% 9.2%, 45.6% 8.6%);
-  }
+/* A linha da saudacao e um dado (um cubo deitado, da altura da linha): "Ola! Eu sou" na face da frente
+   e, depois da virada, "Nem tudo volta a ser como antes" na de cima. Virado, o dado rola para a
+   frente, a frase toda de uma vez: a face de cima desce para a frente e a da frente vai para baixo. A
+   linha so tem a largura da saudacao, para o ponto de vista (perspective) ficar no meio do dado. */
+.saudacao-inicio__saudacao {
+  width: max-content;
+  perspective: 1000px;
+}
 
-  16.667% {
-    clip-path: polygon(50% 0%, 54.4% 7.7%, 57.8% 13.5%, 60.4% 18%, 62.6% 21.8%, 64.4% 25%, 66.1% 27.9%, 67.6% 30.5%, 69% 32.9%, 70.3% 35.2%, 71.7% 37.5%, 73% 39.8%, 74.3% 42.1%, 75.7% 44.5%, 77.2% 47.1%, 78.9% 50%, 80.7% 53.2%, 82.9% 57%, 85.5% 61.5%, 88.9% 67.3%, 93.3% 75%, 84.4% 75%, 77.8% 75%, 72.5% 75%, 68.2% 75%, 64.4% 75%, 61.1% 75%, 58.1% 75%, 55.3% 75%, 52.6% 75%, 50% 75%, 47.4% 75%, 44.7% 75%, 41.9% 75%, 38.9% 75%, 35.6% 75%, 31.8% 75%, 27.5% 75%, 22.2% 75%, 15.6% 75%, 6.7% 75%, 11.1% 67.3%, 14.5% 61.5%, 17.1% 57%, 19.3% 53.2%, 21.1% 50%, 22.8% 47.1%, 24.3% 44.5%, 25.7% 42.1%, 27% 39.8%, 28.3% 37.5%, 29.7% 35.2%, 31% 32.9%, 32.4% 30.5%, 33.9% 27.9%, 35.6% 25%, 37.4% 21.8%, 39.6% 18%, 42.2% 13.5%, 45.6% 7.7%);
-  }
+.saudacao-inicio__dado {
+  --meio: 0.475em; /* meia altura da linha (o line-height de 0,95 do titulo): o centro do cubo */
 
-  33.333% {
-    clip-path: polygon(50% 20.5%, 53.1% 20.5%, 56.3% 20.5%, 59.6% 20.5%, 63.1% 20.5%, 67% 20.5%, 71.4% 20.5%, 76.5% 20.5%, 79.5% 23.5%, 79.5% 28.6%, 79.5% 33%, 79.5% 36.9%, 79.5% 40.4%, 79.5% 43.7%, 79.5% 46.9%, 79.5% 50%, 79.5% 53.1%, 79.5% 56.3%, 79.5% 59.6%, 79.5% 63.1%, 79.5% 67%, 79.5% 71.4%, 79.5% 76.5%, 76.5% 79.5%, 71.4% 79.5%, 67% 79.5%, 63.1% 79.5%, 59.6% 79.5%, 56.3% 79.5%, 53.1% 79.5%, 50% 79.5%, 46.9% 79.5%, 43.7% 79.5%, 40.4% 79.5%, 36.9% 79.5%, 33% 79.5%, 28.6% 79.5%, 23.5% 79.5%, 20.5% 76.5%, 20.5% 71.4%, 20.5% 67%, 20.5% 63.1%, 20.5% 59.6%, 20.5% 56.3%, 20.5% 53.1%, 20.5% 50%, 20.5% 46.9%, 20.5% 43.7%, 20.5% 40.4%, 20.5% 36.9%, 20.5% 33%, 20.5% 28.6%, 20.5% 23.5%, 23.5% 20.5%, 28.6% 20.5%, 33% 20.5%, 36.9% 20.5%, 40.4% 20.5%, 43.7% 20.5%, 46.9% 20.5%);
+  display: block;
+  position: relative;
+}
+
+/* A face de cima, no canto do dado, com a largura da propria frase. A frase quebra em linhas, uma por
+   cor ("Nem tudo", "volta a ser", "como antes"), do tamanho da saudacao, numa fonte dramatica (a
+   Playfair Display preta e italica, servida pelo proprio site, @fontsource/playfair-display). A
+   primeira linha e a face do cubo; as outras seguem a face para a frente, alem da quina (a face e uma
+   aba mais comprida que o cubo, invisivel enquanto deitada, de costas para quem olha). Ao rolar, a aba
+   desce: a primeira linha fica no lugar da saudacao e as outras, embaixo dela (sobre o nome, ja
+   derrubado). */
+.saudacao-inicio__topo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+}
+
+.saudacao-inicio__virada {
+  display: block;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: min(calc(var(--tamanho-nome) / 1.3574), 11cqi);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.saudacao-inicio__virada > span {
+  display: block;
+}
+
+/* So depois da virada o dado vira 3D (antes, a saudacao fica como um texto comum, sem camadas). As
+   faces ficam a meia altura do centro do cubo (a da frente, para a frente; a de cima, deitada no alto),
+   e o cubo e empurrado meia altura para tras, para a face da frente ficar no lugar da linha. Uma face
+   de costas para quem olha some. */
+.saudacao-inicio__dado--virado {
+  transform-style: preserve-3d;
+  transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-90deg);
+  animation: dado-rola 0.9s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+.saudacao-inicio__dado--virado .saudacao-inicio__frente {
+  display: block;
+  transform: translateZ(var(--meio));
+  backface-visibility: hidden;
+}
+
+/* O giro da face de cima em volta do centro da primeira linha, a altura do centro do cubo: o resto da
+   aba fica para a frente do cubo, deitada, e, depois de rolar, para baixo. */
+.saudacao-inicio__dado--virado .saudacao-inicio__topo {
+  transform-origin: 50% var(--meio);
+  transform: rotateX(90deg) translateZ(var(--meio));
+  backface-visibility: hidden;
+}
+
+/* O rolar de um dado no chao: no meio do giro, apoiado na quina, o centro sobe (0,41 da meia altura);
+   no fim, o dado passa um pouco, volta e assenta. */
+@keyframes dado-rola {
+  0% {
+    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(0deg);
   }
 
   50% {
-    clip-path: polygon(50% 8.3%, 53.8% 14.2%, 56.6% 18.7%, 59% 22.4%, 60.9% 25.4%, 62.6% 28.1%, 64.2% 30.5%, 65.6% 32.7%, 66.9% 34.8%, 68.2% 36.8%, 69.5% 38.8%, 70.8% 40.8%, 72.1% 42.8%, 73.5% 45%, 75% 47.4%, 76.7% 50%, 75% 52.6%, 73.5% 55%, 72.1% 57.2%, 70.8% 59.2%, 69.5% 61.2%, 68.2% 63.2%, 66.9% 65.2%, 65.6% 67.3%, 64.2% 69.5%, 62.6% 71.9%, 60.9% 74.6%, 59% 77.6%, 56.6% 81.3%, 53.8% 85.8%, 50% 91.7%, 46.2% 85.8%, 43.4% 81.3%, 41% 77.6%, 39.1% 74.6%, 37.4% 71.9%, 35.8% 69.5%, 34.4% 67.3%, 33.1% 65.2%, 31.8% 63.2%, 30.5% 61.2%, 29.2% 59.2%, 27.9% 57.2%, 26.5% 55%, 25% 52.6%, 23.3% 50%, 25% 47.4%, 26.5% 45%, 27.9% 42.8%, 29.2% 40.8%, 30.5% 38.8%, 31.8% 36.8%, 33.1% 34.8%, 34.4% 32.7%, 35.8% 30.5%, 37.4% 28.1%, 39.1% 25.4%, 41% 22.4%, 43.4% 18.7%, 46.2% 14.2%);
+    transform: translateY(calc(-0.41 * var(--meio))) translateZ(calc(-1 * var(--meio))) rotateX(-45deg);
   }
 
-  66.667% {
-    clip-path: polygon(50% 8.3%, 54.1% 10.7%, 57.9% 12.9%, 61.4% 14.9%, 64.8% 16.9%, 68% 18.8%, 71.3% 20.6%, 74.7% 22.6%, 78.2% 24.6%, 82% 26.8%, 86.1% 29.2%, 86.1% 33.9%, 86.1% 38.3%, 86.1% 42.3%, 86.1% 46.2%, 86.1% 50%, 86.1% 53.8%, 86.1% 57.7%, 86.1% 61.7%, 86.1% 66.1%, 86.1% 70.8%, 82% 73.2%, 78.2% 75.4%, 74.7% 77.4%, 71.3% 79.4%, 68% 81.3%, 64.8% 83.1%, 61.4% 85.1%, 57.9% 87.1%, 54.1% 89.3%, 50% 91.7%, 45.9% 89.3%, 42.1% 87.1%, 38.6% 85.1%, 35.2% 83.1%, 32% 81.3%, 28.7% 79.4%, 25.3% 77.4%, 21.8% 75.4%, 18% 73.2%, 13.9% 70.8%, 13.9% 66.1%, 13.9% 61.7%, 13.9% 57.7%, 13.9% 53.8%, 13.9% 50%, 13.9% 46.2%, 13.9% 42.3%, 13.9% 38.3%, 13.9% 33.9%, 13.9% 29.2%, 18% 26.8%, 21.8% 24.6%, 25.3% 22.6%, 28.7% 20.6%, 32% 18.8%, 35.2% 16.9%, 38.6% 14.9%, 42.1% 12.9%, 45.9% 10.7%);
+  80% {
+    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-96deg);
   }
 
-  83.333% {
-    clip-path: polygon(50% 0%, 54.1% 11%, 56.8% 18.1%, 58.7% 23.2%, 60.2% 27.2%, 61.3% 30.3%, 62.3% 33%, 65.2% 33.1%, 68.6% 33.3%, 72.8% 33.5%, 78.2% 33.7%, 85.9% 34%, 97.6% 34.5%, 88.4% 41.8%, 82.4% 46.6%, 78.1% 50%, 74.8% 52.6%, 72.2% 54.7%, 70% 56.5%, 70.7% 59.2%, 71.6% 62.5%, 72.8% 66.5%, 74.2% 71.8%, 76.3% 79.2%, 79.4% 90.5%, 69.6% 84%, 63.3% 79.8%, 58.7% 76.8%, 55.2% 74.4%, 52.4% 72.6%, 50% 71%, 47.6% 72.6%, 44.8% 74.4%, 41.3% 76.8%, 36.7% 79.8%, 30.4% 84%, 20.6% 90.5%, 23.7% 79.2%, 25.8% 71.8%, 27.2% 66.5%, 28.4% 62.5%, 29.3% 59.2%, 30% 56.5%, 27.8% 54.7%, 25.2% 52.6%, 21.9% 50%, 17.6% 46.6%, 11.6% 41.8%, 2.4% 34.5%, 14.1% 34%, 21.8% 33.7%, 27.2% 33.5%, 31.4% 33.3%, 34.8% 33.1%, 37.7% 33%, 38.7% 30.3%, 39.8% 27.2%, 41.3% 23.2%, 43.2% 18.1%, 45.9% 11%);
+  92% {
+    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-88deg);
+  }
+
+  100% {
+    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-90deg);
   }
 }
 
-@keyframes ponto-giro {
-  to {
-    rotate: 1turn;
+@media (prefers-reduced-motion: reduce) {
+  .saudacao-inicio__dado--virado {
+    animation: none;
   }
+}
+
+.saudacao-inicio__nome {
+  --tamanho-letras: min(calc(var(--tamanho-nome) * 1.3), 14cqi);
+  --esticamento: 1.3;
+
+  font-family: var(--fonte-display);
+  font-size: var(--tamanho-letras);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* As letras lado a lado, na mesma linha de base, com o mesmo vao entre todas, em pixels do
+   --tamanho-letras (o espacamento em em mudaria com o tamanho de cada letra); entre as palavras, um
+   vao maior. O nome se estica na horizontal (--esticamento) a partir da esquerda; inline-flex, para a
+   caixa ter so a largura das letras e, esticada, nao passar da pagina. */
+.saudacao-inicio__letras {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--tamanho-letras) * 0.22);
+  transform: scaleX(var(--esticamento));
+  transform-origin: left bottom;
+}
+
+.saudacao-inicio__palavra {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--tamanho-letras) * 0.05);
+}
+
+/* Cada letra no proprio tamanho: LUIS diminui de 1 a 0,5 do --tamanho-letras, e FERNANDO cresce de
+   0,5 a 1, em passos iguais (ao mudar o nome, refaca as letras). */
+.saudacao-inicio__palavra > span {
+  font-size: calc(var(--tamanho-letras) * var(--letra));
+  line-height: 1;
+}
+
+/* O O do fim, uma bola redonda da altura das maiores letras (1cap: a altura da maiuscula), na linha de
+   base. A largura desconta o esticamento do nome, para a bola, esticada com ele, ficar redonda. */
+.saudacao-inicio__bola {
+  --bola: 0.7em;
+
+  display: inline-block;
+  width: calc(var(--bola) / var(--esticamento));
+  height: var(--bola);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@supports (height: 1cap) {
+  .saudacao-inicio__bola {
+    --bola: 1cap;
+  }
+}
+
+.saudacao-inicio__palavra--desce > :nth-child(1) {
+  --letra: 1;
+}
+
+.saudacao-inicio__palavra--desce > :nth-child(2) {
+  --letra: 0.8333;
+}
+
+.saudacao-inicio__palavra--desce > :nth-child(3) {
+  --letra: 0.6667;
+}
+
+.saudacao-inicio__palavra--desce > :nth-child(4) {
+  --letra: 0.5;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(1) {
+  --letra: 0.5;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(2) {
+  --letra: 0.5714;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(3) {
+  --letra: 0.6429;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(4) {
+  --letra: 0.7143;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(5) {
+  --letra: 0.7857;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(6) {
+  --letra: 0.8571;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(7) {
+  --letra: 0.9286;
+}
+
+.saudacao-inicio__palavra--sobe > :nth-child(8) {
+  --letra: 1;
 }
