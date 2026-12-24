@@ -12,12 +12,7 @@
   font-size: calc(var(--tamanho-nome) / 1.3574);
 }
 
-/* O nome na Anton, condensada (a mesma da frase gigante): cada letra e um retangulo em pe, alto e
-   estreito. A Anton so tem o peso normal; com o 800 do titulo, o navegador a engrossaria. */
-/* O nome maior que o resto do titulo: --tamanho-letras, o das maiores letras (o L e o O do fim), e
-   1,3 vez o --tamanho-nome, ate o nome, esticado (abaixo), quase encher a largura da pagina (14cqi:
-   o nome tem umas 5,2 vezes o tamanho das letras de largura, vezes o esticamento). */
-/* As cores das letras (a classe saudacao-inicio__cor--<cor>), as mesmas dos botoes do menu. */
+/* As cores das letras do nome (a classe saudacao-inicio__cor--<cor>), as mesmas dos botoes do menu. */
 .saudacao-inicio__cor--destaque {
   color: var(--color-destaque);
 }
@@ -26,107 +21,11 @@
   color: var(--color-posts);
 }
 
-.saudacao-inicio__cor--shower-thought {
-  color: var(--color-shower-thought);
-}
-
-/* A linha da saudacao e um dado (um cubo deitado, da altura da linha): "Ola! Eu sou" na face da frente
-   e, depois da virada, "Nem tudo volta a ser como antes" na de cima. Virado, o dado rola para a
-   frente, a frase toda de uma vez: a face de cima desce para a frente e a da frente vai para baixo. A
-   linha so tem a largura da saudacao, para o ponto de vista (perspective) ficar no meio do dado. */
-.saudacao-inicio__saudacao {
-  width: max-content;
-  perspective: 1000px;
-}
-
-.saudacao-inicio__dado {
-  --meio: 0.475em; /* meia altura da linha (o line-height de 0,95 do titulo): o centro do cubo */
-
-  display: block;
-  position: relative;
-}
-
-/* A face de cima, no canto do dado, com a largura da propria frase. A frase quebra em linhas, uma por
-   cor ("Nem tudo", "volta a ser", "como antes"), do tamanho da saudacao, numa fonte dramatica (a
-   Playfair Display preta e italica, servida pelo proprio site, @fontsource/playfair-display). A
-   primeira linha e a face do cubo; as outras seguem a face para a frente, alem da quina (a face e uma
-   aba mais comprida que o cubo, invisivel enquanto deitada, de costas para quem olha). Ao rolar, a aba
-   desce: a primeira linha fica no lugar da saudacao e as outras, embaixo dela (sobre o nome, ja
-   derrubado). */
-.saudacao-inicio__topo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: max-content;
-}
-
-.saudacao-inicio__virada {
-  display: block;
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  font-size: min(calc(var(--tamanho-nome) / 1.3574), 11cqi);
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-}
-
-.saudacao-inicio__virada > span {
-  display: block;
-}
-
-/* So depois da virada o dado vira 3D (antes, a saudacao fica como um texto comum, sem camadas). As
-   faces ficam a meia altura do centro do cubo (a da frente, para a frente; a de cima, deitada no alto),
-   e o cubo e empurrado meia altura para tras, para a face da frente ficar no lugar da linha. Uma face
-   de costas para quem olha some. */
-.saudacao-inicio__dado--virado {
-  transform-style: preserve-3d;
-  transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-90deg);
-  animation: dado-rola 0.9s cubic-bezier(0.45, 0, 0.3, 1) both;
-}
-
-.saudacao-inicio__dado--virado .saudacao-inicio__frente {
-  display: block;
-  transform: translateZ(var(--meio));
-  backface-visibility: hidden;
-}
-
-/* O giro da face de cima em volta do centro da primeira linha, a altura do centro do cubo: o resto da
-   aba fica para a frente do cubo, deitada, e, depois de rolar, para baixo. */
-.saudacao-inicio__dado--virado .saudacao-inicio__topo {
-  transform-origin: 50% var(--meio);
-  transform: rotateX(90deg) translateZ(var(--meio));
-  backface-visibility: hidden;
-}
-
-/* O rolar de um dado no chao: no meio do giro, apoiado na quina, o centro sobe (0,41 da meia altura);
-   no fim, o dado passa um pouco, volta e assenta. */
-@keyframes dado-rola {
-  0% {
-    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(0deg);
-  }
-
-  50% {
-    transform: translateY(calc(-0.41 * var(--meio))) translateZ(calc(-1 * var(--meio))) rotateX(-45deg);
-  }
-
-  80% {
-    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-96deg);
-  }
-
-  92% {
-    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-88deg);
-  }
-
-  100% {
-    transform: translateY(0) translateZ(calc(-1 * var(--meio))) rotateX(-90deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .saudacao-inicio__dado--virado {
-    animation: none;
-  }
-}
-
+/* O nome na Anton, condensada (a mesma da frase gigante): cada letra e um retangulo em pe, alto e
+   estreito. A Anton so tem o peso normal; com o 800 do titulo, o navegador a engrossaria. */
+/* O nome maior que o resto do titulo: --tamanho-letras, o das maiores letras (o L e o O do fim), e
+   1,3 vez o --tamanho-nome, ate o nome, esticado (abaixo), quase encher a largura da pagina (14cqi:
+   o nome tem umas 5,2 vezes o tamanho das letras de largura, vezes o esticamento). */
 .saudacao-inicio__nome {
   --tamanho-letras: min(calc(var(--tamanho-nome) * 1.3), 14cqi);
   --esticamento: 1.3;

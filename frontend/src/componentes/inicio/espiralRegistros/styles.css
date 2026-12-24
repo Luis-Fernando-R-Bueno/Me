@@ -60,13 +60,20 @@
 }
 
 /* A espiral (inicio/useEspiral poe o data-espiral na parte e a posicao em cada cartao). O bloco preto
-   sobe logo abaixo da frase, enquanto ela sai da tela ainda correndo (como no vap), e tem seis telas,
-   para a camera descer pela mola devagar. O palco fica preso na tela do topo do bloco ate o fim, e o
-   rodape, uma tela inteira, sobe por cima da ultima tela dele (layoutPrincipal/styles.css). O bloco
-   corta o que passa das bordas dele (overflow: clip, que nao atrapalha o palco preso): a espiral entra
-   e sai junto com o bloco e nunca aparece em cima da frase. */
+   sobe logo abaixo da frase, enquanto ela sai da tela ainda correndo (como no vap), e tem cinco telas
+   para o palco, preso na tela do topo do bloco ate o fim delas: a camera desce pela mola devagar
+   (quase quatro telas de caminho) e para no fim dela por meia tela (o telasNoFim do useEspiral).
+   Depois, como no comeco, o palco solta e sobe, e abaixo dele vem a faixa preta (--espiral-faixa, o
+   padding de baixo, onde o palco preso nao entra), com o botao para os shower thoughts; so entao vem o
+   rodape (layoutPrincipal/styles.css). O bloco corta o que passa das bordas dele (overflow: clip, que
+   nao atrapalha o palco preso): a espiral entra e sai junto com o bloco e nunca aparece em cima da
+   frase nem do rodape. */
 .espiral-registros[data-espiral] {
-  height: 600svh;
+  --espiral-faixa: clamp(180px, 32svh, 300px);
+
+  box-sizing: border-box;
+  height: calc(500svh + var(--espiral-faixa));
+  padding-bottom: var(--espiral-faixa);
   overflow: clip;
 }
 
@@ -121,6 +128,24 @@
 .espiral-registros[data-espiral] .espiral-registros__capa {
   box-shadow: 0 0 0 2px var(--color-background);
   filter: brightness(var(--espiral-luz, 1));
+}
+
+/* O botao para os shower thoughts, no meio, abaixo dos cartoes (na grade, sem JavaScript). */
+.espiral-registros__fim {
+  display: flex;
+  justify-content: center;
+  padding-bottom: clamp(72px, 12vh, 128px);
+}
+
+/* Com a espiral: o botao no meio da faixa preta do fim do bloco, abaixo do palco. */
+.espiral-registros[data-espiral] .espiral-registros__fim {
+  align-items: center;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--espiral-faixa);
+  padding-bottom: 0;
 }
 
 @media (max-width: 900px) {

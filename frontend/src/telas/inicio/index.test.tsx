@@ -38,7 +38,7 @@ describe('Inicio', () => {
     // Os cartoes da espiral: os registros na ordem intercalada, cada um uma vez para o leitor de tela e
     // o Tab, e repetidos do comeco ate encher a mola, escondidos deles.
     const espiral = screen.getByRole('region', { name: 'Últimos posts e shower thoughts' })
-    const links = within(espiral).getAllByRole('link')
+    const links = within(within(espiral).getByRole('list')).getAllByRole('link')
     const registros = ultimosIntercalados()
     const esperados = registros.slice(0, 10).map(({ secao, slug }) => rotaDoRegistro(secao, slug))
     expect(links.map((link) => link.getAttribute('href'))).toEqual(esperados)
@@ -52,5 +52,10 @@ describe('Inicio', () => {
       expect(repetido.querySelector('a')).toHaveAttribute('tabindex', '-1')
       expect(repetido.querySelector('.visualmente-oculto')).toBeNull()
     }
+
+    // No fim da mola, o botao para os shower thoughts (a seta e so visual).
+    const fim = within(espiral).getByRole('link', { name: 'Ver os shower thoughts' })
+    expect(fim).toHaveAttribute('href', '/shower-thought')
+    expect(fim.querySelector('.botao__seta')).toHaveAttribute('aria-hidden', 'true')
   })
 })

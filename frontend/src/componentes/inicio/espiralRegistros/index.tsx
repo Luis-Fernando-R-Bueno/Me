@@ -1,6 +1,7 @@
+import { ArrowRight } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { rotaDoRegistro } from '../../../rotas'
+import { ROTA_SHOWER_THOUGHT, rotaDoRegistro } from '../../../rotas'
 import { formatarDataCurta } from '../../compartilhado/datas'
 import { ultimosIntercalados } from '../../registros/registrosDados'
 import { secaoDoId } from '../../registros/secoesDados'
@@ -19,7 +20,8 @@ const ETIQUETA = { posts: 'post', 'shower-thought': 'shower thought' } as const
 // JavaScript. Sem titulo (o nome da parte, para o leitor de tela, fica no aria-label). Por enquanto,
 // sem capas e sem texto na tela: cada cartao e so o lugar da capa (a area branca), e o titulo, a
 // etiqueta e a data ficam so para o leitor de tela (o nome do link, so nos que nao sao repeticao). O
-// menu, sem fundo, passa a paleta escura em cima do bloco (data-menu-paleta).
+// menu, sem fundo, passa a paleta escura em cima do bloco (data-menu-paleta). No fim do bloco,
+// numa faixa preta abaixo da mola, um botao leva para os shower thoughts.
 function EspiralRegistros() {
   const parte = useRef<HTMLElement>(null)
   useEspiral(parte)
@@ -52,6 +54,12 @@ function EspiralRegistros() {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="espiral-registros__fim">
+        <Link to={ROTA_SHOWER_THOUGHT} className="botao botao--primario botao--seta">
+          <span className="botao__texto">Ver os shower thoughts</span>
+          <ArrowRight className="botao__seta" size={18} strokeWidth={2.5} aria-hidden="true" />
+        </Link>
       </div>
     </section>
   )

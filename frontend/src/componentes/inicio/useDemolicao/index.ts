@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type Matter from 'matter-js'
 
 // A demolicao do nome da abertura: o O do fim de FERNANDO e uma bola pesada pendurada num cabo, que se
@@ -11,8 +11,8 @@ import type Matter from 'matter-js'
 // esta no titulo). As pecas ficam numa camada por cima do menu e batem na borda da janela; o cabo sai
 // de fora da tela. O CSS das pecas (a camada, as letras, o cabo e a bola) fica em inicio/aberturaInicio.
 // Com o sistema pedindo menos movimento, nada disso acontece, e o nome fica parado, com a bola no
-// lugar do O. A camada e refeita ao mudar o tamanho da janela: com o nome em pe, se ele ainda nao
-// caiu, ou com as letras caindo, se ja.
+// lugar do O. A camada e refeita ao mudar o tamanho da janela (com o nome em pe, se ele ainda nao
+// caiu, ou com as letras caindo, se ja) e ao reconstruir (com o nome em pe).
 
 export const DEMOLICAO = {
   // A bola e muito mais densa que as letras: empurra sem perder o embalo.
@@ -297,13 +297,22 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
     const dy = y - ancora.y
     cabo.style.height = `${Math.hypot(dx, dy).toFixed(1)}px`
     cabo.style.transform = `translate(${ancora.x.toFixed(1)}px, ${ancora.y.toFixed(1)}px) rotate(${(-Math.atan2(dx, dy)).toFixed(4)}rad)`
-    // O palco no lugar da abertura na tela, e a camada cortada onde ela deixa de aparecer.
+    acompanharAbertura()
+  }
+
+  // O palco no lugar da abertura na tela, e a camada cortada onde ela deixa de aparecer. O corte conta
+  // da altura da propria camada (100%), e nao do innerHeight, inteiro: com zoom, a janela tem altura
+  // fracionada, e sobrava uma fracao de pixel do cabo no alto. Coberta de todo (menos de um pixel a
+  // mostra), a camada some. Tambem a cada rolagem, para nao ficar um quadro atras dela.
+  const acompanharAbertura = () => {
     const naJanela = area.getBoundingClientRect()
     const seguinte = area.nextElementSibling?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY
     const fimVisivel = Math.max(Math.min(naJanela.bottom, seguinte), 0)
     palco.style.transform = `translate(${naJanela.left.toFixed(1)}px, ${naJanela.top.toFixed(1)}px)`
-    camada.style.clipPath = `inset(0 0 ${Math.max(window.innerHeight - fimVisivel, 0).toFixed(1)}px 0)`
+    camada.style.clipPath = `inset(0 0 calc(100% - ${fimVisivel.toFixed(1)}px) 0)`
+    camada.style.visibility = fimVisivel < 1 ? 'hidden' : ''
   }
+  window.addEventListener('scroll', acompanharAbertura, { passive: true })
 
   // O laco: passos de tamanho fixo (o mesmo em telas de 60 Hz ou 120 Hz), so com a abertura na tela.
   let quadro = 0
@@ -391,6 +400,7 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
     quadro = 0
     naTela = false
     observador?.disconnect()
+    window.removeEventListener('scroll', acompanharAbertura)
     Events.off(motor, 'collisionStart')
     Composite.clear(motor.world, false)
     Engine.clear(motor)
@@ -403,10 +413,12 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
 }
 
 // Liga a demolicao na area (a abertura) e diz se o nome ja foi derrubado (para mostrar o botao de
-// reconstruir). Derrubado, ele nao volta: ao mudar o tamanho da janela, a camada e refeita com as
-// letras caindo.
+// reconstruir); reconstruir poe o nome de pe de novo, com a bola pendurada no lugar do O, como no
+// comeco. Derrubado, ao mudar o tamanho da janela, a camada e refeita com as letras caindo.
 export default function useDemolicao(area: RefObject<HTMLElement | null>) {
   const [demolido, setDemolido] = useState(false)
+  const reconstrucao = useRef<() => void>(() => {})
+  const reconstruir = useCallback(() => reconstrucao.current(), [])
 
   useEffect(() => {
     const elemento = area.current
@@ -427,6 +439,11 @@ export default function useDemolicao(area: RefObject<HTMLElement | null>) {
     const montar = () => {
       desmontar()
       desmontar = carregado ? construir(carregado, elemento, demolir, caido) : () => {}
+    }
+    reconstrucao.current = () => {
+      caido = false
+      setDemolido(false)
+      montar()
     }
     // Ao mudar o tamanho da janela, tudo muda de lugar: refaz (com o nome em pe, se ainda nao caiu).
     const aoRedimensionar = () => {
@@ -449,11 +466,12 @@ export default function useDemolicao(area: RefObject<HTMLElement | null>) {
 
     return () => {
       cancelado = true
+      reconstrucao.current = () => {}
       window.clearTimeout(espera)
       window.removeEventListener('resize', aoRedimensionar)
       desmontar()
     }
   }, [area])
 
-  return demolido
+  return { demolido, reconstruir }
 }

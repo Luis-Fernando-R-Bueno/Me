@@ -1,23 +1,9 @@
-import { Fragment } from 'react'
 import '@fontsource/anton/400.css'
-import '@fontsource/playfair-display/latin-900-italic.css'
 import './styles.css'
 
-// A saudacao de cima e a que entra no lugar dela depois de o nome ser derrubado e o botao Reconstruir
-// ser apertado (inicio/aberturaInicio).
-const SAUDACAO = 'Olá! Eu sou'
-
-// As cores das letras, as mesmas dos botoes do menu: vermelho (o About), verde (o Posts) e branco (o
-// Shower thought). Cada uma vira a classe saudacao-inicio__cor--<cor> (ver styles.css).
-type Cor = 'destaque' | 'posts' | 'shower-thought'
-
-// A virada, em trechos de cores diferentes, cada um numa linha (com um espaco entre eles, para o leitor
-// de tela).
-const VIRADA: readonly { texto: string; cor: Cor }[] = [
-  { texto: 'Nem tudo', cor: 'destaque' },
-  { texto: 'volta a ser', cor: 'shower-thought' },
-  { texto: 'como antes', cor: 'posts' },
-]
+// As cores das letras, as mesmas dos botoes do menu: vermelho (o About) e verde (o Posts). Cada uma
+// vira a classe saudacao-inicio__cor--<cor> (ver styles.css).
+type Cor = 'destaque' | 'posts'
 
 // As duas palavras do nome, cada letra no proprio tamanho (ver styles.css): LUIS diminui da primeira a
 // ultima, e FERNANDO cresce, com o L e o O do fim do mesmo tamanho. As letras a partir de corDesde
@@ -33,32 +19,11 @@ const PALAVRAS: readonly { texto: string; sentido: 'desce' | 'sobe'; cor: Cor; c
 // a bola de demolicao (inicio/useDemolicao), e cada outra letra e uma peca que ela derruba (os
 // atributos data-demolicao-letra e data-demolicao-bola, o ATRIBUTO_LETRA e o ATRIBUTO_BOLA dela). O
 // leitor de tela e os buscadores recebem o nome inteiro, escondido da tela, e as letras ficam
-// escondidas deles. Com a virada, a linha da saudacao vira um dado: "Ola! Eu sou" e a face da frente,
-// "Nem tudo volta a ser como antes" (em cores) a de cima, e o dado rola para a frente, a frase
-// inteira de uma vez, ate a face de cima ficar de frente. A virada so acontece no navegador, depois
-// de um clique; o HTML gerado no build traz so a saudacao.
-function SaudacaoInicio({ virada = false }: { virada?: boolean }) {
+// escondidas deles.
+function SaudacaoInicio() {
   return (
     <>
-      <span className="saudacao-inicio__linha saudacao-inicio__saudacao">
-        <span className={`saudacao-inicio__dado${virada ? ' saudacao-inicio__dado--virado' : ''}`}>
-          <span className="saudacao-inicio__frente" aria-hidden={virada || undefined}>
-            {SAUDACAO}
-          </span>
-          {virada && (
-            <span className="saudacao-inicio__topo">
-              <span className="saudacao-inicio__virada">
-                {VIRADA.map(({ texto, cor }, trecho) => (
-                  <Fragment key={texto}>
-                    {trecho > 0 && ' '}
-                    <span className={`saudacao-inicio__cor--${cor}`}>{texto}</span>
-                  </Fragment>
-                ))}
-              </span>
-            </span>
-          )}
-        </span>
-      </span>{' '}
+      <span className="saudacao-inicio__linha saudacao-inicio__saudacao">Olá! Eu sou</span>{' '}
       <span className="saudacao-inicio__linha saudacao-inicio__nome">
         <span className="visualmente-oculto">{PALAVRAS.map(({ texto }) => texto).join(' ')}</span>
         <span className="saudacao-inicio__letras" aria-hidden="true">

@@ -42,9 +42,12 @@ export const ESPIRAL = {
   // Quantas posicoes os cartoes andam enquanto a parte passa pela tela (da borda de baixo, ao entrar,
   // a borda de cima, ao sair).
   passos: 10,
-  // As ultimas telas do palco preso, com a camera parada na base da mola: a do rodape subindo por cima
-  // (layoutPrincipal/styles.css). Assim a mola termina como comeca, com a ponta dela inteira na tela.
-  telasNoFim: 1,
+  // As ultimas telas do palco preso, com a camera parada na base da mola, com o fim dela inteiro na
+  // tela. Depois, o palco solta e sobe, e abaixo dele vem a faixa do fim da parte, o padding de baixo
+  // dela (com o botao para os shower thoughts, em inicio/espiralRegistros). Assim a mola termina como
+  // comeca. Ao mudar, mude junto a altura da parte (espiralRegistros/styles.css), para a camera descer
+  // no mesmo ritmo.
+  telasNoFim: 0.5,
 } as const
 
 // Quantos cartoes a mola tem, no maximo: os registros repetem do comeco ate essa quantidade, e os que
@@ -264,6 +267,12 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
       // O tamanho do cartao, o maior deles (o offset nao conta o transform, e os escondidos medem 0).
       const { width, height } = palco.getBoundingClientRect()
       const caixa = elemento.getBoundingClientRect()
+      // A camera chega a base telasNoFim telas antes de o palco soltar. O palco preso nao entra no
+      // padding de baixo da parte (a faixa do fim): ele solta onde ela comeca.
+      const faixa = parseFloat(getComputedStyle(elemento).paddingBottom) || 0
+      const caminho = parado
+        ? 0
+        : progressoPreso(caixa.top, caixa.height - faixa - ESPIRAL.telasNoFim * window.innerHeight, window.innerHeight)
       const mola = montarMola(
         {
           largura: width,
@@ -271,8 +280,7 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
           larguraDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetWidth)),
           alturaDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetHeight)),
         },
-        // A camera chega a base telasNoFim telas antes de o palco soltar.
-        parado ? 0 : progressoPreso(caixa.top, caixa.height - ESPIRAL.telasNoFim * window.innerHeight, window.innerHeight),
+        caminho,
         parado,
       )
       const andado = parado ? 0 : progressoDaParte(caixa.top, caixa.height, window.innerHeight) * ESPIRAL.passos
