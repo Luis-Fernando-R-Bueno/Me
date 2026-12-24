@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 // que falta). So a roda: teclado, barra, toque e links rolam como sempre, e, se a pagina for rolada
 // por outro meio no meio do deslize, ele para ali. Fica de fora com o sistema pedindo menos movimento,
 // com o Ctrl apertado (zoom), na rolagem para o lado e dentro de algo que rola sozinho (um bloco de
-// codigo, por exemplo) enquanto ele ainda tem para onde rolar. So no rascunho da pagina inicial
+// codigo, por exemplo) enquanto ele ainda tem para onde rolar. So na pagina inicial
 // (layoutPrincipal).
 
 export const ROLAGEM_SUAVE = {

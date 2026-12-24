@@ -19,5 +19,18 @@ describe('Secao', () => {
       'content',
       'Ideias, anotações e reflexões curtas.',
     )
+    // O titulo na cor da forma de Shower thought no menu.
+    expect(document.querySelector('.cabecalho-pagina')).toHaveClass('cabecalho-pagina--shower-thought')
+  })
+
+  it('deixa o titulo de Posts na cor da forma de Posts no menu', () => {
+    render(
+      <MemoryRouter initialEntries={['/posts']}>
+        <Secao id="posts" />
+      </MemoryRouter>,
+    )
+
+    const titulo = screen.getByRole('heading', { level: 1, name: 'Posts' })
+    expect(titulo.closest('.cabecalho-pagina')).toHaveClass('cabecalho-pagina--posts')
   })
 })

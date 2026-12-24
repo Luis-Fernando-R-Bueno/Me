@@ -2,7 +2,7 @@ import './styles.css'
 
 // A abertura da pagina inicial, o titulo (h1) do cabecalhoPagina: "Ola! Eu sou" numa linha e "Luis
 // Fernando" na de baixo, maior, com o "!" e o "i" dividindo o mesmo ponto, que muda de forma (ver
-// styles.css). Serve a pagina inicial e o rascunho da nova.
+// styles.css). Serve a pagina inicial.
 function SaudacaoInicio() {
   return (
     <>

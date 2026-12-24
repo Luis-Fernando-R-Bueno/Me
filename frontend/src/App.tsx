@@ -3,10 +3,9 @@ import { Route, Routes } from 'react-router-dom'
 import LayoutPrincipal from './componentes/compartilhado/layoutPrincipal'
 import useRolagemNavegacao from './componentes/compartilhado/useRolagemNavegacao'
 import { SECOES } from './componentes/registros/secoesDados'
-import { ROTA_INICIO, ROTA_RASCUNHO, ROTA_SOBRE_MIM } from './rotas'
+import { ROTA_INICIO, ROTA_SOBRE_MIM } from './rotas'
 import Inicio from './telas/inicio'
 import NaoEncontrada from './telas/naoEncontrada'
-import Rascunho from './telas/rascunho'
 import Secao from './telas/secao'
 import SobreMim from './telas/sobreMim'
 
@@ -37,7 +36,6 @@ function App() {
           />,
         ])}
         <Route path={ROTA_SOBRE_MIM} element={<SobreMim />} />
-        <Route path={ROTA_RASCUNHO} element={<Rascunho />} />
         <Route path="*" element={<NaoEncontrada />} />
       </Route>
     </Routes>

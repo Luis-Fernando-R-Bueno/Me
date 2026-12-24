@@ -21,7 +21,7 @@ function BuscaNaSecao({ secao, registros }: BuscaNaSecaoProps) {
   const termo = busca.trim()
 
   if (registros.length === 0) {
-    return <HistoricoPorAno secao={secao} registros={registros} />
+    return <HistoricoPorAno registros={registros} />
   }
 
   return (
@@ -54,7 +54,7 @@ function BuscaNaSecao({ secao, registros }: BuscaNaSecaoProps) {
         )}
       </div>
 
-      {achados.length > 0 && <HistoricoPorAno secao={secao} registros={achados} />}
+      {achados.length > 0 && <HistoricoPorAno registros={achados} />}
     </>
   )
 }

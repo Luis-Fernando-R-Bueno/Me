@@ -25,7 +25,7 @@
 }
 
 /* O resto do rodape, com o nome grande no centro e as redes abaixo dele, centralizadas. Numa tela
-   inteira (o rodape do rascunho, layoutPrincipal), o nome fica no meio dela. */
+   inteira (o rodape da pagina inicial, layoutPrincipal), o nome fica no meio dela. */
 .rodape__centro {
   display: flex;
   flex: 1;

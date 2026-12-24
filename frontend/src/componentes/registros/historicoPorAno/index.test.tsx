@@ -2,7 +2,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { Registro } from '../lerRegistro'
-import { secaoDoId } from '../secoesDados'
 import HistoricoPorAno from '.'
 
 const registro = (slug: string, data: string): Registro => ({
@@ -18,10 +17,7 @@ describe('HistoricoPorAno', () => {
   it('agrupa por ano, do mais recente para o mais antigo, sem sumario', () => {
     render(
       <MemoryRouter>
-        <HistoricoPorAno
-          secao={secaoDoId('posts')}
-          registros={[registro('c', '2026-02-01'), registro('b', '2026-01-01'), registro('a', '2025-07-01')]}
-        />
+        <HistoricoPorAno registros={[registro('c', '2026-02-01'), registro('b', '2026-01-01'), registro('a', '2025-07-01')]} />
       </MemoryRouter>,
     )
 
@@ -31,7 +27,7 @@ describe('HistoricoPorAno', () => {
   })
 
   it('sem nada, avisa', () => {
-    render(<HistoricoPorAno secao={secaoDoId('posts')} registros={[]} />)
+    render(<HistoricoPorAno registros={[]} />)
 
     expect(screen.getByText('Nenhum registro publicado ainda.')).toBeInTheDocument()
   })

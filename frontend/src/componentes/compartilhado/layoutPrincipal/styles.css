@@ -7,13 +7,13 @@
   padding-bottom: clamp(80px, 11vw, 144px);
 }
 
-/* No rascunho da pagina inicial: as partes de ponta a ponta e coladas. */
+/* na pagina inicial: as partes de ponta a ponta e coladas. */
 .layout-principal__conteudo--inteiro {
   gap: 0;
   padding: 0;
 }
 
-/* No rascunho, com a espiral montada (data-espiral, do useEspiral): o rodape e uma tela inteira, preta,
+/* Na pagina inicial, com a espiral montada (data-espiral, do useEspiral): o rodape e uma tela inteira, preta,
    so com o nome grande no meio e as redes abaixo dele (sem a linha de cima, do ano e das paginas), e
    sobe por cima da ultima tela da espiral, como uma pagina sobre outra (como a frase sobre a abertura),
    com o palco dela ainda preso, e por cima do menu (z-index 10, no cabecalho). A pagina acaba com o

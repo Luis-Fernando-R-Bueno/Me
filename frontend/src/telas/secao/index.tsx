@@ -13,7 +13,7 @@ function Secao({ id }: { id: IdSecao }) {
 
   return (
     <>
-      <CabecalhoPagina coluna titulo={secao.titulo} descricao={secao.descricao} />
+      <CabecalhoPagina coluna cor={secao.corDoTitulo} titulo={secao.titulo} descricao={secao.descricao} />
       <BuscaNaSecao secao={secao} registros={registros} />
     </>
   )

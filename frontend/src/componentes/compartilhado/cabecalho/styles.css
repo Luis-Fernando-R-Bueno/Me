@@ -7,37 +7,21 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-/* No rascunho da pagina inicial (compartilhado/useMenuAcompanhaFundo): sem fundo, sem o desfoque e sem
-   a linha de baixo, para os blocos passarem por baixo dele junto com a rolagem. A paleta do bloco
-   (.paleta-clara ou .paleta-escura, no proprio menu) troca a cor do nome; os itens nao mudam. */
+/* Na pagina inicial (compartilhado/useMenuAcompanhaFundo): sem fundo, sem o desfoque e sem
+   a linha de baixo, para os blocos passarem por baixo dele junto com a rolagem. Os itens nao mudam
+   com a paleta do bloco (.paleta-clara ou .paleta-escura, no proprio menu). */
 .cabecalho[data-acompanha-fundo] {
   background: transparent;
   backdrop-filter: none;
   border-bottom-color: transparent;
 }
 
-/* Tres colunas: o nome, o menu centralizado e uma vazia a direita, do tamanho da do nome, para o menu
-   ficar no meio da pagina. */
+/* So o menu, no meio da pagina. */
 .cabecalho__barra {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 16px;
   min-height: var(--menu-altura);
-}
-
-/* O nome em caixa alta, pequeno e espacado. No HTML continua "Luis Fernando", para o leitor de tela
-   ler normalmente; a caixa alta vem do CSS. */
-.cabecalho__marca {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 /* Os itens lado a lado, com as bordas inclinadas paralelas: cada um entra por baixo da inclinacao do
@@ -110,7 +94,21 @@
   bottom: 0;
   width: 65%;
   border-radius: var(--item-raio);
-  background: var(--color-bloco);
+  background: var(--item-fundo, var(--color-bloco));
+}
+
+/* A forma de About (ROTA_SOBRE_MIM) e vermelha, como a frase gigante da pagina inicial; a de Posts
+   (ROTA_POSTS), verde-oliva; a de Shower thought (ROTA_SHOWER_THOUGHT), quase branca. */
+.cabecalho__item[href='/about-me'] {
+  --item-fundo: var(--color-destaque);
+}
+
+.cabecalho__item[href='/shower-thought'] {
+  --item-fundo: var(--color-shower-thought);
+}
+
+.cabecalho__item[href='/posts'] {
+  --item-fundo: var(--color-posts);
 }
 
 .cabecalho__forma::before {
@@ -138,35 +136,12 @@
   font-weight: 800;
 }
 
-/* Telas medias: tudo mais junto, para o menu caber ao lado do nome. */
+/* Telas medias: os itens mais juntos. */
 @media (max-width: 1100px) {
-  .cabecalho__barra {
-    gap: 12px;
-  }
-
-  .cabecalho__marca {
-    letter-spacing: 0.14em;
-  }
-
   .cabecalho__item {
     --item-lado: calc(var(--item-inclinacao) + 8px);
 
     letter-spacing: 0.04em;
-  }
-}
-
-/* Celular e tablet: o nome na primeira linha e o menu embaixo, de ponta a ponta. */
-@media (max-width: 900px) {
-  .cabecalho__barra {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 8px;
-    padding-top: 12px;
-    padding-bottom: 10px;
-  }
-
-  .cabecalho__menu {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 }
 

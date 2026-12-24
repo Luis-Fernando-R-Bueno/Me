@@ -1,11 +1,11 @@
-/* Um bloco branco (como todo bloco do site), de cantos retos: ele sobe por cima da abertura, como uma
-   pagina sobre outra (ver telas/rascunho). O texto e escuro, como em todo bloco, e o contorno de foco
+/* Um bloco vermelho (--color-destaque), de cantos retos: ele sobe por cima da abertura, como uma
+   pagina sobre outra (ver telas/inicio). O texto e escuro, como em todo bloco, e o contorno de foco
    e preto (o branco do site sumiria no bloco). */
 .frase-gigante {
   --color-focus: var(--color-background);
   position: relative;
   z-index: 1;
-  background: var(--cor-bloco);
+  background: var(--color-destaque);
   color: var(--color-sobre-bloco);
 }
 
@@ -63,7 +63,8 @@
   line-height: 1.35;
 }
 
-/* O botao para About me, preto, de cantos um pouco arredondados (12px). Ao passar o mouse (ou com o
+/* O botao para About me, preto, com o texto vermelho (--color-destaque, o do fundo da frase), de
+   cantos um pouco arredondados (12px). Ao passar o mouse (ou com o
    foco do teclado), ele vira pilula (o raio vai a metade da altura) e a seta entra depois do texto,
    deslizando para a frente: ela comeca sem largura e transparente, e o botao cresce para abrir o lugar. */
 .frase-gigante__link {
@@ -74,10 +75,9 @@
   padding: 0 24px;
   border-radius: 12px;
   background: var(--color-background);
-  color: var(--cor-bloco);
+  color: var(--color-destaque);
   font-size: 1.0625rem;
   font-weight: 600;
-  text-transform: lowercase;
   transition: border-radius 0.25s ease;
 }
 

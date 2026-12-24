@@ -72,10 +72,13 @@ describe('desenharPagina', () => {
     expect(html).not.toContain('<template')
   })
 
-  it('a pagina inicial traz os shower thoughts como links, sem o texto deles', async () => {
+  it('desenha a pagina inicial com a frase gigante e os cartoes da espiral, numa grade, sem o texto dos registros', async () => {
     const html = await desenharPagina('/')
 
-    expect(html).not.toContain('<details')
+    expect(html).toContain('frase-gigante')
+    expect(html).toContain('espiral-registros__cartao')
+    // A espiral so se monta com o JavaScript no navegador; no HTML, os cartoes ficam numa grade.
+    expect(html).not.toContain('data-espiral=')
     expect(html).not.toContain('texto-registro')
   })
 
@@ -84,15 +87,6 @@ describe('desenharPagina', () => {
 
     expect(html).not.toContain('Hi! I')
     expect(html).toContain('Olá! Eu sou Luis Fernando Rodrigues Bueno.')
-  })
-
-  it('desenha o rascunho da pagina inicial com a frase gigante e os cartoes da espiral, numa grade', async () => {
-    const html = await desenharPagina('/rascunho')
-
-    expect(html).toContain('frase-gigante')
-    expect(html).toContain('espiral-registros__cartao')
-    // A espiral so se monta com o JavaScript no navegador; no HTML, os cartoes ficam numa grade.
-    expect(html).not.toContain('data-espiral=')
   })
 
   it('desenha a pagina nao encontrada para um endereco que nao existe', async () => {

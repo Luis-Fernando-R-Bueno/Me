@@ -1,11 +1,5 @@
-import { UserRound } from 'lucide-react'
-
-// Os textos da pagina About me: o titulo (no menu, so "About"), a descricao para buscadores e a
-// apresentacao. A cor (classe .cor-*), o icone e o resumo sao os do cartao da pagina inicial.
-export const TITULO_SOBRE_MIM = 'About me'
-export const COR_SOBRE_MIM = 'lilas'
-export const ICONE_SOBRE_MIM = UserRound
-export const RESUMO_SOBRE_MIM = 'Quem sou eu'
+// Os textos da pagina About: o titulo (o mesmo do menu), a descricao para buscadores e a apresentacao.
+export const TITULO_SOBRE_MIM = 'About'
 
 export const DESCRICAO_SOBRE_MIM = 'Quem é Luis Fernando Rodrigues Bueno e para que serve este site.'
 

@@ -14,7 +14,7 @@ import { useEffect, type RefObject } from 'react'
 // central: maior, inteiro e por cima de todos. O CSS de quem usa (inicio/espiralRegistros) monta o
 // palco quando a parte ganha o data-espiral; aqui ficam a mola, a camera e a posicao de cada cartao a
 // cada quadro. Com o sistema pedindo menos movimento, a mola cabe inteira na tela, parada. Sem
-// JavaScript, nada disso acontece, e os cartoes ficam numa grade. So no rascunho da pagina inicial.
+// JavaScript, nada disso acontece, e os cartoes ficam numa grade. So na pagina inicial.
 
 export const ESPIRAL = {
   // Quantas voltas a mola da, de baixo ate em cima.

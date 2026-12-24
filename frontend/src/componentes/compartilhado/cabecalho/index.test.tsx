@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { ROTA_INICIO } from '../../../rotas'
 import Cabecalho from '.'
 
-function abrir(endereco: string) {
+function abrir(endereco: string, acompanhaFundo = false) {
   render(
     <MemoryRouter initialEntries={[endereco]}>
-      <Cabecalho />
+      <Cabecalho acompanhaFundo={acompanhaFundo} />
     </MemoryRouter>,
   )
 }
@@ -15,10 +14,9 @@ function abrir(endereco: string) {
 const menu = () => within(screen.getByRole('navigation', { name: 'Principal' }))
 
 describe('Cabecalho', () => {
-  it('leva o nome ao inicio e mostra About, Shower thought e Posts', () => {
+  it('mostra so o menu: About, Shower thought e Posts', () => {
     abrir('/')
 
-    expect(screen.getByRole('link', { name: 'Luis Fernando' })).toHaveAttribute('href', ROTA_INICIO)
     expect(menu().getAllByRole('link').map((link) => link.textContent)).toEqual([
       'About',
       'Shower thought',
@@ -27,12 +25,20 @@ describe('Cabecalho', () => {
     expect(menu().queryByRole('link', { current: 'page' })).toBeNull()
   })
 
-  it('nao tem os perfis do autor nem botao: so o nome e o menu', () => {
+  it('nao tem o nome do site, os perfis do autor nem botao', () => {
     abrir('/')
 
+    expect(screen.queryByRole('link', { name: 'Luis Fernando' })).toBeNull()
     expect(screen.queryByRole('link', { name: /Instagram|GitHub/ })).toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
-    expect(screen.getAllByRole('link')).toHaveLength(4)
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+  })
+
+  it('acompanhando o fundo (na pagina inicial), continua so com o menu', () => {
+    abrir('/', true)
+
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+    expect(menu().getAllByRole('link')).toHaveLength(3)
   })
 
   it('marca a secao na lista e em cada registro dela', () => {

@@ -9,7 +9,6 @@ import App from './App'
 export {
   PAGINAS,
   PAGINA_NAO_ENCONTRADA,
-  PAGINA_RASCUNHO,
   arquivoDaPagina,
   montarHtml,
   montarLlmsTxt,

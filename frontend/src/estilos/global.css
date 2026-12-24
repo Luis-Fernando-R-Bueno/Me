@@ -4,7 +4,7 @@
    variaveis. O CSS de cada parte da pagina fica ao lado do componente dela. */
 
 /* As cores de base. A classe .paleta-escura as aplica de novo a uma parte da pagina, e a .paleta-clara
-   (abaixo) aplica as cores claras: o menu do rascunho da pagina inicial as usa em cima de um bloco de
+   (abaixo) aplica as cores claras: o menu da pagina inicial as usa em cima de um bloco de
    cor (compartilhado/useMenuAcompanhaFundo). */
 :root,
 .paleta-escura {
@@ -24,7 +24,7 @@
   color-scheme: dark;
 }
 
-/* As cores claras, so para uma parte da pagina em cima de um bloco branco: o nome no menu do rascunho,
+/* As cores claras, so para uma parte da pagina em cima de um bloco branco: o nome no menu da pagina inicial,
    em cima da frase, fica escuro. Os itens do menu nao mudam: continuam brancos, com o texto escuro. */
 .paleta-clara {
   --color-background: #ffffff;
@@ -48,9 +48,16 @@
   /* Texto e icones sobre os blocos: escuro. */
   --color-sobre-bloco: #111111;
 
-  /* Os blocos (cartoes, icones, capas, a frase do rascunho) sao brancos em todo o site, pelas classes
+  /* Os blocos (cartoes, icones, capas, a frase da pagina inicial) sao brancos em todo o site, pelas classes
      .cor-* abaixo. */
   --color-bloco: #ffffff;
+  /* O vermelho da pagina inicial: o fundo da frase gigante e a forma de About no menu. */
+  --color-destaque: #dc2626;
+  /* O verde-oliva de Posts: a forma de Posts no menu e o titulo da lista de Posts. */
+  --color-posts: #6b7132;
+  /* O quase branco de Shower thought: a forma de Shower thought no menu e o titulo da lista de
+     Shower thought. */
+  --color-shower-thought: #fafafa;
 
   --raio-pilula: 999px;
   --raio-cartao: 28px;
@@ -61,7 +68,7 @@
 
   /* Inter Tight variavel, servida pelo proprio site (@fontsource-variable/inter-tight, no main.tsx). */
   --fonte-base: 'Inter Tight Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Anton, condensada e pesada, so na frase gigante do rascunho da pagina inicial. Servida pelo
+  /* Anton, condensada e pesada, so na frase gigante da pagina inicial. Servida pelo
      proprio site (@fontsource/anton, importada por quem usa); o navegador so a baixa nas paginas que
      a mostram. */
   --fonte-display: 'Anton', 'Inter Tight Variable', system-ui, sans-serif;

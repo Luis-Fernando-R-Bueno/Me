@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import TituloAnimado from '../tituloAnimado'
 import './styles.css'
 
 type CabecalhoPaginaProps = {
@@ -9,8 +8,10 @@ type CabecalhoPaginaProps = {
   descricao?: string
   // Titulo menor, para os titulos longos (o de um registro).
   compacto?: boolean
-  // As letras do titulo rolam ao passar o mouse (tituloAnimado). Desligado na pagina de um registro.
-  animado?: boolean
+  // A cor do titulo, a mesma da forma dele no menu: destaque (o vermelho de About), posts (o
+  // verde-oliva de Posts) ou shower-thought (o quase branco de Shower thought). Sem ela, o texto
+  // claro de sempre.
+  cor?: 'destaque' | 'posts' | 'shower-thought'
   // Na coluna de leitura no meio da pagina (.conteudo--coluna), como o texto embaixo: todas as
   // paginas menos a inicial.
   coluna?: boolean
@@ -18,23 +19,28 @@ type CabecalhoPaginaProps = {
   children?: ReactNode
 }
 
-// A abertura de uma pagina: o titulo grande (o h1) e, quando tem, a descricao em cinza. Um titulo so de
-// texto rola as letras ao passar o mouse (tituloAnimado), menos o de um registro; o da pagina inicial,
-// montado com partes, tem a propria animacao.
+// A abertura de uma pagina: o titulo grande (o h1), parado, e, quando tem, a descricao em cinza. O da
+// pagina inicial, montado com partes, tem a propria animacao.
 function CabecalhoPagina({
   antes,
   titulo,
   descricao,
   compacto = false,
-  animado = true,
+  cor,
   coluna = false,
   children,
 }: CabecalhoPaginaProps) {
-  const classes = ['conteudo', coluna && 'conteudo--coluna', 'cabecalho-pagina', compacto && 'cabecalho-pagina--compacto']
+  const classes = [
+    'conteudo',
+    coluna && 'conteudo--coluna',
+    'cabecalho-pagina',
+    compacto && 'cabecalho-pagina--compacto',
+    cor && `cabecalho-pagina--${cor}`,
+  ]
   return (
     <header className={classes.filter(Boolean).join(' ')}>
       {antes}
-      <h1 className="cabecalho-pagina__titulo">{animado && typeof titulo === 'string' ? <TituloAnimado texto={titulo} /> : titulo}</h1>
+      <h1 className="cabecalho-pagina__titulo">{titulo}</h1>
       {descricao && <p className="cabecalho-pagina__descricao">{descricao}</p>}
       {children}
     </header>

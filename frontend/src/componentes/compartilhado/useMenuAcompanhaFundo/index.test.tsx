@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { useRef } from 'react'
 import useMenuAcompanhaFundo, { paletaSobOMenu } from '.'
 
-// Um menu e um bloco escuro embaixo, como no rascunho da pagina inicial.
+// Um menu e um bloco escuro embaixo, como na pagina inicial.
 function montarPagina() {
   document.body.innerHTML = `
     <header id="menu"><a id="link">Posts</a></header>

@@ -1,4 +1,4 @@
-// Tela About me (/about-me), quem faz o site. So composicao: o titulo e o texto.
+// Tela About (/about-me), quem faz o site. So composicao: o titulo, em vermelho, e o texto.
 import CabecalhoPagina from '../../componentes/compartilhado/cabecalhoPagina'
 import useDadosPagina from '../../componentes/compartilhado/useDadosPagina'
 import { DESCRICAO_SOBRE_MIM, TITULO_SOBRE_MIM } from '../../componentes/sobreMim/sobreMimDados'
@@ -9,7 +9,7 @@ function SobreMim() {
 
   return (
     <>
-      <CabecalhoPagina coluna titulo={TITULO_SOBRE_MIM} />
+      <CabecalhoPagina coluna cor="destaque" titulo={TITULO_SOBRE_MIM} />
       <TextoSobreMim />
     </>
   )

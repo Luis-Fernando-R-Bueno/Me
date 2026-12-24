@@ -10,7 +10,7 @@ import './styles.css'
 // O nome de cada secao no cartao, em minusculas, como a etiqueta "vap.prod" dos cartoes do vap.
 const ETIQUETA = { posts: 'post', 'shower-thought': 'shower thought' } as const
 
-// A terceira parte do rascunho da pagina inicial: os ultimos 5 posts e 5 shower thoughts,
+// A terceira parte da pagina inicial: os ultimos 5 posts e 5 shower thoughts,
 // intercalados, numa espiral, uma mola vertical em que os cartoes sobem um ao lado do outro, cada um
 // mais alto que o anterior, orbitando um eixo no meio, com a rolagem (useEspiral). Ela faz a ponte entre a frase gigante e o
 // rodape: o bloco preto sobe por cima do fim da frase, como uma pagina sobre outra, ja com a espiral

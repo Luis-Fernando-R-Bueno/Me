@@ -4,7 +4,7 @@ import { useEffect, type RefObject } from 'react'
 // dele junto com a rolagem, sem o menu mudar de cor antes; so o nome do site troca para a
 // paleta do bloco que esta no meio do menu (os itens continuam iguais), para continuar legivel (data-menu-paleta="clara" ou "escura"
 // no bloco; as classes .paleta-clara e .paleta-escura vem do estilos/global.css). Fora de um bloco, as
-// cores da pagina. So no rascunho da pagina inicial (layoutPrincipal).
+// cores da pagina. So na pagina inicial (layoutPrincipal).
 
 export type Paleta = 'clara' | 'escura'
 

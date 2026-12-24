@@ -33,7 +33,6 @@ function TelaRegistro({ registro }: { registro: DadosRegistro }) {
       <article className="registro">
         <CabecalhoPagina
           compacto
-          animado={false}
           coluna
           titulo={titulo}
           descricao={resumo}

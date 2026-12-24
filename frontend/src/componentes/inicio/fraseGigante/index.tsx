@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ROTA_SOBRE_MIM } from '../../../rotas'
 import './styles.css'
 
-// A segunda parte do rascunho da pagina inicial, como o manifesto do vap (wearevap.com): a frase
+// A segunda parte da pagina inicial, como o manifesto do vap (wearevap.com): a frase
 // gigante, em caixa alta e quase da altura da tela, que corre na horizontal enquanto a pagina rola
 // para baixo, com um losango (uma das formas do ponto da abertura) entre os trechos, como um adesivo;
 // embaixo, o subtitulo e o botao para About me (que mostra uma seta depois do texto ao passar o mouse). No HTML, a frase fica escrita normalmente (a caixa alta
