@@ -58,7 +58,7 @@ export function agruparPorAno(registros: Registro[]): { ano: string; registros: 
 }
 
 // Os mais recentes de cada secao, intercalados (um post, um shower thought, um post...), para o
-// carrossel do rascunho da pagina inicial. Quando uma secao tem menos, a outra continua sozinha no fim.
+// espiral do rascunho da pagina inicial. Quando uma secao tem menos, a outra continua sozinha no fim.
 export function ultimosIntercalados(quantidadePorSecao = 5, registros: Registro[] = REGISTROS): Registro[] {
   const filas = SECOES.map(({ id }) => registrosDaSecao(id, registros).slice(0, quantidadePorSecao))
   const intercalados: Registro[] = []

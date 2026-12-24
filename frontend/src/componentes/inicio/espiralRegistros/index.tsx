@@ -1,0 +1,60 @@
+import { useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { rotaDoRegistro } from '../../../rotas'
+import { formatarDataCurta } from '../../compartilhado/datas'
+import { ultimosIntercalados } from '../../registros/registrosDados'
+import { secaoDoId } from '../../registros/secoesDados'
+import useEspiral, { MAXIMO_DE_CARTOES, completarAte } from '../useEspiral'
+import './styles.css'
+
+// O nome de cada secao no cartao, em minusculas, como a etiqueta "vap.prod" dos cartoes do vap.
+const ETIQUETA = { posts: 'post', 'shower-thought': 'shower thought' } as const
+
+// A terceira parte do rascunho da pagina inicial: os ultimos 5 posts e 5 shower thoughts,
+// intercalados, numa espiral, uma mola vertical em que os cartoes sobem um ao lado do outro, cada um
+// mais alto que o anterior, orbitando um eixo no meio, com a rolagem (useEspiral). Ela faz a ponte entre a frase gigante e o
+// rodape: o bloco preto sobe por cima do fim da frase, como uma pagina sobre outra, ja com a espiral
+// dentro, que fica presa na tela ate o fim dele e nunca passa das bordas dele. A sequencia repete do
+// comeco ate encher a mola; as repeticoes ficam fora do leitor de tela e do Tab, e fora da grade sem
+// JavaScript. Sem titulo (o nome da parte, para o leitor de tela, fica no aria-label). Por enquanto,
+// sem capas e sem texto na tela: cada cartao e so o lugar da capa (a area branca), e o titulo, a
+// etiqueta e a data ficam so para o leitor de tela (o nome do link, so nos que nao sao repeticao). O
+// menu, sem fundo, passa a paleta escura em cima do bloco (data-menu-paleta).
+function EspiralRegistros() {
+  const parte = useRef<HTMLElement>(null)
+  useEspiral(parte)
+  const cartoes = completarAte(ultimosIntercalados(), MAXIMO_DE_CARTOES)
+
+  return (
+    <section ref={parte} className="espiral-registros" aria-label="Últimos posts e shower thoughts" data-menu-paleta="escura">
+      {/* O ATRIBUTO_PALCO e o ATRIBUTO_CARTAO do useEspiral. */}
+      <div className="espiral-registros__palco">
+        <ul className="conteudo espiral-registros__lista" data-espiral-palco="">
+          {cartoes.map(({ item: registro, repetido }, posicao) => (
+            <li
+              key={`${posicao}/${registro.secao}/${registro.slug}`}
+              className={`espiral-registros__item cor-${secaoDoId(registro.secao).cor}`}
+              data-espiral-cartao=""
+              aria-hidden={repetido || undefined}
+            >
+              <Link
+                className="espiral-registros__cartao"
+                to={rotaDoRegistro(registro.secao, registro.slug)}
+                tabIndex={repetido ? -1 : undefined}
+              >
+                <span className="espiral-registros__capa" aria-hidden="true" />
+                {!repetido && (
+                  <span className="visualmente-oculto">
+                    {registro.titulo}, {ETIQUETA[registro.secao]}, <time dateTime={registro.data}>{formatarDataCurta(registro.data)}</time>
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export default EspiralRegistros

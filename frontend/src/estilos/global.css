@@ -61,9 +61,9 @@
 
   /* Inter Tight variavel, servida pelo proprio site (@fontsource-variable/inter-tight, no main.tsx). */
   --fonte-base: 'Inter Tight Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Anton, condensada e pesada, so nos titulos gigantes do rascunho da pagina inicial (a frase, o
-     carrossel e os numeros do rodape). Servida pelo proprio site (@fontsource/anton, importada por quem
-     usa); o navegador so a baixa nas paginas que a mostram. */
+  /* Anton, condensada e pesada, so na frase gigante do rascunho da pagina inicial. Servida pelo
+     proprio site (@fontsource/anton, importada por quem usa); o navegador so a baixa nas paginas que
+     a mostram. */
   --fonte-display: 'Anton', 'Inter Tight Variable', system-ui, sans-serif;
   --fonte-codigo: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }

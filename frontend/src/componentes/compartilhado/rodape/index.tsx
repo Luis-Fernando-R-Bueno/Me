@@ -26,8 +26,8 @@ function lequeDaLetra(indice: number): CSSProperties {
 }
 
 // O fim de todas as paginas: uma linha com o ano e o autor, a esquerda, e as paginas do menu (Explore o
-// blog) e os perfis do autor (a logo e o nome da rede), a direita; embaixo, o nome grande, de ponta a ponta, cortado na borda.
-// Atras de tudo, a textura de pontos em onda (texturaPontos).
+// blog), a direita; no centro, o nome grande, de ponta a ponta, e, abaixo dele, centralizados, os perfis
+// do autor (a logo e o nome de usuario). Atras de tudo, a textura de pontos em onda (texturaPontos).
 function Rodape() {
   return (
     <footer className="rodape">
@@ -39,39 +39,39 @@ function Rodape() {
             © {new Date().getFullYear()} {AUTOR_DO_SITE}
           </p>
 
-          <div className="rodape__direita">
-            <nav aria-label="Explore o blog">
-              <ul className="rodape__links">
-                {ITENS_DO_MENU.map(({ nome, rota }) => (
-                  <li key={rota}>
-                    <Link to={rota}>{nome}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <ul className="rodape__links rodape__redes">
-              {REDES_DO_AUTOR.map((rede) => (
-                <li key={rede.nome}>
-                  <LinkExterno href={rede.endereco} aria-label={`${rede.nome}: ${rede.usuario}`}>
-                    <LogoRede rede={rede} tamanho={16} />
-                    {rede.nome}
-                  </LinkExterno>
+          <nav aria-label="Explore o blog">
+            <ul className="rodape__links">
+              {ITENS_DO_MENU.map(({ nome, rota }) => (
+                <li key={rota}>
+                  <Link to={rota}>{nome}</Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         </div>
       </div>
 
-      <div className="rodape__marca" aria-hidden="true">
-        <span className="rodape__nome">
-          {LETRAS.map((letra, indice) => (
-            <span key={indice} className="rodape__letra" style={lequeDaLetra(indice)}>
-              {letra}
-            </span>
+      <div className="rodape__centro">
+        <div className="rodape__marca" aria-hidden="true">
+          <span className="rodape__nome">
+            {LETRAS.map((letra, indice) => (
+              <span key={indice} className="rodape__letra" style={lequeDaLetra(indice)}>
+                {letra}
+              </span>
+            ))}
+          </span>
+        </div>
+
+        <ul className="rodape__links rodape__redes">
+          {REDES_DO_AUTOR.map((rede) => (
+            <li key={rede.nome}>
+              <LinkExterno href={rede.endereco} aria-label={`${rede.nome}: ${rede.usuario}`}>
+                <LogoRede rede={rede} tamanho={20} />
+                {rede.usuario}
+              </LinkExterno>
+            </li>
           ))}
-        </span>
+        </ul>
       </div>
     </footer>
   )

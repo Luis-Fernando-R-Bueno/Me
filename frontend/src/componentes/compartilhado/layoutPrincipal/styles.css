@@ -13,6 +13,22 @@
   padding: 0;
 }
 
+/* No rascunho, com a espiral montada (data-espiral, do useEspiral): o rodape e uma tela inteira, preta,
+   so com o nome grande no meio e as redes abaixo dele (sem a linha de cima, do ano e das paginas), e
+   sobe por cima da ultima tela da espiral, como uma pagina sobre outra (como a frase sobre a abertura),
+   com o palco dela ainda preso, e por cima do menu (z-index 10, no cabecalho). A pagina acaba com o
+   rodape cobrindo a tela, entao o fim da mola nunca aparece. Sem a espiral montada, o rodape fica
+   embaixo, como nas outras paginas. */
+.layout-principal__conteudo--inteiro:has([data-espiral]) + .rodape {
+  z-index: 11;
+  min-height: 100svh;
+  margin-top: -100svh;
+}
+
+.layout-principal__conteudo--inteiro:has([data-espiral]) + .rodape .rodape__barra {
+  display: none;
+}
+
 /* O main recebe o foco pelo "Pular para o conteudo" so para o proximo Tab comecar nele: sem
    contorno. */
 .layout-principal__conteudo:focus,

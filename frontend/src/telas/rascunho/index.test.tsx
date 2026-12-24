@@ -2,11 +2,12 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Rascunho from '.'
+import { MAXIMO_DE_CARTOES } from '../../componentes/inicio/useEspiral'
 import { ultimosIntercalados } from '../../componentes/registros/registrosDados'
 import { rotaDoRegistro } from '../../rotas'
 
 describe('Rascunho', () => {
-  it('mostra a abertura, a frase gigante com o botao para About me e o carrossel dos ultimos registros', () => {
+  it('mostra a abertura, a frase gigante com o botao para About me e a espiral dos ultimos registros', () => {
     const { container } = render(
       <MemoryRouter>
         <Rascunho />
@@ -24,11 +25,22 @@ describe('Rascunho', () => {
     expect(about).toHaveAttribute('href', '/about-me')
     expect(about.querySelector('.frase-gigante__seta')).toHaveAttribute('aria-hidden', 'true')
 
-    // Os cartoes, na ordem intercalada, sem nada depois deles.
-    const carrossel = screen.getByRole('region', { name: 'Últimos posts e shower thoughts' })
-    const links = within(carrossel).getAllByRole('link')
-    const esperados = ultimosIntercalados().map(({ secao, slug }) => rotaDoRegistro(secao, slug))
+    // Os cartoes da espiral: os registros na ordem intercalada, cada um uma vez para o leitor de tela e
+    // o Tab, e repetidos do comeco ate encher a mola, escondidos deles.
+    const espiral = screen.getByRole('region', { name: 'Últimos posts e shower thoughts' })
+    const links = within(espiral).getAllByRole('link')
+    const registros = ultimosIntercalados()
+    const esperados = registros.slice(0, 10).map(({ secao, slug }) => rotaDoRegistro(secao, slug))
     expect(links.map((link) => link.getAttribute('href'))).toEqual(esperados)
-    expect(container.querySelectorAll('.carrossel-registros__capa[aria-hidden="true"]')).toHaveLength(esperados.length)
+    // Na tela, so a capa; o titulo continua no nome do link, para o leitor de tela.
+    links.forEach((link, posicao) => {
+      expect(link).toHaveAccessibleName(new RegExp(`^${registros[posicao].titulo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `))
+      expect(link.querySelector('.visualmente-oculto')).not.toBeNull()
+    })
+    expect(container.querySelectorAll('.espiral-registros__item')).toHaveLength(registros.length > 0 ? MAXIMO_DE_CARTOES : 0)
+    for (const repetido of container.querySelectorAll('.espiral-registros__item[aria-hidden="true"]')) {
+      expect(repetido.querySelector('a')).toHaveAttribute('tabindex', '-1')
+      expect(repetido.querySelector('.visualmente-oculto')).toBeNull()
+    }
   })
 })

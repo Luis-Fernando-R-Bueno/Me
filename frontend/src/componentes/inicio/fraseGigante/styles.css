@@ -117,10 +117,15 @@
    da direita para a esquerda enquanto o bloco passa (do comeco ao fim da linha do tempo
    --frase-gigante, com o palco preso). A frase fica com uns 8 mil pixels de largura numa tela de
    1440x900: o bloco tem 8 telas de altura (5 no celular), para ela andar cerca de 1px para o lado a
-   cada 1px de rolagem. O adesivo gira uma volta no caminho. */
+   cada 1px de rolagem. O adesivo gira uma volta no caminho. Como no manifesto do vap, a frase continua
+   correndo enquanto o bloco sai da tela, rolando para cima, com a espiral subindo logo abaixo dele: o
+   fim da frase chega a margem da direita quando o palco solta (o fim do bloco no fim da tela) e anda no
+   mesmo ritmo ate o bloco sair. --frase-telas e o caminho do palco preso, em telas (a altura do bloco
+   menos uma); a saida e mais uma. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .frase-gigante {
+      --frase-telas: 7;
       height: 800svh;
       view-timeline: --frase-gigante block;
     }
@@ -140,13 +145,13 @@
       white-space: nowrap;
       animation: frase-gigante-corre linear both;
       animation-timeline: --frase-gigante;
-      animation-range: contain 0% contain 100%;
+      animation-range: contain 0% exit 100%;
     }
 
     .frase-gigante__adesivo {
       animation: frase-gigante-gira linear both;
       animation-timeline: --frase-gigante;
-      animation-range: contain 0% contain 100%;
+      animation-range: contain 0% exit 100%;
     }
   }
 }
@@ -155,15 +160,18 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
     .frase-gigante {
+      --frase-telas: 4;
       height: 500svh;
     }
   }
 }
 
-/* Do comeco da frase, na margem da esquerda, ao fim dela, na margem da direita. */
+/* Do comeco da frase, na margem da esquerda, ate o fim dela passar da margem da direita: o fim chega a
+   margem quando o palco solta (depois de --frase-telas das --frase-telas + 1 telas do caminho), e a
+   frase anda no mesmo ritmo enquanto o bloco sai. */
 @keyframes frase-gigante-corre {
   to {
-    translate: calc(-100% + 100vw);
+    translate: calc((-100% + 100vw) * (var(--frase-telas) + 1) / var(--frase-telas));
   }
 }
 

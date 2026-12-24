@@ -2,14 +2,16 @@
    rodape entra na tela. O fundo e o mesmo preto da pagina, e a textura de pontos (texturaPontos) fica atras do conteudo, dentro do rodape
    (isolation). */
 .rodape {
+  display: flex;
+  flex-direction: column;
   position: relative;
   isolation: isolate;
   background: var(--color-background);
   view-timeline: --rodape block;
 }
 
-/* A linha de cima, com a borda: o ano e o autor a esquerda, as paginas e as redes a direita. No
-   celular, uma coisa embaixo da outra. */
+/* A linha de cima, com a borda: o ano e o autor a esquerda, as paginas a direita. No celular, uma
+   coisa embaixo da outra. */
 .rodape__barra {
   display: flex;
   flex-wrap: wrap;
@@ -22,11 +24,15 @@
   font-size: 0.875rem;
 }
 
-.rodape__direita {
+/* O resto do rodape, com o nome grande no centro e as redes abaixo dele, centralizadas. Numa tela
+   inteira (o rodape do rascunho, layoutPrincipal), o nome fica no meio dela. */
+.rodape__centro {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 32px);
+  padding-bottom: clamp(40px, 6vw, 72px);
 }
 
 .rodape__links {
@@ -37,7 +43,14 @@
 }
 
 .rodape__redes {
-  gap: 8px 16px;
+  justify-content: center;
+  gap: 8px 32px;
+  padding: 0 var(--conteudo-margem);
+  font-size: 1rem;
+}
+
+.rodape__redes a {
+  gap: 8px;
 }
 
 /* Sem sublinhado: no hover, o link escurece. */
@@ -54,8 +67,8 @@
   color: var(--color-text);
 }
 
-/* O nome grande, de ponta a ponta da janela, cortado embaixo. A caixa mede a propria largura
-   (container), para o nome ocupa-la inteira. */
+/* O nome grande, de ponta a ponta da janela. A caixa mede a propria largura (container), para o nome
+   ocupa-la inteira. */
 .rodape__marca {
   container-type: inline-size;
   overflow: hidden;
@@ -64,14 +77,16 @@
 }
 
 /* Pesado e em caixa alta. A caixa alta vem do CSS. O desenho de "LUIS FERNANDO"
-   (peso 900, letra a letra) mede 7,55 vezes o tamanho da letra, e o L comeca 0,03 depois da margem: neste tamanho (em cqi) e
-   com a margem negativa, o nome ocupa a largura exata da caixa. Ao mudar o nome, refaca a medida. O
-   espaco em cima e o lugar do nome maior, no comeco do leque. */
+   (peso 900, letra a letra) mede 7,55 vezes o tamanho da letra, e o L comeca 0,03 depois da margem: em
+   13,24cqi e com a margem negativa, o nome ocuparia a largura exata da caixa; com 92% disso, ele fica
+   no meio, com uma folga nas pontas, para as letras de fora do leque, giradas, aparecerem melhor. Ao
+   mudar o nome, refaca a medida. O espaco em cima e o lugar do nome maior, no comeco do leque. */
 .rodape__nome {
   display: block;
   margin-left: -0.03em;
   padding-top: 0.35em;
-  font-size: 13.24cqi;
+  font-size: calc(13.24cqi * 0.92);
+  text-align: center;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.015em;

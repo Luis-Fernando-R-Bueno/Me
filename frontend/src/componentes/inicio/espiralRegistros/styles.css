@@ -1,0 +1,131 @@
+/* Um bloco preto, o mesmo do fundo da pagina, de cantos retos, com os cartoes brancos (por enquanto,
+   so a capa: o texto fica so para o leitor de tela). Sem JavaScript, os cartoes ficam numa grade,
+   como uma parte comum. */
+.espiral-registros {
+  /* Os cartoes da espiral; o central cresce ate 1,3 vez (useEspiral). */
+  --cartao-largura: clamp(170px, min(17vw, 30svh), 300px);
+  /* As margens da area dos cartoes no palco da espiral: abaixo do menu e longe das outras bordas; a de
+     baixo igual a de cima, para a mola terminar, na base, como comeca, no alto. */
+  --espiral-topo: calc(var(--menu-altura) + 16px);
+  --espiral-lado: var(--conteudo-margem);
+  --espiral-baixo: var(--espiral-topo);
+
+  position: relative;
+  background: var(--color-background);
+}
+
+.espiral-registros__palco {
+  padding: clamp(72px, 12vh, 128px) 0;
+}
+
+.espiral-registros__lista {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 56px) clamp(20px, 2.5vw, 36px);
+}
+
+/* Na grade, cada registro uma vez: as repeticoes so servem para encher a mola. */
+.espiral-registros__item[aria-hidden='true'] {
+  display: none;
+}
+
+.espiral-registros__cartao {
+  display: block;
+}
+
+/* O lugar da capa, branco (como todo bloco), que inclina um pouco ao passar o mouse. */
+.espiral-registros__capa {
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  background: var(--cor-bloco);
+  transition: transform 0.25s ease;
+}
+
+.espiral-registros__cartao:hover .espiral-registros__capa,
+.espiral-registros__cartao:focus-visible .espiral-registros__capa {
+  transform: rotate(-3deg) scale(1.02);
+}
+
+@media (max-width: 900px) {
+  .espiral-registros__lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .espiral-registros__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A espiral (inicio/useEspiral poe o data-espiral na parte e a posicao em cada cartao). O bloco preto
+   sobe logo abaixo da frase, enquanto ela sai da tela ainda correndo (como no vap), e tem seis telas,
+   para a camera descer pela mola devagar. O palco fica preso na tela do topo do bloco ate o fim, e o
+   rodape, uma tela inteira, sobe por cima da ultima tela dele (layoutPrincipal/styles.css). O bloco
+   corta o que passa das bordas dele (overflow: clip, que nao atrapalha o palco preso): a espiral entra
+   e sai junto com o bloco e nunca aparece em cima da frase. */
+.espiral-registros[data-espiral] {
+  height: 600svh;
+  overflow: clip;
+}
+
+/* A mola e mais alta que a tela: o palco so mostra o que esta nele, e os cartoes esmaecem perto das
+   bordas (embaixo do menu, no alto, e na borda de baixo, do mesmo jeito), em vez de serem cortados. */
+.espiral-registros[data-espiral] .espiral-registros__palco {
+  --esmaece-alto: calc(var(--espiral-topo) - 24px);
+  --esmaece-baixo: calc(var(--espiral-baixo) - 24px);
+
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--esmaece-alto),
+    #000 calc(var(--esmaece-alto) + 96px),
+    #000 calc(100% - var(--esmaece-baixo) - 96px),
+    transparent calc(100% - var(--esmaece-baixo))
+  );
+}
+
+/* A area dos cartoes no palco: abaixo do menu (que no celular e no tablet tem duas linhas) e com
+   margem nas outras bordas. O useEspiral a mede e poe nela o que aparece da mola (a camera desce
+   pelo resto). */
+.espiral-registros[data-espiral] .espiral-registros__lista {
+  display: block;
+  position: absolute;
+  inset: var(--espiral-topo) var(--espiral-lado) var(--espiral-baixo);
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Os cartoes ficam um ao lado do outro na mola, a 2px um do outro (a separacao do useEspiral); a
+   borda preta, da cor do fundo, desenha essa linha tambem onde um cartao passa por cima do vizinho,
+   nos lados da mola. O useEspiral esconde (display: none) os que nao cabem nela. */
+.espiral-registros[data-espiral] .espiral-registros__item {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cartao-largura);
+  will-change: transform, opacity;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__capa {
+  box-shadow: 0 0 0 2px var(--color-background);
+}
+
+@media (max-width: 900px) {
+  .espiral-registros {
+    --espiral-topo: 128px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .espiral-registros__capa {
+    transition: none;
+  }
+}

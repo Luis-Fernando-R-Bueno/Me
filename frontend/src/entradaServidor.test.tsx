@@ -86,11 +86,13 @@ describe('desenharPagina', () => {
     expect(html).toContain('Olá! Eu sou Luis Fernando Rodrigues Bueno.')
   })
 
-  it('desenha o rascunho da pagina inicial com a frase gigante e o carrossel', async () => {
+  it('desenha o rascunho da pagina inicial com a frase gigante e os cartoes da espiral, numa grade', async () => {
     const html = await desenharPagina('/rascunho')
 
     expect(html).toContain('frase-gigante')
-    expect(html).toContain('carrossel-registros__cartao')
+    expect(html).toContain('espiral-registros__cartao')
+    // A espiral so se monta com o JavaScript no navegador; no HTML, os cartoes ficam numa grade.
+    expect(html).not.toContain('data-espiral=')
   })
 
   it('desenha a pagina nao encontrada para um endereco que nao existe', async () => {
