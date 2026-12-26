@@ -5,8 +5,12 @@ import { ROTA_SHOWER_THOUGHT, rotaDoRegistro } from '../../../rotas'
 import { formatarDataCurta } from '../../compartilhado/datas'
 import { ultimosIntercalados } from '../../registros/registrosDados'
 import { secaoDoId } from '../../registros/secoesDados'
-import useEspiral, { MAXIMO_DE_CARTOES, completarAte } from '../useEspiral'
+import useEspiral, { FATIAS_POR_CARTAO, MAXIMO_DE_CARTOES, completarAte } from '../useEspiral'
 import './styles.css'
+
+// As faixas de cada cartao, que o enrolam no cilindro da mola (so na espiral; na grade, o cartao e
+// inteiro). O CSS da a cada uma o lugar dela pela posicao (nth-child), para as 8.
+const FATIAS = Array.from({ length: FATIAS_POR_CARTAO }, (_, fatia) => fatia)
 
 // O nome de cada secao no cartao, em minusculas, como a etiqueta "vap.prod" dos cartoes do vap.
 const ETIQUETA = { posts: 'post', 'shower-thought': 'shower thought' } as const
@@ -45,7 +49,11 @@ function EspiralRegistros() {
                 to={rotaDoRegistro(registro.secao, registro.slug)}
                 tabIndex={repetido ? -1 : undefined}
               >
-                <span className="espiral-registros__capa" aria-hidden="true" />
+                <span className="espiral-registros__capa" aria-hidden="true">
+                  {FATIAS.map((fatia) => (
+                    <span key={fatia} className="espiral-registros__fatia" />
+                  ))}
+                </span>
                 {!repetido && (
                   <span className="visualmente-oculto">
                     {registro.titulo}, {ETIQUETA[registro.secao]}, <time dateTime={registro.data}>{formatarDataCurta(registro.data)}</time>

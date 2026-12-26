@@ -87,6 +87,11 @@
   top: 0;
   height: 100svh;
   padding: 0;
+  /* A mola gira arrastando na horizontal (useEspiral): o cursor de agarrar, sem selecionar texto, e o
+     dedo, na vertical, continua rolando a pagina. */
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
   mask-image: linear-gradient(
     to bottom,
     transparent var(--esmaece-alto),
@@ -94,6 +99,12 @@
     #000 calc(100% - var(--esmaece-baixo) - 96px),
     transparent calc(100% - var(--esmaece-baixo))
   );
+}
+
+/* Girando: o cursor de quem segura, tambem em cima dos cartoes. */
+.espiral-registros[data-espiral-arrastando] .espiral-registros__palco,
+.espiral-registros[data-espiral-arrastando] .espiral-registros__cartao {
+  cursor: grabbing;
 }
 
 /* A area dos cartoes no palco: abaixo do menu (que no celular e no tablet tem duas linhas) e com
@@ -109,10 +120,17 @@
   padding: 0;
 }
 
-/* Os cartoes sao as faces de um prisma em volta do eixo da mola, a 2px um do outro (a separacao do
-   useEspiral); a borda preta, da cor do fundo, desenha essa linha tambem onde um cartao passa por
-   cima do vizinho, nos lados da mola. O transform do useEspiral conta a partir do canto do palco
-   (transform-origin: 0 0). O useEspiral esconde (display: none) os que nao cabem nela. */
+/* Na grade, cada cartao e inteiro: as faixas so existem na espiral. */
+.espiral-registros__fatia {
+  display: none;
+}
+
+/* Os cartoes sao pedacos curvos do cilindro da mola, a 2px um do outro (a separacao do useEspiral). O
+   transform do useEspiral (que conta a partir do canto do palco, transform-origin: 0 0) poe o meio do
+   cartao no eixo, ja girado ate o lugar dele; o cartao, o link e a capa so passam o 3D adiante
+   (preserve-3d, sem opacidade nem filtro, que o achatariam), e as faixas vao para o cilindro. So as
+   faixas recebem o ponteiro: a caixa do cartao, no eixo, nao. O useEspiral esconde (display: none) os
+   que nao cabem na mola. */
 .espiral-registros[data-espiral] .espiral-registros__item {
   display: block;
   position: absolute;
@@ -120,14 +138,115 @@
   left: 0;
   width: var(--cartao-largura);
   transform-origin: 0 0;
-  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
 }
 
-/* Cada cartao e uma camada solida: o de tras fica escuro (a luz do useEspiral), mas nao transparente,
-   e o da frente o cobre de verdade. */
+.espiral-registros[data-espiral] .espiral-registros__cartao,
 .espiral-registros[data-espiral] .espiral-registros__capa {
-  box-shadow: 0 0 0 2px var(--color-background);
-  filter: brightness(var(--espiral-luz, 1));
+  transform-style: preserve-3d;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__capa {
+  position: relative;
+  border-radius: 0;
+  background: none;
+}
+
+/* Cada faixa: 1/8 da largura do cartao (com 1px a mais, coberto pela seguinte, para nao abrir fresta
+   entre elas), levada do lugar dela no cartao ate o meio dele, girada em volta do eixo ate o lugar dela
+   no arco do cartao (--espiral-arco) e afastada do eixo ate o cilindro (--espiral-raio). A luz e a de
+   cada faixa: clara de frente para quem olha e escura de costas (de 1 ate a luzAtras do useEspiral,
+   0,35), pelo angulo dela em volta do eixo (o do cartao, --espiral-angulo, mais o dela no arco); assim a
+   curva aparece tambem no claro e escuro. Cada faixa e solida: o cartao de tras fica escuro, mas nao
+   transparente, e o da frente o cobre. A linha preta, da cor do fundo, desenha o vao tambem onde um
+   cartao passa por cima do vizinho: em cima e embaixo de todas as faixas, e nos lados da primeira e da
+   ultima. */
+.espiral-registros[data-espiral] .espiral-registros__fatia {
+  --fatias: 8;
+  --fatia: 0;
+  --fatia-angulo: calc((var(--fatia) + 0.5 - var(--fatias) / 2) * var(--espiral-arco, 0deg) / var(--fatias));
+  --fatia-luz: calc(0.35 + 0.65 * (cos(var(--espiral-angulo, 0deg) + var(--fatia-angulo)) + 1) / 2);
+  --linha: var(--color-background);
+  --contorno: transparent;
+
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--fatia) * 100% / var(--fatias));
+  width: calc(100% / var(--fatias) + 1px);
+  background: color-mix(in srgb, var(--cor-bloco) calc(var(--fatia-luz) * 100%), #000);
+  box-shadow:
+    0 -2px 0 0 var(--linha),
+    0 2px 0 0 var(--linha),
+    0 -5px 0 0 var(--contorno),
+    0 5px 0 0 var(--contorno);
+  opacity: var(--espiral-opacidade, 1);
+  transform: translateX(calc((var(--fatias) / 2 - 0.5 - var(--fatia)) * (100% - 1px))) rotateY(var(--fatia-angulo))
+    translateZ(var(--espiral-raio, 0px));
+  pointer-events: auto;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:first-child {
+  border-radius: 20px 0 0 20px;
+  box-shadow:
+    0 -2px 0 0 var(--linha),
+    0 2px 0 0 var(--linha),
+    -2px 0 0 0 var(--linha),
+    0 -5px 0 0 var(--contorno),
+    0 5px 0 0 var(--contorno),
+    -5px 0 0 0 var(--contorno);
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:last-child {
+  border-radius: 0 20px 20px 0;
+  box-shadow:
+    0 -2px 0 0 var(--linha),
+    0 2px 0 0 var(--linha),
+    2px 0 0 0 var(--linha),
+    0 -5px 0 0 var(--contorno),
+    0 5px 0 0 var(--contorno),
+    5px 0 0 0 var(--contorno);
+}
+
+/* Com o foco do teclado, um contorno em volta das faixas, alem da linha preta (o da caixa do link, no
+   eixo, ficaria atras delas; e, colado no cartao branco, um contorno branco sumiria). */
+.espiral-registros[data-espiral] .espiral-registros__cartao:focus-visible {
+  outline: none;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__cartao:focus-visible .espiral-registros__fatia {
+  --contorno: var(--color-focus);
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(2) {
+  --fatia: 1;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(3) {
+  --fatia: 2;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(4) {
+  --fatia: 3;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(5) {
+  --fatia: 4;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(6) {
+  --fatia: 5;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(7) {
+  --fatia: 6;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(8) {
+  --fatia: 7;
 }
 
 /* O botao para os shower thoughts, no meio, abaixo dos cartoes (na grade, sem JavaScript). E o mesmo

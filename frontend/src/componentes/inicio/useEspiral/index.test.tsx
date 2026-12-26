@@ -4,8 +4,14 @@ import { useRef } from 'react'
 import useEspiral, {
   ATRIBUTO_ESTADO,
   ESPIRAL,
+  FATIAS_POR_CARTAO,
   MAXIMO_DE_CARTOES,
+  VARIAVEL_ANGULO,
+  VARIAVEL_ARCO,
+  VARIAVEL_OPACIDADE,
+  VARIAVEL_RAIO,
   completarAte,
+  curvaDoCartao,
   montarMola,
   pontoNaTela,
   posicaoNaEspiral,
@@ -205,6 +211,37 @@ describe('progressoDaParte', () => {
   })
 })
 
+describe('curvaDoCartao', () => {
+  const medidas = { largura: 1600, altura: 900, larguraDoCartao: 300, alturaDoCartao: 375 }
+
+  it('enrola o cartao num arco menor que a parte dele na volta, deixando o vao entre os cartoes', () => {
+    const mola = montarMola(medidas, 0)
+    const { arco, raio } = curvaDoCartao(mola, medidas.larguraDoCartao)
+    const parteDaVolta = 360 / mola.porVolta
+
+    expect(arco).toBeLessThan(parteDaVolta)
+    // O vao, no cilindro, e a separacao do useEspiral (a menos da diferenca entre o arco e as faixas).
+    const cilindro = (medidas.larguraDoCartao / arco) * (180 / Math.PI)
+    expect(((parteDaVolta - arco) * Math.PI) / 180 * cilindro).toBeCloseTo(ESPIRAL.separacao, 1)
+    // As faixas, planas, ficam pouco mais longe do eixo que a face do prisma de antes.
+    expect(raio).toBeGreaterThan(mola.raio)
+    expect(raio).toBeLessThan(mola.raio * 1.1)
+  })
+
+  it('as faixas encostam uma na outra: a largura de cada uma e a corda do pedaco dela no arco', () => {
+    const mola = montarMola(medidas, 0)
+    const { arco, raio } = curvaDoCartao(mola, medidas.larguraDoCartao)
+    const passo = ((arco / FATIAS_POR_CARTAO) * Math.PI) / 180
+
+    expect(2 * raio * Math.tan(passo / 2)).toBeCloseTo(medidas.larguraDoCartao / FATIAS_POR_CARTAO, 6)
+  })
+
+  it('sem cartao, nada a enrolar', () => {
+    const mola = montarMola(medidas, 0)
+    expect(curvaDoCartao(mola, 0).arco).toBe(0)
+  })
+})
+
 function Parte({ quantidade = 3 }: { quantidade?: number }) {
   const parte = useRef<HTMLElement>(null)
   useEspiral(parte)
@@ -236,21 +273,25 @@ describe('useEspiral', () => {
     expect(parte).toHaveAttribute(ATRIBUTO_ESTADO, 'ativa')
     for (const cartao of cartoes) {
       expect(cartao.style.transform).toMatch(
-        /^translate\(.+\) perspective\(\d+px\) translateZ\(-?[\d.]+px\) rotateX\(-?[\d.]+deg\) rotateY\(-?[\d.]+deg\) translateZ\([\d.]+px\) scale\(.+\) translate\(-50%, -50%\)$/,
+        /^translate\(.+\) perspective\(\d+px\) translateZ\(-?[\d.]+px\) rotateX\(-?[\d.]+deg\) rotateY\(-?[\d.]+deg\) scale\(.+\) translate\(-50%, -50%\)$/,
       )
-      expect(cartao.style.opacity).not.toBe('')
-      expect(cartao.style.getPropertyValue('--espiral-luz')).not.toBe('')
+      expect(cartao.style.getPropertyValue(VARIAVEL_ANGULO)).toMatch(/deg$/)
+      expect(cartao.style.getPropertyValue(VARIAVEL_OPACIDADE)).not.toBe('')
+      expect(cartao.style.opacity).toBe('')
       expect(cartao.style.zIndex).not.toBe('')
     }
+    expect(parte.style.getPropertyValue(VARIAVEL_ARCO)).toMatch(/deg$/)
+    expect(parte.style.getPropertyValue(VARIAVEL_RAIO)).toMatch(/px$/)
 
     unmount()
 
     expect(parte).not.toHaveAttribute(ATRIBUTO_ESTADO)
     for (const cartao of cartoes) {
       expect(cartao.style.transform).toBe('')
-      expect(cartao.style.opacity).toBe('')
-      expect(cartao.style.getPropertyValue('--espiral-luz')).toBe('')
+      expect(cartao.style.getPropertyValue(VARIAVEL_ANGULO)).toBe('')
+      expect(cartao.style.getPropertyValue(VARIAVEL_OPACIDADE)).toBe('')
     }
+    expect(parte.style.getPropertyValue(VARIAVEL_ARCO)).toBe('')
   })
 
   it('so mostra os cartoes que cabem na mola; ao desligar, todos voltam', () => {

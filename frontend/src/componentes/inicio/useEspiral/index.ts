@@ -10,7 +10,8 @@ import { useEffect, type RefObject } from 'react'
 // de tras mais alto, menor, mais perto do eixo, escuro e por baixo (cada cartao e uma camada: o da
 // frente cobre o de tras). A mola e mais alta que a tela: com o palco preso, ela sobe enquanto a
 // pagina rola, como uma camera descendo por ela, do alto ate a base. Ao mesmo tempo, todos os
-// cartoes sobem juntos pela mola, e o do alto some e reaparece na base, numa sequencia sem fim. O CSS
+// cartoes sobem juntos pela mola, e o do alto some e reaparece na base, numa sequencia sem fim; com a
+// pagina parada, arrastar na horizontal tambem gira a mola, que segue girando ao soltar. O CSS
 // de quem usa (inicio/espiralRegistros) monta o palco quando a parte ganha o data-espiral; aqui ficam
 // a mola, a camera e a posicao de cada cartao a cada quadro. Com o sistema pedindo menos movimento,
 // a mola cabe inteira na tela, parada. Sem JavaScript, nada disso acontece, e os cartoes ficam numa
@@ -48,7 +49,20 @@ export const ESPIRAL = {
   // comeca. Ao mudar, mude junto a altura da parte (espiralRegistros/styles.css), para a camera descer
   // no mesmo ritmo.
   telasNoFim: 0.5,
+  // O giro com o mouse ou o dedo: quanto o ponteiro anda na horizontal antes de contar como arraste (px;
+  // menos, e um clique), a maior velocidade do giro ao soltar (lugares por ms) e o quanto ele demora
+  // para perder metade da velocidade depois de solto (ms), ate parar abaixo de giroParado (lugares por
+  // ms).
+  limiarDoArraste: 6,
+  giroMaximo: 0.03,
+  meiaVidaDoGiro: 280,
+  giroParado: 0.0003,
 } as const
+
+// Cada cartao e curvo, um pedaco do cilindro da mola: feito de faixas verticais estreitas, cada uma
+// plana e um pouco mais girada em volta do eixo que a anterior, como os gomos de uma superficie curva
+// (o CSS de quem usa as poe no lugar, pela curvaDoCartao). Com mais faixas, a curva fica mais lisa.
+export const FATIAS_POR_CARTAO = 8
 
 // Quantos cartoes a mola tem, no maximo: os registros repetem do comeco ate essa quantidade, e os que
 // nao cabem numa area estreita ficam escondidos.
@@ -59,6 +73,14 @@ export const ATRIBUTO_ESTADO = 'data-espiral'
 // A area do palco em que os cartoes se posicionam e cada cartao da espiral.
 export const ATRIBUTO_PALCO = 'data-espiral-palco'
 export const ATRIBUTO_CARTAO = 'data-espiral-cartao'
+// Na parte, enquanto a mola e girada com o mouse ou o dedo (o cursor de agarrar, no CSS).
+export const ATRIBUTO_ARRASTANDO = 'data-espiral-arrastando'
+// Para o CSS das faixas de cada cartao (ver curvaDoCartao): na parte, o arco de cada cartao e a
+// distancia do eixo ate as faixas; em cada cartao, o angulo dele em volta do eixo e a opacidade.
+export const VARIAVEL_ARCO = '--espiral-arco'
+export const VARIAVEL_RAIO = '--espiral-raio'
+export const VARIAVEL_ANGULO = '--espiral-angulo'
+export const VARIAVEL_OPACIDADE = '--espiral-opacidade'
 
 const GRAU = Math.PI / 180
 
@@ -162,6 +184,21 @@ export function montarMola(
   }
 }
 
+// A curva dos cartoes na mola: o cilindro em que eles se enrolam (com a mesma volta do prisma de uma
+// face por cartao, entao o vao entre um cartao e o seguinte continua o mesmo), o arco que cada cartao
+// cobre nele (graus; a largura do cartao, enrolada) e a distancia do eixo ate cada faixa (px), para as
+// faixas, planas, encostarem uma na outra pela borda.
+export function curvaDoCartao(mola: Mola, larguraDoCartao: number): { arco: number; raio: number } {
+  const metade = Math.PI / mola.porVolta
+  const cilindro = mola.raio * (Math.tan(metade) / metade)
+  const arco = larguraDoCartao / Math.max(cilindro, 1)
+  const passo = arco / FATIAS_POR_CARTAO
+  if (passo <= 0) {
+    return { arco: 0, raio: cilindro }
+  }
+  return { arco: arco / GRAU, raio: larguraDoCartao / FATIAS_POR_CARTAO / (2 * Math.tan(passo / 2)) }
+}
+
 // Onde aparece na tela um ponto do cartao que esta no lugar do caminho: u e v sao o ponto no cartao, a
 // partir do centro dele (u para a direita do cartao, v para baixo), em pixels. As mesmas contas do
 // transform do CSS (ver useEspiral): o cartao vai para a face do prisma (translateZ do raio), gira em
@@ -262,6 +299,10 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
     const parado = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     let quadro = 0
+    // O giro com o mouse ou o dedo (em lugares do caminho), somado ao da rolagem, e quantos pixels de
+    // arraste valem um lugar (a largura do cartao: na frente da mola, um lugar e um cartao para o lado).
+    let giro = 0
+    let pixelsPorLugar = 1
     const desenhar = () => {
       quadro = 0
       // O tamanho do cartao, o maior deles (o offset nao conta o transform, e os escondidos medem 0).
@@ -273,18 +314,24 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
       const caminho = parado
         ? 0
         : progressoPreso(caixa.top, caixa.height - faixa - ESPIRAL.telasNoFim * window.innerHeight, window.innerHeight)
+      const larguraDoCartao = Math.max(0, ...cartoes.map((cartao) => cartao.offsetWidth))
+      pixelsPorLugar = Math.max(larguraDoCartao + ESPIRAL.separacao, 1)
       const mola = montarMola(
         {
           largura: width,
           altura: height,
-          larguraDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetWidth)),
+          larguraDoCartao,
           alturaDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetHeight)),
         },
         caminho,
         parado,
       )
-      const andado = parado ? 0 : progressoDaParte(caixa.top, caixa.height, window.innerHeight) * ESPIRAL.passos
+      const andado = parado ? 0 : progressoDaParte(caixa.top, caixa.height, window.innerHeight) * ESPIRAL.passos + giro
       const naMola = Math.min(cartoes.length, mola.quantidade)
+      // O cilindro e o arco de cada cartao, os mesmos para todos (as faixas, no CSS).
+      const curva = curvaDoCartao(mola, larguraDoCartao)
+      elemento.style.setProperty(VARIAVEL_ARCO, `${curva.arco.toFixed(3)}deg`)
+      elemento.style.setProperty(VARIAVEL_RAIO, `${curva.raio.toFixed(1)}px`)
 
       cartoes.forEach((cartao, indice) => {
         if (indice >= naMola) {
@@ -293,14 +340,17 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         }
         cartao.style.removeProperty('display')
         const lugar = (((indice + andado) % naMola) + naMola) % naMola
-        const { alturaDoEixo, angulo, escala, luz, opacidade, camada } = posicaoNaEspiral(lugar, naMola, mola)
-        // As contas do pontoNaTela, com a origem no canto do palco (transform-origin: 0 0, no CSS).
+        const { alturaDoEixo, angulo, escala, opacidade, camada } = posicaoNaEspiral(lugar, naMola, mola)
+        // As contas do pontoNaTela, com a origem no canto do palco (transform-origin: 0 0, no CSS), ate o
+        // giro em volta do eixo: o cartao fica com o meio no eixo, e cada faixa dele vai para o cilindro
+        // (no CSS). O angulo e a opacidade vao para as faixas: a luz de cada uma sai do angulo dela, e a
+        // opacidade no cartao inteiro o achataria (o 3D das faixas precisa do cartao sem ela).
         cartao.style.transform =
           `translate(${mola.eixo.toFixed(1)}px, ${alturaDoEixo.toFixed(1)}px) perspective(${mola.perspectiva.toFixed(0)}px) ` +
           `translateZ(${(-mola.raio).toFixed(1)}px) rotateX(${-ESPIRAL.inclinacao}deg) rotateY(${angulo.toFixed(2)}deg) ` +
-          `translateZ(${mola.raio.toFixed(1)}px) scale(${escala.toFixed(3)}) translate(-50%, -50%)`
-        cartao.style.setProperty('--espiral-luz', luz.toFixed(3))
-        cartao.style.opacity = opacidade.toFixed(3)
+          `scale(${escala.toFixed(3)}) translate(-50%, -50%)`
+        cartao.style.setProperty(VARIAVEL_ANGULO, `${angulo.toFixed(2)}deg`)
+        cartao.style.setProperty(VARIAVEL_OPACIDADE, opacidade.toFixed(3))
         cartao.style.zIndex = String(camada)
       })
     }
@@ -310,23 +360,143 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
       }
     }
 
+    // Girar a mola arrastando na horizontal, com a pagina parada: o arraste anda com os cartoes (para a
+    // direita, os da frente vao para a direita), e, ao soltar, a mola continua girando com a velocidade
+    // do arraste, perdendo-a aos poucos, como uma roleta. Na vertical, o dedo rola a pagina (touch-action,
+    // no CSS). Um arraste nao abre o cartao em que comecou (o clique depois dele e cancelado); um toque
+    // parado, sim. A area e a tela toda do palco (o pai da area dos cartoes).
+    const areaDoGiro = palco.parentElement ?? elemento
+    let inercia = 0
+    let velocidade = 0
+    let ultimoQuadroDoGiro = 0
+    let arraste: { id: number; x: number; y: number; giro: number; ativo: boolean; ultimoX: number; ultimoTempo: number } | null = null
+    let cancelarClique = false
+    const redesenhar = () => {
+      cancelAnimationFrame(quadro)
+      desenhar()
+    }
+    const pararInercia = () => {
+      cancelAnimationFrame(inercia)
+      inercia = 0
+    }
+    const girarSozinho = (agora: number) => {
+      const passado = ultimoQuadroDoGiro ? Math.min(agora - ultimoQuadroDoGiro, 50) : 16
+      ultimoQuadroDoGiro = agora
+      giro += velocidade * passado
+      velocidade *= 0.5 ** (passado / ESPIRAL.meiaVidaDoGiro)
+      redesenhar()
+      inercia = Math.abs(velocidade) > ESPIRAL.giroParado ? requestAnimationFrame(girarSozinho) : 0
+    }
+    const comecar = (evento: PointerEvent) => {
+      if (evento.button !== 0 || arraste) {
+        return
+      }
+      pararInercia()
+      cancelarClique = false
+      arraste = { id: evento.pointerId, x: evento.clientX, y: evento.clientY, giro, ativo: false, ultimoX: evento.clientX, ultimoTempo: evento.timeStamp }
+      velocidade = 0
+    }
+    const mover = (evento: PointerEvent) => {
+      if (!arraste || evento.pointerId !== arraste.id) {
+        return
+      }
+      const dx = evento.clientX - arraste.x
+      const dy = evento.clientY - arraste.y
+      if (!arraste.ativo) {
+        // Mais na vertical que na horizontal: e a rolagem, e nao um giro.
+        if (Math.abs(dy) > ESPIRAL.limiarDoArraste && Math.abs(dy) > Math.abs(dx)) {
+          arraste = null
+          return
+        }
+        if (Math.abs(dx) <= ESPIRAL.limiarDoArraste) {
+          return
+        }
+        arraste.ativo = true
+        areaDoGiro.setPointerCapture(evento.pointerId)
+        elemento.setAttribute(ATRIBUTO_ARRASTANDO, '')
+      }
+      // A velocidade do giro, dos ultimos movimentos (para a roleta seguir na mao, ao soltar).
+      const passado = evento.timeStamp - arraste.ultimoTempo
+      if (passado > 0) {
+        const instante = (evento.clientX - arraste.ultimoX) / pixelsPorLugar / passado
+        velocidade = 0.8 * instante + 0.2 * velocidade
+      }
+      arraste.ultimoX = evento.clientX
+      arraste.ultimoTempo = evento.timeStamp
+      giro = arraste.giro + dx / pixelsPorLugar
+      pedir()
+    }
+    const soltar = (evento: PointerEvent) => {
+      if (!arraste || evento.pointerId !== arraste.id) {
+        return
+      }
+      const { ativo, ultimoTempo } = arraste
+      arraste = null
+      if (!ativo) {
+        return
+      }
+      // O clique que o navegador manda logo depois de soltar (se mandar) e cancelado; o seguinte, nao.
+      cancelarClique = true
+      window.setTimeout(() => {
+        cancelarClique = false
+      }, 0)
+      elemento.removeAttribute(ATRIBUTO_ARRASTANDO)
+      if (areaDoGiro.hasPointerCapture(evento.pointerId)) {
+        areaDoGiro.releasePointerCapture(evento.pointerId)
+      }
+      // Parado antes de soltar, a roleta nao segue.
+      if (evento.type === 'pointercancel' || evento.timeStamp - ultimoTempo > 80) {
+        velocidade = 0
+      }
+      velocidade = Math.min(Math.max(velocidade, -ESPIRAL.giroMaximo), ESPIRAL.giroMaximo)
+      if (Math.abs(velocidade) > ESPIRAL.giroParado) {
+        ultimoQuadroDoGiro = 0
+        inercia = requestAnimationFrame(girarSozinho)
+      }
+    }
+    const segurarClique = (evento: MouseEvent) => {
+      if (cancelarClique) {
+        cancelarClique = false
+        evento.preventDefault()
+        evento.stopPropagation()
+      }
+    }
+    // O link arrastado nao vira um arrastar e soltar do navegador.
+    const semArrastarLink = (evento: DragEvent) => evento.preventDefault()
+
     elemento.setAttribute(ATRIBUTO_ESTADO, 'ativa')
     desenhar()
     if (!parado) {
       window.addEventListener('scroll', pedir, { passive: true })
+      areaDoGiro.addEventListener('pointerdown', comecar)
+      areaDoGiro.addEventListener('pointermove', mover)
+      areaDoGiro.addEventListener('pointerup', soltar)
+      areaDoGiro.addEventListener('pointercancel', soltar)
+      areaDoGiro.addEventListener('click', segurarClique, true)
+      areaDoGiro.addEventListener('dragstart', semArrastarLink)
     }
     window.addEventListener('resize', pedir)
 
     return () => {
       cancelAnimationFrame(quadro)
+      pararInercia()
       window.removeEventListener('scroll', pedir)
       window.removeEventListener('resize', pedir)
+      areaDoGiro.removeEventListener('pointerdown', comecar)
+      areaDoGiro.removeEventListener('pointermove', mover)
+      areaDoGiro.removeEventListener('pointerup', soltar)
+      areaDoGiro.removeEventListener('pointercancel', soltar)
+      areaDoGiro.removeEventListener('click', segurarClique, true)
+      areaDoGiro.removeEventListener('dragstart', semArrastarLink)
       elemento.removeAttribute(ATRIBUTO_ESTADO)
+      elemento.removeAttribute(ATRIBUTO_ARRASTANDO)
+      elemento.style.removeProperty(VARIAVEL_ARCO)
+      elemento.style.removeProperty(VARIAVEL_RAIO)
       cartoes.forEach((cartao) => {
         cartao.style.removeProperty('display')
         cartao.style.removeProperty('transform')
-        cartao.style.removeProperty('opacity')
-        cartao.style.removeProperty('--espiral-luz')
+        cartao.style.removeProperty(VARIAVEL_ANGULO)
+        cartao.style.removeProperty(VARIAVEL_OPACIDADE)
         cartao.style.removeProperty('z-index')
       })
     }
