@@ -1,9 +1,9 @@
 /* Um bloco preto, o mesmo do fundo da pagina, de cantos retos, com os cartoes brancos (por enquanto,
-   so a capa: o texto fica so para o leitor de tela). Sem JavaScript, os cartoes ficam numa grade,
-   como uma parte comum. */
+   so a capa, com o titulo e a data embaixo). Sem JavaScript, os cartoes ficam numa grade, como uma
+   parte comum. */
 .espiral-registros {
   /* Os cartoes da espiral, do tamanho deles na frente da mola (useEspiral). */
-  --cartao-largura: clamp(190px, min(22vw, 38svh), 380px);
+  --cartao-largura: clamp(220px, min(26vw, 42svh), 440px);
   /* As margens da area dos cartoes no palco da espiral: abaixo do menu e longe das outras bordas; a de
      baixo igual a de cima, para a mola terminar, na base, como comeca, no alto. */
   --espiral-topo: calc(var(--menu-altura) + 16px);
@@ -45,6 +45,30 @@
 .espiral-registros__cartao:hover .espiral-registros__capa,
 .espiral-registros__cartao:focus-visible .espiral-registros__capa {
   transform: rotate(-3deg) scale(1.02);
+}
+
+/* Embaixo do cartao, o titulo (ate duas linhas) e a data, menor e mais apagada. */
+.espiral-registros__legenda {
+  display: block;
+  margin-top: 14px;
+}
+
+.espiral-registros__titulo {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(1rem, 1.15vw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.espiral-registros__data {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
 @media (max-width: 900px) {
@@ -99,6 +123,84 @@
     #000 calc(100% - var(--esmaece-baixo) - 96px),
     transparent calc(100% - var(--esmaece-baixo))
   );
+  transition: --esmaece-baixo 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* No carrossel, nada passa da altura da tela: sem o esmaecido de baixo (ele vai para alem da borda),
+   que apagaria as legendas. Registrada (@property), a borda dele desliza na troca. */
+@property --esmaece-baixo {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.espiral-registros[data-espiral-carrossel] .espiral-registros__palco {
+  --esmaece-baixo: -96px;
+}
+
+/* O botao da espiral e do carrossel so existe com a espiral (sem JavaScript, os cartoes ficam na
+   grade). Com ela: numa camada da altura da tela, presa como o palco e por cima dele (fora da mascara
+   dele, que esmaece as bordas), no meio da altura, a esquerda, com o fundo preto por cima dos
+   cartoes. A camada nao recebe o ponteiro (a mola continua girando com o mouse embaixo dela), so o
+   botao. */
+.espiral-registros__controles {
+  display: none;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__controles {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100svh;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+/* Redondo, so o icone, no meio da altura da tela, na margem da esquerda. */
+.espiral-registros[data-espiral] .espiral-registros__modo {
+  position: absolute;
+  top: 50%;
+  left: var(--espiral-lado);
+  width: 48px;
+  padding: 0;
+  translate: 0 -50%;
+  background: var(--color-background);
+  pointer-events: auto;
+}
+
+/* A troca entre a espiral e o carrossel (ATRIBUTO_TROCANDO, do useEspiral, pelo duracaoDaTroca dele,
+   800ms): cada cartao desliza do lugar de um ate o do outro (transform), e o cilindro, o arco e a luz
+   das faixas mudam junto. Para isso, as variaveis das faixas sao registradas (@property): com tipo,
+   o navegador as anima. */
+@property --espiral-raio {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --espiral-arco {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --espiral-angulo {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.espiral-registros[data-espiral-trocando] {
+  transition:
+    --espiral-raio 0.8s cubic-bezier(0.65, 0, 0.35, 1),
+    --espiral-arco 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.espiral-registros[data-espiral-trocando] .espiral-registros__item {
+  transition:
+    transform 0.8s cubic-bezier(0.65, 0, 0.35, 1),
+    --espiral-angulo 0.8s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Girando: o cursor de quem segura, tambem em cima dos cartoes. */
@@ -154,6 +256,74 @@
   background: none;
 }
 
+/* A legenda, logo abaixo do cartao, curva como ele: a legenda de verdade (o titulo e a data, no nome do
+   link) fica so para o leitor de tela, e na tela vai uma copia dela em faixas, como as do cartao. Cada
+   faixa mostra so o pedaco dela da legenda (o texto inteiro, da largura do cartao, deslocado ate o
+   comeco da faixa e cortado nas bordas dela) e vai para o lugar dela no cilindro, como a faixa do
+   cartao logo acima: o texto se dobra com o cartao. De costas para quem olha, a faixa some (o texto
+   apareceria espelhado), e escurece com a luz dela, como as do cartao. As faixas recebem o ponteiro:
+   clicar no titulo abre o registro. */
+.espiral-registros__legenda-curva {
+  display: none;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__cartao {
+  position: relative;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__legenda {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__legenda-curva {
+  display: block;
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  left: 0;
+  transform-style: preserve-3d;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia {
+  position: absolute;
+  top: 0;
+  left: calc(var(--fatia) * 100% / var(--fatias));
+  width: calc(100% / var(--fatias) + 1px);
+  overflow: hidden;
+  opacity: var(--espiral-opacidade, 1);
+  filter: brightness(var(--fatia-luz));
+  transform: translateX(calc((var(--fatias) / 2 - 0.5 - var(--fatia)) * (100% - 1px))) rotateY(var(--fatia-angulo))
+    translateZ(var(--espiral-raio, 0px));
+  backface-visibility: hidden;
+  pointer-events: auto;
+}
+
+/* O texto recuado dos lados como os cantos do cartao (20px), para nao comecar colado no vao do cartao
+   vizinho. */
+.espiral-registros[data-espiral] .espiral-registros__legenda-texto {
+  display: block;
+  box-sizing: border-box;
+  width: calc(var(--fatias) * (100% - 1px));
+  margin-left: calc(-1 * var(--fatia) * (100% - 1px));
+  padding: 0 20px;
+}
+
+/* O lugar de cada faixa, do cartao ou da legenda: a posicao dela (--fatia, de 0 a 7, pelo nth-child,
+   abaixo), o angulo dela no arco do cartao e a luz dela, pelo angulo em volta do eixo. */
+.espiral-registros[data-espiral] .espiral-registros__fatia,
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia {
+  --fatias: 8;
+  --fatia: 0;
+  --fatia-angulo: calc((var(--fatia) + 0.5 - var(--fatias) / 2) * var(--espiral-arco, 0deg) / var(--fatias));
+  --fatia-luz: calc(0.35 + 0.65 * (cos(var(--espiral-angulo, 0deg) + var(--fatia-angulo)) + 1) / 2);
+}
+
 /* Cada faixa: 1/8 da largura do cartao (com 1px a mais, coberto pela seguinte, para nao abrir fresta
    entre elas), levada do lugar dela no cartao ate o meio dele, girada em volta do eixo ate o lugar dela
    no arco do cartao (--espiral-arco) e afastada do eixo ate o cilindro (--espiral-raio). A luz e a de
@@ -164,10 +334,6 @@
    cartao passa por cima do vizinho: em cima e embaixo de todas as faixas, e nos lados da primeira e da
    ultima. */
 .espiral-registros[data-espiral] .espiral-registros__fatia {
-  --fatias: 8;
-  --fatia: 0;
-  --fatia-angulo: calc((var(--fatia) + 0.5 - var(--fatias) / 2) * var(--espiral-arco, 0deg) / var(--fatias));
-  --fatia-luz: calc(0.35 + 0.65 * (cos(var(--espiral-angulo, 0deg) + var(--fatia-angulo)) + 1) / 2);
   --linha: var(--color-background);
   --contorno: transparent;
 
@@ -221,31 +387,38 @@
   --contorno: var(--color-focus);
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(2) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(2),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(2) {
   --fatia: 1;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(3) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(3),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(3) {
   --fatia: 2;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(4) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(4),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(4) {
   --fatia: 3;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(5) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(5),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(5) {
   --fatia: 4;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(6) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(6),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(6) {
   --fatia: 5;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(7) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(7),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(7) {
   --fatia: 6;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(8) {
+.espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(8),
+.espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(8) {
   --fatia: 7;
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 // A espiral de cartoes, uma mola vertical: um eixo vertical no meio do palco e os cartoes em volta
 // dele, ao longo das voltas da mola, como os degraus de uma escada em caracol. Cada cartao e uma face
@@ -23,14 +23,19 @@ export const ESPIRAL = {
   // Quantos cartoes cabem em cada volta, no maximo: o raio da mola e o do prisma com uma face por
   // cartao, entao mais cartoes por volta deixam a mola mais larga. Numa area estreita, cabem menos
   // (pelo menos 3).
-  cartoesPorVolta: 9,
+  cartoesPorVolta: 7,
   // O vao entre a borda de um cartao e a do seguinte (px): a linha preta que separa um do outro.
   separacao: 2,
   // Quanto cada cartao fica mais alto que o anterior, em fracao da altura do cartao.
   subidaPorCartao: 0.3,
-  // O quanto a mola se abre para cada lado na tela, no maximo (px); numa area estreita, ate a borda
-  // dela, descontada a metade do cartao.
+  // O quanto a mola, com os cartoes encostados, se abre para cada lado na tela, no maximo (px); numa
+  // area estreita, ate a borda dela, descontada a metade do cartao.
   raioMaximo: 520,
+  // A mola e o carrossel maiores, com os cartoes crescendo junto (encostados, com a separacao): o
+  // tamanho dos cartoes do CSS, vezes isto, no maximo; menos, se a mola passar das bordas da area ou o
+  // cartao, da alturaMaxima dela (em fracao da altura da area).
+  aumento: 1.3,
+  alturaMaxima: 0.8,
   // O quanto a mola e vista de cima, em graus: a altura da elipse de cada volta.
   inclinacao: 8,
   // A distancia do olho ate a frente da mola, em raios (menor, o lado de tras e os lados dos cartoes
@@ -57,6 +62,9 @@ export const ESPIRAL = {
   giroMaximo: 0.03,
   meiaVidaDoGiro: 280,
   giroParado: 0.0003,
+  // A troca entre a espiral e o carrossel (o botao ao lado da mola): quanto os cartoes levam para ir de
+  // um lugar ao outro (ms; o mesmo das transicoes do CSS de quem usa).
+  duracaoDaTroca: 800,
 } as const
 
 // Cada cartao e curvo, um pedaco do cilindro da mola: feito de faixas verticais estreitas, cada uma
@@ -73,6 +81,10 @@ export const ATRIBUTO_ESTADO = 'data-espiral'
 // A area do palco em que os cartoes se posicionam e cada cartao da espiral.
 export const ATRIBUTO_PALCO = 'data-espiral-palco'
 export const ATRIBUTO_CARTAO = 'data-espiral-cartao'
+// Na parte, durante a troca entre a espiral e o carrossel (as transicoes, no CSS).
+export const ATRIBUTO_TROCANDO = 'data-espiral-trocando'
+// Na parte, com o carrossel (sem o esmaecido da borda de baixo, que apagaria as legendas, no CSS).
+export const ATRIBUTO_CARROSSEL = 'data-espiral-carrossel'
 // Na parte, enquanto a mola e girada com o mouse ou o dedo (o cursor de agarrar, no CSS).
 export const ATRIBUTO_ARRASTANDO = 'data-espiral-arrastando'
 // Para o CSS das faixas de cada cartao (ver curvaDoCartao): na parte, o arco de cada cartao e a
@@ -112,6 +124,9 @@ export type Mola = {
   subida: number
   porVolta: number
   quantidade: number
+  // O tamanho dos cartoes, vezes o do CSS (o aumento): o raio e o do prisma com os cartoes desse
+  // tamanho; quem desenha os cartoes os aumenta junto (scale).
+  tamanho: number
 }
 
 // O raio do prisma com porVolta faces da largura do cartao, com a separacao entre uma face e a outra.
@@ -141,26 +156,76 @@ function aberturaDe(raio: number, perspectiva: number): number {
   return maior
 }
 
-// Monta a mola nas medidas: o prisma com uma face por cartao e cada cartao mais alto que o anterior.
-// Numa area estreita, cabem menos por volta (pelo menos 3; e, se nem assim couber, o raio encolhe). A
-// mola e mais alta que a area, e a camera (de 0, no alto, a 1, na base) diz que parte dela aparece.
-// Parada, ela cabe inteira na area.
-export function montarMola(
-  { largura, altura, larguraDoCartao, alturaDoCartao }: Medidas,
-  camera: number,
-  parado = false,
-): Mola {
-  const { voltas, cartoesPorVolta, subidaPorCartao, raioMaximo } = ESPIRAL
-  const limite = Math.max(Math.min((largura - larguraDoCartao) / 2, raioMaximo), 0)
+// O prisma de uma face por cartao que cabe na area, aberto ate o limite (px, para cada lado do eixo):
+// com ate porVolta faces, menos se nao couber (pelo menos 3; e, se nem assim couber, o raio encolhe).
+function prismaNaArea(porVoltaMaximo: number, larguraDoCartao: number, limite: number): { porVolta: number; raio: number } {
+  const ate = Math.max(limite, 0)
   const abertura = (raio: number) => aberturaDe(raio, perspectivaPara(raio, larguraDoCartao))
-  let porVolta: number = cartoesPorVolta
-  while (porVolta > 3 && abertura(raioPara(porVolta, larguraDoCartao)) > limite) {
+  let porVolta = Math.max(porVoltaMaximo, 3)
+  while (porVolta > 3 && abertura(raioPara(porVolta, larguraDoCartao)) > ate) {
     porVolta -= 1
   }
   let raio = raioPara(porVolta, larguraDoCartao)
-  for (let tentativa = 0; tentativa < 6 && abertura(raio) > limite; tentativa += 1) {
-    raio *= limite / abertura(raio)
+  for (let tentativa = 0; tentativa < 6 && abertura(raio) > ate; tentativa += 1) {
+    raio *= ate / abertura(raio)
   }
+  return { porVolta, raio }
+}
+
+// O prisma com os cartoes aumentados: o maior tamanho (de 1 ao aumento) com que o prisma de porVolta
+// faces, uma por cartao, ainda cabe na area (com a metade do cartao aumentado na borda) e o cartao nao
+// passa da alturaMaxima dela. Com o prisma ja encolhido para caber (raio menor que o dos cartoes
+// encostados), nada cresce.
+function aumentado(
+  { largura, altura, larguraDoCartao, alturaDoCartao }: Medidas,
+  porVolta: number,
+  raio: number,
+  aumento: number,
+): { raio: number; tamanho: number; larguraDoCartao: number; alturaDoCartao: number } {
+  const cabe = (tamanho: number) => {
+    const aberto = raioPara(porVolta, larguraDoCartao * tamanho)
+    return (
+      aberturaDe(aberto, perspectivaPara(aberto, larguraDoCartao * tamanho)) <= (largura - larguraDoCartao * tamanho) / 2 &&
+      alturaDoCartao * tamanho <= ESPIRAL.alturaMaxima * altura
+    )
+  }
+  let tamanho = 1
+  if (raio >= raioPara(porVolta, larguraDoCartao) - 0.01 && aumento > 1) {
+    if (cabe(aumento)) {
+      tamanho = aumento
+    } else {
+      let menor = 1
+      let maior = aumento
+      for (let passo = 0; passo < 24; passo += 1) {
+        const meio = (menor + maior) / 2
+        if (cabe(meio)) {
+          menor = meio
+        } else {
+          maior = meio
+        }
+      }
+      tamanho = menor
+    }
+  }
+  return {
+    raio: tamanho > 1 ? raioPara(porVolta, larguraDoCartao * tamanho) : raio,
+    tamanho,
+    larguraDoCartao: larguraDoCartao * tamanho,
+    alturaDoCartao: alturaDoCartao * tamanho,
+  }
+}
+
+// Monta a mola nas medidas: o prisma com uma face por cartao e cada cartao mais alto que o anterior.
+// Numa area estreita, cabem menos por volta (pelo menos 3; e, se nem assim couber, o raio encolhe). A
+// mola e mais alta que a area, e a camera (de 0, no alto, a 1, na base) diz que parte dela aparece.
+// Parada, ela cabe inteira na area. Com o aumento, os cartoes (e a mola com eles) crescem, ate as
+// bordas da area.
+export function montarMola(medidas: Medidas, camera: number, parado = false, aumento: number = ESPIRAL.aumento): Mola {
+  const { voltas, cartoesPorVolta, subidaPorCartao, raioMaximo } = ESPIRAL
+  const { largura, altura } = medidas
+  const prisma = prismaNaArea(cartoesPorVolta, medidas.larguraDoCartao, Math.min((largura - medidas.larguraDoCartao) / 2, raioMaximo))
+  const { porVolta } = prisma
+  const { raio, tamanho, larguraDoCartao, alturaDoCartao } = aumentado(medidas, porVolta, prisma.raio, aumento)
   const perspectiva = perspectivaPara(raio, larguraDoCartao)
   const inclinacao = ESPIRAL.inclinacao * GRAU
   const elipse = raio * Math.sin(inclinacao) * escalaNaProfundidade(raio * Math.cos(inclinacao) - raio, perspectiva)
@@ -181,12 +246,47 @@ export function montarMola(
     subida,
     porVolta,
     quantidade,
+    tamanho,
+  }
+}
+
+// O carrossel: a mola achatada num anel, com os cartoes (quantos, os registros sem repeticao) todos na
+// mesma altura, um ao lado do outro em volta do eixo, no meio da area. O anel pode passar do raio
+// maximo da mola, ate as bordas da area; se nem assim couberem todos, cabem menos (pelo menos 3). O
+// aumento cresce os cartoes como na mola.
+export function montarAnel(medidas: Medidas, quantos: number, aumento: number = ESPIRAL.aumento): Mola {
+  const { largura, altura } = medidas
+  const prisma = prismaNaArea(quantos, medidas.larguraDoCartao, (largura - medidas.larguraDoCartao) / 2)
+  const { porVolta } = prisma
+  const { raio, tamanho, larguraDoCartao } = aumentado(medidas, porVolta, prisma.raio, aumento)
+  const perspectiva = perspectivaPara(raio, larguraDoCartao)
+  const inclinacao = ESPIRAL.inclinacao * GRAU
+  const elipse = raio * Math.sin(inclinacao) * escalaNaProfundidade(raio * Math.cos(inclinacao) - raio, perspectiva)
+  // O cartao da frente, que fica a elipse abaixo do eixo, no meio da altura.
+  return { eixo: largura / 2, base: altura / 2 - elipse, raio, perspectiva, elipse, subida: 0, porVolta, quantidade: porVolta, tamanho }
+}
+
+// Onde fica um cartao no lugar s do anel (de 0 a porVolta, que da a volta inteira e e o mesmo lugar
+// que 0): sempre inteiro, sem sumir e reaparecer (no anel, o fim da volta encosta no comeco).
+export function posicaoNoAnel(lugar: number, mola: Mola): PosicaoNaEspiral {
+  const angulo = (lugar / mola.porVolta) * 360
+  const frente = (Math.cos(angulo * GRAU) + 1) / 2
+  const { x, y } = pontoNaTela(lugar, 0, 0, mola)
+  return {
+    x,
+    y,
+    alturaDoEixo: mola.base,
+    angulo,
+    escala: 1,
+    luz: ESPIRAL.luzAtras + (1 - ESPIRAL.luzAtras) * frente,
+    opacidade: 1,
+    camada: Math.round(frente * 1000),
   }
 }
 
 // A curva dos cartoes na mola: o cilindro em que eles se enrolam (com a mesma volta do prisma de uma
 // face por cartao, entao o vao entre um cartao e o seguinte continua o mesmo), o arco que cada cartao
-// cobre nele (graus; a largura do cartao, enrolada) e a distancia do eixo ate cada faixa (px), para as
+// (do tamanho na mola, com o aumento) cobre nele (graus; a largura do cartao, enrolada) e a distancia do eixo ate cada faixa (px), para as
 // faixas, planas, encostarem uma na outra pela borda.
 export function curvaDoCartao(mola: Mola, larguraDoCartao: number): { arco: number; raio: number } {
   const metade = Math.PI / mola.porVolta
@@ -287,8 +387,11 @@ export function progressoPreso(topo: number, alturaDaParte: number, alturaDaTela
 
 // Liga a espiral na parte: monta o palco (data-espiral) e poe cada cartao no lugar dele a cada
 // rolagem (uma vez por quadro) e ao mudar o tamanho da janela; os que nao cabem na mola ficam
-// escondidos. Ao desligar, tudo volta a grade.
-export default function useEspiral(parte: RefObject<HTMLElement | null>) {
+// escondidos. Ao desligar, tudo volta a grade. Com carrossel, a mola vira o anel (montarAnel), e os
+// cartoes deslizam de um lugar ao outro na troca (ATRIBUTO_TROCANDO, com as transicoes no CSS).
+export default function useEspiral(parte: RefObject<HTMLElement | null>, carrossel = false) {
+  const modo = useRef(carrossel)
+  const trocar = useRef(() => {})
   useEffect(() => {
     const elemento = parte.current
     if (!elemento) {
@@ -297,10 +400,15 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
     const cartoes = Array.from(elemento.querySelectorAll<HTMLElement>(`[${ATRIBUTO_CARTAO}]`))
     const palco = elemento.querySelector<HTMLElement>(`[${ATRIBUTO_PALCO}]`) ?? elemento
     const parado = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Os registros sem repeticao (as repeticoes so enchem a mola): os do anel.
+    const noAnel = cartoes.filter((cartao) => cartao.getAttribute('aria-hidden') !== 'true').length || cartoes.length
+    // O angulo de cada cartao no quadro anterior: o novo fica na volta mais perto dele (o mesmo lugar,
+    // contado de outra volta), para a troca deslizar ate o lugar novo sem dar voltas a mais.
+    const angulos: number[] = []
 
     let quadro = 0
     // O giro com o mouse ou o dedo (em lugares do caminho), somado ao da rolagem, e quantos pixels de
-    // arraste valem um lugar (a largura do cartao: na frente da mola, um lugar e um cartao para o lado).
+    // arraste valem um lugar (na frente da mola, um lugar e um cartao para o lado, com o vao).
     let giro = 0
     let pixelsPorLugar = 1
     const desenhar = () => {
@@ -315,23 +423,27 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         ? 0
         : progressoPreso(caixa.top, caixa.height - faixa - ESPIRAL.telasNoFim * window.innerHeight, window.innerHeight)
       const larguraDoCartao = Math.max(0, ...cartoes.map((cartao) => cartao.offsetWidth))
-      pixelsPorLugar = Math.max(larguraDoCartao + ESPIRAL.separacao, 1)
-      const mola = montarMola(
-        {
-          largura: width,
-          altura: height,
-          larguraDoCartao,
-          alturaDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetHeight)),
-        },
-        caminho,
-        parado,
-      )
+      const medidas = {
+        largura: width,
+        altura: height,
+        larguraDoCartao,
+        alturaDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetHeight)),
+      }
+      const anel = modo.current
+      elemento.toggleAttribute(ATRIBUTO_CARROSSEL, anel)
+      const mola = anel ? montarAnel(medidas, noAnel) : montarMola(medidas, caminho, parado)
+      // Um lugar, na frente da mola: a face do prisma (com a mola fechada, o cartao e o vao).
+      pixelsPorLugar = Math.max(2 * mola.raio * Math.tan(Math.PI / mola.porVolta), 1)
       const andado = parado ? 0 : progressoDaParte(caixa.top, caixa.height, window.innerHeight) * ESPIRAL.passos + giro
       const naMola = Math.min(cartoes.length, mola.quantidade)
-      // O cilindro e o arco de cada cartao, os mesmos para todos (as faixas, no CSS).
-      const curva = curvaDoCartao(mola, larguraDoCartao)
+      // O cilindro e o arco de cada cartao, os mesmos para todos (as faixas, no CSS). As faixas ficam
+      // dentro do cartao aumentado (o scale3d do transform): o raio delas, no tamanho do CSS.
+      const curva = curvaDoCartao(mola, larguraDoCartao * mola.tamanho)
+      // O aumento em 3D (scale3d, com a profundidade): o scale comum nao aumenta o translateZ das faixas,
+      // e elas sairiam do cilindro (os cartoes, maiores, se sobreporiam).
+      const tamanho = mola.tamanho.toFixed(4)
       elemento.style.setProperty(VARIAVEL_ARCO, `${curva.arco.toFixed(3)}deg`)
-      elemento.style.setProperty(VARIAVEL_RAIO, `${curva.raio.toFixed(1)}px`)
+      elemento.style.setProperty(VARIAVEL_RAIO, `${(curva.raio / mola.tamanho).toFixed(1)}px`)
 
       cartoes.forEach((cartao, indice) => {
         if (indice >= naMola) {
@@ -340,7 +452,11 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         }
         cartao.style.removeProperty('display')
         const lugar = (((indice + andado) % naMola) + naMola) % naMola
-        const { alturaDoEixo, angulo, escala, opacidade, camada } = posicaoNaEspiral(lugar, naMola, mola)
+        const posicao = anel ? posicaoNoAnel(lugar, mola) : posicaoNaEspiral(lugar, naMola, mola)
+        const { alturaDoEixo, escala, opacidade, camada } = posicao
+        const anterior = angulos[indice]
+        const angulo = anterior === undefined ? posicao.angulo : posicao.angulo + 360 * Math.round((anterior - posicao.angulo) / 360)
+        angulos[indice] = angulo
         // As contas do pontoNaTela, com a origem no canto do palco (transform-origin: 0 0, no CSS), ate o
         // giro em volta do eixo: o cartao fica com o meio no eixo, e cada faixa dele vai para o cilindro
         // (no CSS). O angulo e a opacidade vao para as faixas: a luz de cada uma sai do angulo dela, e a
@@ -348,7 +464,7 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
         cartao.style.transform =
           `translate(${mola.eixo.toFixed(1)}px, ${alturaDoEixo.toFixed(1)}px) perspective(${mola.perspectiva.toFixed(0)}px) ` +
           `translateZ(${(-mola.raio).toFixed(1)}px) rotateX(${-ESPIRAL.inclinacao}deg) rotateY(${angulo.toFixed(2)}deg) ` +
-          `scale(${escala.toFixed(3)}) translate(-50%, -50%)`
+          `scale(${escala.toFixed(3)}) scale3d(${tamanho}, ${tamanho}, ${tamanho}) translate(-50%, -50%)`
         cartao.style.setProperty(VARIAVEL_ANGULO, `${angulo.toFixed(2)}deg`)
         cartao.style.setProperty(VARIAVEL_OPACIDADE, opacidade.toFixed(3))
         cartao.style.zIndex = String(camada)
@@ -464,6 +580,18 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
     // O link arrastado nao vira um arrastar e soltar do navegador.
     const semArrastarLink = (evento: DragEvent) => evento.preventDefault()
 
+    // A troca entre a espiral e o carrossel: as transicoes ligadas (ATRIBUTO_TROCANDO) pelo tempo dela, e
+    // os cartoes no lugar novo no quadro seguinte (ja com elas ligadas). Parado, troca de uma vez.
+    let fimDaTroca = 0
+    trocar.current = () => {
+      if (!parado) {
+        elemento.setAttribute(ATRIBUTO_TROCANDO, '')
+        window.clearTimeout(fimDaTroca)
+        fimDaTroca = window.setTimeout(() => elemento.removeAttribute(ATRIBUTO_TROCANDO), ESPIRAL.duracaoDaTroca + 50)
+      }
+      pedir()
+    }
+
     elemento.setAttribute(ATRIBUTO_ESTADO, 'ativa')
     desenhar()
     if (!parado) {
@@ -480,6 +608,10 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
     return () => {
       cancelAnimationFrame(quadro)
       pararInercia()
+      trocar.current = () => {}
+      window.clearTimeout(fimDaTroca)
+      elemento.removeAttribute(ATRIBUTO_TROCANDO)
+      elemento.removeAttribute(ATRIBUTO_CARROSSEL)
       window.removeEventListener('scroll', pedir)
       window.removeEventListener('resize', pedir)
       areaDoGiro.removeEventListener('pointerdown', comecar)
@@ -501,4 +633,12 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>) {
       })
     }
   }, [parte])
+
+  // O botao trocou o modo: a mola vai para o lugar novo.
+  useEffect(() => {
+    if (modo.current !== carrossel) {
+      modo.current = carrossel
+      trocar.current()
+    }
+  }, [carrossel])
 }

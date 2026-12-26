@@ -1,5 +1,5 @@
-import { ArrowRight } from 'lucide-react'
-import { useRef } from 'react'
+import { ArrowRight, Cylinder, Galaxy } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ROTA_SHOWER_THOUGHT, rotaDoRegistro } from '../../../rotas'
 import { formatarDataCurta } from '../../compartilhado/datas'
@@ -22,14 +22,17 @@ const ETIQUETA = { posts: 'post', 'shower-thought': 'shower thought' } as const
 // dentro, que fica presa na tela ate o fim dele e nunca passa das bordas dele. A sequencia repete do
 // comeco ate encher a mola; as repeticoes ficam fora do leitor de tela e do Tab, e fora da grade sem
 // JavaScript. Sem titulo (o nome da parte, para o leitor de tela, fica no aria-label). Por enquanto,
-// sem capas e sem texto na tela: cada cartao e so o lugar da capa (a area branca), e o titulo, a
-// etiqueta e a data ficam so para o leitor de tela (o nome do link, so nos que nao sao repeticao). O
-// menu, sem fundo, passa a paleta escura em cima do bloco (data-menu-paleta). No fim do bloco,
-// numa faixa preta abaixo da mola, um botao com o nome da pagina leva para os shower thoughts (o
-// mesmo botao do About, na frase gigante).
+// sem capas: cada cartao e o lugar da capa (a area branca), com o titulo e a data embaixo; a etiqueta
+// (post ou shower thought) fica so para o leitor de tela, no nome do link (so nos que nao sao
+// repeticao). O menu, sem fundo, passa a paleta escura em cima do bloco (data-menu-paleta). No meio
+// da altura, a esquerda, um botao (so o icone) troca a espiral por um carrossel (a mola achatada num anel, com os
+// registros sem repeticao) e de volta. No fim do bloco, numa
+// faixa preta abaixo da mola, um botao com o nome da pagina leva para os shower thoughts (o mesmo
+// botao do About, na frase gigante).
 function EspiralRegistros() {
   const parte = useRef<HTMLElement>(null)
-  useEspiral(parte)
+  const [carrossel, setCarrossel] = useState(false)
+  useEspiral(parte, carrossel)
   const cartoes = completarAte(ultimosIntercalados(), MAXIMO_DE_CARTOES)
 
   return (
@@ -54,15 +57,41 @@ function EspiralRegistros() {
                     <span key={fatia} className="espiral-registros__fatia" />
                   ))}
                 </span>
-                {!repetido && (
-                  <span className="visualmente-oculto">
-                    {registro.titulo}, {ETIQUETA[registro.secao]}, <time dateTime={registro.data}>{formatarDataCurta(registro.data)}</time>
-                  </span>
-                )}
+                <span className="espiral-registros__legenda">
+                  <span className="espiral-registros__titulo">{registro.titulo}</span>
+                  {!repetido && <span className="visualmente-oculto">, {ETIQUETA[registro.secao]}, </span>}
+                  <time className="espiral-registros__data" dateTime={registro.data}>
+                    {formatarDataCurta(registro.data)}
+                  </time>
+                </span>
+                {/* A legenda curva da espiral: a mesma, em faixas como as do cartao (so para a tela). */}
+                <span className="espiral-registros__legenda-curva" aria-hidden="true">
+                  {FATIAS.map((fatia) => (
+                    <span key={fatia} className="espiral-registros__legenda-fatia">
+                      <span className="espiral-registros__legenda-texto">
+                        <span className="espiral-registros__titulo">{registro.titulo}</span>
+                        <span className="espiral-registros__data">{formatarDataCurta(registro.data)}</span>
+                      </span>
+                    </span>
+                  ))}
+                </span>
               </Link>
             </li>
           ))}
         </ul>
+      </div>
+      {/* O botao que troca a espiral pelo carrossel e de volta, preso no meio da tela da mola, a
+          esquerda: o icone do modo para onde ele leva (a galaxia, a espiral; o cilindro, o carrossel). */}
+      <div className="espiral-registros__controles">
+        <button
+          type="button"
+          className="botao botao--secundario espiral-registros__modo"
+          aria-label={carrossel ? 'Ver em espiral' : 'Ver em carrossel'}
+          title={carrossel ? 'Ver em espiral' : 'Ver em carrossel'}
+          onClick={() => setCarrossel((anel) => !anel)}
+        >
+          {carrossel ? <Galaxy aria-hidden="true" /> : <Cylinder aria-hidden="true" />}
+        </button>
       </div>
       <div className="espiral-registros__fim">
         <Link to={ROTA_SHOWER_THOUGHT} className="link-pilula espiral-registros__link">

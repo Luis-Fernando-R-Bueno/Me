@@ -10,11 +10,15 @@ import useEspiral, {
   VARIAVEL_ARCO,
   VARIAVEL_OPACIDADE,
   VARIAVEL_RAIO,
+  ATRIBUTO_CARROSSEL,
+  ATRIBUTO_TROCANDO,
   completarAte,
   curvaDoCartao,
+  montarAnel,
   montarMola,
   pontoNaTela,
   posicaoNaEspiral,
+  posicaoNoAnel,
   progressoDaParte,
   progressoPreso,
 } from '.'
@@ -36,9 +40,10 @@ describe('completarAte', () => {
   })
 })
 
-// Um palco largo, de 1400 por 800, com cartoes de 240 por 300; a camera no alto da mola.
+// Um palco largo, de 1400 por 800, com cartoes de 240 por 300; a camera no alto da mola. Sem folga (1):
+// os cartoes encostados, com a separacao entre eles.
 const medidas = { largura: 1400, altura: 800, larguraDoCartao: 240, alturaDoCartao: 300 }
-const mola = montarMola(medidas, 0)
+const mola = montarMola(medidas, 0, false, 1)
 const { quantidade, porVolta } = mola
 const eixo = medidas.largura / 2
 const meiaLargura = medidas.larguraDoCartao / 2
@@ -62,7 +67,7 @@ describe('montarMola', () => {
   })
 
   it('numa area estreita, cabem menos por volta, pelo menos 3, e a mola nao passa da area', () => {
-    const estreita = { ...medidas, largura: 700 }
+    const estreita = { ...medidas, largura: 560 }
     const celular = { ...medidas, largura: 300, larguraDoCartao: 170 }
 
     expect(montarMola(estreita, 0).porVolta).toBeLessThan(ESPIRAL.cartoesPorVolta)
@@ -79,15 +84,87 @@ describe('montarMola', () => {
 
   it('a camera desce do alto da mola, no comeco, ate a base, no fim; parada, a mola cabe na area', () => {
     const visivel = medidas.altura - medidas.alturaDoCartao
-    const noAlto = posicaoNaEspiral(ultimo, quantidade, montarMola(medidas, 0))
-    const naBase = posicaoNaEspiral(0, quantidade, montarMola(medidas, 1))
-    const parada = montarMola(medidas, 0.5, true)
+    const noAlto = posicaoNaEspiral(ultimo, quantidade, montarMola(medidas, 0, false, 1))
+    const naBase = posicaoNaEspiral(0, quantidade, montarMola(medidas, 1, false, 1))
+    const parada = montarMola(medidas, 0.5, true, 1)
 
     // O alto da mola (na frente, no fim da ultima volta) no alto da area, a elipse abaixo dele.
     expect(noAlto.y).toBeCloseTo(medidas.alturaDoCartao / 2 + 2 * mola.elipse)
     expect(naBase.y).toBeCloseTo(medidas.alturaDoCartao / 2 + visivel)
     expect(posicaoNaEspiral(0, quantidade, parada).y).toBeCloseTo(medidas.alturaDoCartao / 2 + visivel)
     expect(posicaoNaEspiral(ultimo, quantidade, parada).y).toBeCloseTo(medidas.alturaDoCartao / 2 + 2 * parada.elipse)
+  })
+
+  it('o aumento cresce os cartoes com a mola, encostados, sem passar das bordas nem da altura da area', () => {
+    const aumentada = montarMola(medidas, 0)
+    const larguraNaMola = medidas.larguraDoCartao * aumentada.tamanho
+    expect(aumentada.tamanho).toBeCloseTo(ESPIRAL.aumento)
+    expect(aumentada.porVolta).toBe(mola.porVolta)
+    expect(aumentada.raio).toBeGreaterThan(mola.raio)
+    expect(aumentada.subida).toBeCloseTo(mola.subida * aumentada.tamanho)
+    // Sem brechas: os cartoes, maiores, continuam encostados.
+    for (let lugar = 0; lugar < aumentada.quantidade - 1; lugar += 0.1) {
+      expect(vaoEntre(lugar, aumentada, larguraNaMola)).toBeLessThanOrEqual(ESPIRAL.separacao + 0.01)
+    }
+    expect(vaoEntre(porVolta - 0.5, aumentada, larguraNaMola)).toBeGreaterThan(0.9 * ESPIRAL.separacao)
+    // Abaixo de 1, nada encolhe; sem aumento, o tamanho do CSS.
+    expect(montarMola(medidas, 0, false, 0.5).tamanho).toBe(1)
+    expect(mola.tamanho).toBe(1)
+    // Numa area apertada, crescem menos, ate as bordas (com a metade do cartao aumentado) e a altura.
+    for (const area of [{ ...medidas, largura: 900 }, { ...medidas, altura: 400 }, medidas]) {
+      for (const montada of [montarMola(area, 0), montarAnel(area, 10)]) {
+        const largura = area.larguraDoCartao * montada.tamanho
+        expect(montada.tamanho).toBeGreaterThanOrEqual(1)
+        expect(montada.tamanho).toBeLessThanOrEqual(ESPIRAL.aumento)
+        expect(area.alturaDoCartao * montada.tamanho).toBeLessThanOrEqual(ESPIRAL.alturaMaxima * area.altura + 0.01)
+        for (let lugar = 0; lugar < montada.quantidade - 1; lugar += 0.05) {
+          const { x } = montada.subida === 0 ? posicaoNoAnel(lugar, montada) : posicaoNaEspiral(lugar, montada.quantidade, montada)
+          expect(Math.abs(x - area.largura / 2)).toBeLessThanOrEqual((area.largura - largura) / 2 + 0.5)
+        }
+      }
+    }
+    expect(montarAnel({ ...medidas, altura: 400 }, 10).tamanho).toBeLessThan(ESPIRAL.aumento)
+  })
+
+})
+
+describe('montarAnel e posicaoNoAnel', () => {
+  const anel = montarAnel(medidas, 10, 1)
+
+  it('poe todos os registros numa volta so, sem subir, com o cartao da frente no meio da area', () => {
+    expect(anel.porVolta).toBe(10)
+    expect(anel.quantidade).toBe(10)
+    expect(anel.subida).toBe(0)
+    const alturas = [0, 2.5, 5, 7.5].map((lugar) => posicaoNoAnel(lugar, anel).alturaDoEixo)
+    expect(alturas.every((altura) => altura === anel.base)).toBe(true)
+    expect(posicaoNoAnel(0, anel).y).toBeCloseTo(medidas.altura / 2)
+  })
+
+  it('cada cartao encosta no seguinte pela borda, com a separacao, e o anel nao passa da area', () => {
+    for (let lugar = 0; lugar < anel.porVolta; lugar += 0.1) {
+      expect(vaoEntre(lugar, anel)).toBeLessThanOrEqual(ESPIRAL.separacao + 0.01)
+      expect(Math.abs(posicaoNoAnel(lugar, anel).x - eixo)).toBeLessThanOrEqual((medidas.largura - medidas.larguraDoCartao) / 2 + 0.001)
+    }
+    // Numa area estreita, cabem menos (pelo menos 3).
+    const estreito = montarAnel({ ...medidas, largura: 560 }, 10)
+    expect(estreito.porVolta).toBeLessThan(10)
+    expect(estreito.porVolta).toBeGreaterThanOrEqual(3)
+  })
+
+  it('o anel da a volta inteira, sem sumir: o fim da volta encosta no comeco', () => {
+    const frente = posicaoNoAnel(0, anel)
+    const atras = posicaoNoAnel(5, anel)
+
+    expect(posicaoNoAnel(2.5, anel).angulo).toBeCloseTo(90)
+    expect(posicaoNoAnel(9.9999, anel).x).toBeCloseTo(frente.x, 0)
+    expect(posicaoNoAnel(9.9999, anel).y).toBeCloseTo(frente.y, 0)
+    expect(frente.luz).toBeCloseTo(1)
+    expect(atras.luz).toBeCloseTo(ESPIRAL.luzAtras)
+    expect(frente.camada).toBeGreaterThan(atras.camada)
+    for (let lugar = 0; lugar < anel.porVolta; lugar += 0.25) {
+      expect(posicaoNoAnel(lugar, anel).opacidade).toBe(1)
+      expect(posicaoNoAnel(lugar, anel).escala).toBe(1)
+    }
   })
 })
 
@@ -128,7 +205,7 @@ describe('posicaoNaEspiral', () => {
     expect(vaoEntre(porVolta / 2 - 0.5)).toBeLessThan(ESPIRAL.separacao)
     // Tambem numa area estreita, com menos cartoes por volta.
     const celular = { ...medidas, largura: 360, larguraDoCartao: 170, alturaDoCartao: 212 }
-    const estreita = montarMola(celular, 0)
+    const estreita = montarMola(celular, 0, false, 1)
     for (let lugar = 0; lugar < estreita.quantidade - 1; lugar += 0.1) {
       expect(vaoEntre(lugar, estreita, celular.larguraDoCartao)).toBeLessThanOrEqual(ESPIRAL.separacao + 0.01)
     }
@@ -215,7 +292,7 @@ describe('curvaDoCartao', () => {
   const medidas = { largura: 1600, altura: 900, larguraDoCartao: 300, alturaDoCartao: 375 }
 
   it('enrola o cartao num arco menor que a parte dele na volta, deixando o vao entre os cartoes', () => {
-    const mola = montarMola(medidas, 0)
+    const mola = montarMola(medidas, 0, false, 1)
     const { arco, raio } = curvaDoCartao(mola, medidas.larguraDoCartao)
     const parteDaVolta = 360 / mola.porVolta
 
@@ -229,7 +306,7 @@ describe('curvaDoCartao', () => {
   })
 
   it('as faixas encostam uma na outra: a largura de cada uma e a corda do pedaco dela no arco', () => {
-    const mola = montarMola(medidas, 0)
+    const mola = montarMola(medidas, 0, false, 1)
     const { arco, raio } = curvaDoCartao(mola, medidas.larguraDoCartao)
     const passo = ((arco / FATIAS_POR_CARTAO) * Math.PI) / 180
 
@@ -242,15 +319,15 @@ describe('curvaDoCartao', () => {
   })
 })
 
-function Parte({ quantidade = 3 }: { quantidade?: number }) {
+function Parte({ quantidade = 3, unicos = quantidade, carrossel = false }: { quantidade?: number; unicos?: number; carrossel?: boolean }) {
   const parte = useRef<HTMLElement>(null)
-  useEspiral(parte)
+  useEspiral(parte, carrossel)
   return (
     <section ref={parte} data-testid="parte">
       <div>
         <ul data-espiral-palco="">
           {Array.from({ length: quantidade }, (_, indice) => (
-            <li key={indice} data-espiral-cartao="">
+            <li key={indice} data-espiral-cartao="" aria-hidden={indice >= unicos ? 'true' : undefined}>
               Cartao {indice}
             </li>
           ))}
@@ -311,6 +388,40 @@ describe('useEspiral', () => {
     unmount()
 
     expect(cartoes.every((cartao) => cartao.style.display === '')).toBe(true)
+  })
+
+  it('no carrossel, so os registros sem repeticao, todos na mesma altura; a troca desliza e volta', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240)
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ width: 1400, height: 800, top: 0 } as DOMRect)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((quadro) => {
+      quadro(0)
+      return 0
+    })
+    vi.useFakeTimers()
+
+    const { getByTestId, rerender } = render(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+    const parte = getByTestId('parte')
+    const cartoes = [...parte.querySelectorAll<HTMLElement>('li')]
+    const alturas = () => new Set(cartoes.slice(0, 10).map((cartao) => cartao.style.transform.split(' perspective')[0]))
+    expect(alturas().size).toBeGreaterThan(1)
+
+    rerender(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} carrossel />)
+
+    expect(parte).toHaveAttribute(ATRIBUTO_TROCANDO)
+    expect(parte).toHaveAttribute(ATRIBUTO_CARROSSEL)
+    expect(cartoes.slice(10).every((cartao) => cartao.style.display === 'none')).toBe(true)
+    expect(cartoes.slice(0, 10).every((cartao) => cartao.style.display === '')).toBe(true)
+    // O transform comeca pelo lugar do eixo na tela: no anel, o mesmo para todos.
+    expect(alturas().size).toBe(1)
+    vi.advanceTimersByTime(ESPIRAL.duracaoDaTroca + 100)
+    expect(parte).not.toHaveAttribute(ATRIBUTO_TROCANDO)
+
+    rerender(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+
+    expect(cartoes.every((cartao) => cartao.style.display === '')).toBe(true)
+    expect(parte).not.toHaveAttribute(ATRIBUTO_CARROSSEL)
+    vi.useRealTimers()
   })
 
   it('com o sistema pedindo menos movimento, a espiral fica montada, mas parada', () => {

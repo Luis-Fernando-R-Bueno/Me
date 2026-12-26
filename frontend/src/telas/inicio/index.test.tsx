@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Inicio from '.'
-import { MAXIMO_DE_CARTOES } from '../../componentes/inicio/useEspiral'
+import { FATIAS_POR_CARTAO, MAXIMO_DE_CARTOES } from '../../componentes/inicio/useEspiral'
 import { ultimosIntercalados } from '../../componentes/registros/registrosDados'
 import { rotaDoRegistro } from '../../rotas'
 
@@ -42,10 +42,17 @@ describe('Inicio', () => {
     const registros = ultimosIntercalados()
     const esperados = registros.slice(0, 10).map(({ secao, slug }) => rotaDoRegistro(secao, slug))
     expect(links.map((link) => link.getAttribute('href'))).toEqual(esperados)
-    // Na tela, so a capa; o titulo continua no nome do link, para o leitor de tela.
+    // Na tela, a capa e, embaixo, o titulo e a data; a etiqueta fica so no nome do link, para o leitor
+    // de tela.
     links.forEach((link, posicao) => {
       expect(link).toHaveAccessibleName(new RegExp(`^${registros[posicao].titulo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `))
       expect(link.querySelector('.visualmente-oculto')).not.toBeNull()
+      expect(link.querySelector('.espiral-registros__titulo')).toHaveTextContent(registros[posicao].titulo)
+      expect(link.querySelector('time')).toHaveAttribute('dateTime', registros[posicao].data)
+      // A copia curva da legenda, em faixas, so para a tela.
+      const curva = link.querySelector('.espiral-registros__legenda-curva')
+      expect(curva).toHaveAttribute('aria-hidden', 'true')
+      expect(curva?.querySelectorAll('.espiral-registros__legenda-fatia')).toHaveLength(FATIAS_POR_CARTAO)
     })
     expect(container.querySelectorAll('.espiral-registros__item')).toHaveLength(registros.length > 0 ? MAXIMO_DE_CARTOES : 0)
     for (const repetido of container.querySelectorAll('.espiral-registros__item[aria-hidden="true"]')) {
