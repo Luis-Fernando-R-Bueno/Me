@@ -33,7 +33,7 @@ describe('Inicio', () => {
     expect(screen.getByText('Escrevo código, penso demais no banho e anoto tudo aqui.')).toBeInTheDocument()
     const about = screen.getByRole('link', { name: 'About' })
     expect(about).toHaveAttribute('href', '/about-me')
-    expect(about.querySelector('.frase-gigante__seta')).toHaveAttribute('aria-hidden', 'true')
+    expect(about.querySelector('.link-pilula__seta')).toHaveAttribute('aria-hidden', 'true')
 
     // Os cartoes da espiral: os registros na ordem intercalada, cada um uma vez para o leitor de tela e
     // o Tab, e repetidos do comeco ate encher a mola, escondidos deles.
@@ -54,8 +54,9 @@ describe('Inicio', () => {
     }
 
     // No fim da mola, o botao para os shower thoughts (a seta e so visual).
-    const fim = within(espiral).getByRole('link', { name: 'Ver os shower thoughts' })
+    const fim = within(espiral).getByRole('link', { name: 'Shower thought' })
     expect(fim).toHaveAttribute('href', '/shower-thought')
-    expect(fim.querySelector('.botao__seta')).toHaveAttribute('aria-hidden', 'true')
+    expect(fim).toHaveClass('link-pilula')
+    expect(fim.querySelector('.link-pilula__seta')).toHaveAttribute('aria-hidden', 'true')
   })
 })

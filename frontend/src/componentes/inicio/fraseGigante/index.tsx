@@ -20,9 +20,9 @@ function FraseGigante() {
 
         <div className="conteudo frase-gigante__rodape">
           <p className="frase-gigante__subtitulo">Escrevo código, penso demais no banho e anoto tudo aqui.</p>
-          <Link className="frase-gigante__link" to={ROTA_SOBRE_MIM}>
+          <Link className="link-pilula frase-gigante__link" to={ROTA_SOBRE_MIM}>
             About
-            <span className="frase-gigante__seta" aria-hidden="true">
+            <span className="link-pilula__seta" aria-hidden="true">
               <ArrowRight size={18} strokeWidth={2.5} />
             </span>
           </Link>

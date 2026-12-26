@@ -63,53 +63,11 @@
   line-height: 1.35;
 }
 
-/* O botao para About me, preto, com o texto vermelho (--color-destaque, o do fundo da frase), de
-   cantos um pouco arredondados (12px). Ao passar o mouse (ou com o
-   foco do teclado), ele vira pilula (o raio vai a metade da altura) e a seta entra depois do texto,
-   deslizando para a frente: ela comeca sem largura e transparente, e o botao cresce para abrir o lugar. */
+/* O botao para About me (o .link-pilula, de global.css), preto, com o texto vermelho
+   (--color-destaque, o do fundo da frase). */
 .frase-gigante__link {
-  --link-altura: 48px;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--link-altura);
-  padding: 0 24px;
-  border-radius: 12px;
-  background: var(--color-background);
-  color: var(--color-destaque);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  transition: border-radius 0.25s ease;
-}
-
-.frase-gigante__seta {
-  display: inline-flex;
-  width: 0;
-  margin-left: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateX(-8px);
-  transition:
-    width 0.25s ease,
-    margin-left 0.25s ease,
-    opacity 0.2s ease,
-    transform 0.25s ease;
-}
-
-.frase-gigante__seta svg {
-  flex-shrink: 0;
-}
-
-.frase-gigante__link:hover,
-.frase-gigante__link:focus-visible {
-  border-radius: calc(var(--link-altura) / 2);
-}
-
-.frase-gigante__link:hover .frase-gigante__seta,
-.frase-gigante__link:focus-visible .frase-gigante__seta {
-  width: 18px;
-  margin-left: 8px;
-  opacity: 1;
-  transform: none;
+  --pilula-fundo: var(--color-background);
+  --pilula-texto: var(--color-destaque);
 }
 
 /* Com o efeito: o palco, preso na tela, mostra a frase numa linha so, com as letras quase da altura da
@@ -178,12 +136,5 @@
 @keyframes frase-gigante-gira {
   to {
     rotate: 1turn;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .frase-gigante__link,
-  .frase-gigante__seta {
-    transition: none;
   }
 }

@@ -12,7 +12,7 @@ import type Matter from 'matter-js'
 // de fora da tela. O CSS das pecas (a camada, as letras, o cabo e a bola) fica em inicio/aberturaInicio.
 // Com o sistema pedindo menos movimento, nada disso acontece, e o nome fica parado, com a bola no
 // lugar do O. A camada e refeita ao mudar o tamanho da janela (com o nome em pe, se ele ainda nao
-// caiu, ou com as letras caindo, se ja) e ao reconstruir (com o nome em pe).
+// caiu, ou com as letras caindo, se ja). Ao reconstruir, as letras voltam ao lugar, animadas.
 
 export const DEMOLICAO = {
   // A bola e muito mais densa que as letras: empurra sem perder o embalo.
@@ -38,6 +38,11 @@ export const DEMOLICAO = {
   // A maior velocidade de uma letra ou da bola (px por passo), para nada atravessar as bordas de tao
   // rapido.
   velocidadeMaxima: 30,
+  // A reconstrucao: quanto cada peca leva para voltar ao lugar (ms), quanto depois da anterior ela sai
+  // (ms) e o quanto o arco do caminho sobe (px).
+  duracaoDaVolta: 800,
+  atrasoDaVolta: 70,
+  arcoDaVolta: 60,
 } as const
 
 // Na letra que cai e no lugar da bola (o O do fim), no nome (inicio/saudacaoInicio).
@@ -93,16 +98,20 @@ type Peca = {
   esticamento: number
 }
 
+// O que a montagem devolve: como desmontar e como reconstruir o nome, animado (com o que fazer no fim).
+type Montagem = { desmontar: () => void; reconstruir: (aoTerminar: () => void) => void }
+const MONTAGEM_VAZIA: Montagem = { desmontar: () => {}, reconstruir: (aoTerminar) => aoTerminar() }
+
 // Monta a fisica na area (a abertura): as letras paradas no lugar, a bola no cabo, o chao e as paredes
-// nas bordas da area, e a camada com as copias. Devolve como desmontar.
-function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: boolean) {
+// nas bordas da area, e a camada com as copias.
+function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: boolean): Montagem {
   const { Bodies, Body, Composite, Constraint, Engine, Events, Sleeping } = M
   const caixa = area.getBoundingClientRect()
   const letras = Array.from(area.querySelectorAll<HTMLElement>(`[${ATRIBUTO_LETRA}]`))
   const marcaDaBola = area.querySelector<HTMLElement>(`[${ATRIBUTO_BOLA}]`)
   const contexto = document.createElement('canvas').getContext('2d')
   if (caixa.width === 0 || caixa.height === 0 || !marcaDaBola || letras.length === 0 || !contexto) {
-    return () => {}
+    return MONTAGEM_VAZIA
   }
 
   const motor = Engine.create({ enableSleeping: true })
@@ -260,6 +269,62 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
   Composite.add(motor.world, [...pecas.map(({ corpo }) => corpo), bola, fio, ...bordas])
   document.body.append(camada)
 
+  // A reconstrucao: cada letra sai de onde esta e volta ao lugar dela, num arco (sobe um pouco e
+  // assenta), desvirando pelo caminho mais curto, uma depois da outra, na ordem do nome; a bola vem por
+  // ultimo, ao lugar do O, e so entao volta a balancar no cabo. Pelo caminho, tudo fica parado para a
+  // fisica (static): nada bate em nada, e a bola nao se agarra. No fim, o nome esta como no comeco, com
+  // as letras paradas ate a proxima batida.
+  type Trajeto = { corpo: Matter.Body; de: Matter.Vector; para: Matter.Vector; deAngulo: number; paraAngulo: number; atraso: number }
+  let volta: { comeco: number; trajetos: Trajeto[]; aoTerminar: () => void } | null = null
+  const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+  const reconstruir = (aoTerminar: () => void) => {
+    if (volta) {
+      return
+    }
+    soltar()
+    const trajetos: Trajeto[] = [...pecas.map(({ corpo, inicio }) => ({ corpo, para: inicio })), { corpo: bola, para: repouso }].map(
+      ({ corpo, para }, ordem) => {
+        // O angulo de pe mais perto do atual (uma volta inteira vale o mesmo que nenhuma).
+        const deAngulo = corpo.angle
+        const paraAngulo = Math.round(deAngulo / (2 * Math.PI)) * 2 * Math.PI
+        // So o que esta solto (de novo, o Matter guardaria a massa infinita de parado como a original).
+        if (!corpo.isStatic) {
+          Body.setStatic(corpo, true)
+        }
+        return { corpo, de: { ...corpo.position }, para, deAngulo, paraAngulo, atraso: ordem * DEMOLICAO.atrasoDaVolta }
+      },
+    )
+    volta = { comeco: performance.now(), trajetos, aoTerminar }
+    ligar()
+  }
+  const andarNaVolta = (agora: number) => {
+    if (!volta) {
+      return
+    }
+    let terminou = true
+    for (const { corpo, de, para, deAngulo, paraAngulo, atraso } of volta.trajetos) {
+      const bruto = Math.min(Math.max((agora - volta.comeco - atraso) / DEMOLICAO.duracaoDaVolta, 0), 1)
+      terminou &&= bruto === 1
+      const t = suave(bruto)
+      // O arco: sobe ate arcoDaVolta no meio do caminho (as que ja estao no lugar nao se mexem).
+      const arco = de.x === para.x && de.y === para.y ? 0 : Math.sin(Math.PI * bruto) * DEMOLICAO.arcoDaVolta
+      Body.setPosition(corpo, { x: de.x + (para.x - de.x) * t, y: de.y + (para.y - de.y) * t - arco })
+      Body.setAngle(corpo, deAngulo + (paraAngulo - deAngulo) * t)
+    }
+    if (terminou) {
+      const { aoTerminar } = volta
+      volta = null
+      for (const { corpo } of pecas) {
+        Body.setAngle(corpo, 0)
+      }
+      Body.setStatic(bola, false)
+      Body.setAngle(bola, 0)
+      Body.setVelocity(bola, { x: 0, y: 0 })
+      Body.setAngularVelocity(bola, 0)
+      aoTerminar()
+    }
+  }
+
   // A batida: a letra parada que leva um golpe forte de algo solto (a bola ou outra letra) se solta,
   // com parte da velocidade de quem bateu.
   const pecaDoCorpo = new Map(pecas.map((peca) => [peca.corpo, peca]))
@@ -326,6 +391,7 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
     const naJanela = area.getBoundingClientRect()
     acompanharJanela(naJanela)
     acompanharObstaculo(naJanela)
+    andarNaVolta(agora)
     while (acumulado >= DEMOLICAO.passo) {
       Engine.update(motor, DEMOLICAO.passo)
       manterDentro()
@@ -367,6 +433,9 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
   }
   const agarrar = (evento: PointerEvent) => {
     evento.preventDefault()
+    if (volta) {
+      return
+    }
     bolaNaTela.setPointerCapture(evento.pointerId)
     bolaNaTela.classList.add('demolicao__bola--agarrada')
     Sleeping.set(bola, false)
@@ -395,10 +464,11 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
   desenhar()
   ligar()
 
-  return () => {
+  const desmontar = () => {
     cancelAnimationFrame(quadro)
     quadro = 0
     naTela = false
+    volta = null
     observador?.disconnect()
     window.removeEventListener('scroll', acompanharAbertura)
     Events.off(motor, 'collisionStart')
@@ -410,11 +480,12 @@ function construir(M: Matter, area: HTMLElement, aoDemolir: () => void, caido: b
     }
     marcaDaBola.style.removeProperty('visibility')
   }
+  return { desmontar, reconstruir }
 }
 
 // Liga a demolicao na area (a abertura) e diz se o nome ja foi derrubado (para mostrar o botao de
-// reconstruir); reconstruir poe o nome de pe de novo, com a bola pendurada no lugar do O, como no
-// comeco. Derrubado, ao mudar o tamanho da janela, a camada e refeita com as letras caindo.
+// reconstruir); reconstruir poe o nome de pe de novo, animado (as letras voltam ao lugar uma a uma), com
+// a bola pendurada no lugar do O, como no comeco. Derrubado, ao mudar o tamanho da janela, a camada e refeita com as letras caindo.
 export default function useDemolicao(area: RefObject<HTMLElement | null>) {
   const [demolido, setDemolido] = useState(false)
   const reconstrucao = useRef<() => void>(() => {})
@@ -428,7 +499,7 @@ export default function useDemolicao(area: RefObject<HTMLElement | null>) {
     }
 
     let cancelado = false
-    let desmontar = () => {}
+    let montagem = MONTAGEM_VAZIA
     let espera = 0
     let carregado: Matter | null = null
     let caido = false
@@ -437,13 +508,15 @@ export default function useDemolicao(area: RefObject<HTMLElement | null>) {
       setDemolido(true)
     }
     const montar = () => {
-      desmontar()
-      desmontar = carregado ? construir(carregado, elemento, demolir, caido) : () => {}
+      montagem.desmontar()
+      montagem = carregado ? construir(carregado, elemento, demolir, caido) : MONTAGEM_VAZIA
     }
+    // As letras voltam ao lugar, animadas, na mesma montagem (mudando o tamanho da janela no meio, a
+    // camada e refeita com o nome em pe).
     reconstrucao.current = () => {
       caido = false
       setDemolido(false)
-      montar()
+      montagem.reconstruir(() => {})
     }
     // Ao mudar o tamanho da janela, tudo muda de lugar: refaz (com o nome em pe, se ainda nao caiu).
     const aoRedimensionar = () => {
@@ -469,7 +542,7 @@ export default function useDemolicao(area: RefObject<HTMLElement | null>) {
       reconstrucao.current = () => {}
       window.clearTimeout(espera)
       window.removeEventListener('resize', aoRedimensionar)
-      desmontar()
+      montagem.desmontar()
     }
   }, [area])
 

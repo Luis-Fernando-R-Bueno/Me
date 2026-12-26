@@ -246,6 +246,57 @@ pre {
   font-weight: 600;
 }
 
+/* Link-botao da pagina inicial (o About, na frase gigante, e o Shower thought, no fim da espiral): de
+   cantos um pouco arredondados (12px), nas cores de quem usa (--pilula-fundo e --pilula-texto). Ao
+   passar o mouse (ou com o foco do teclado), ele vira pilula (o raio vai a metade da altura) e a seta
+   (.link-pilula__seta) entra depois do texto, deslizando para a frente: ela comeca sem largura e
+   transparente, e o botao cresce para abrir o lugar. */
+.link-pilula {
+  --link-altura: 48px;
+
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--link-altura);
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--pilula-fundo);
+  color: var(--pilula-texto);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: border-radius 0.25s ease;
+}
+
+.link-pilula__seta {
+  display: inline-flex;
+  width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    width 0.25s ease,
+    margin-left 0.25s ease,
+    opacity 0.2s ease,
+    transform 0.25s ease;
+}
+
+.link-pilula__seta svg {
+  flex-shrink: 0;
+}
+
+.link-pilula:hover,
+.link-pilula:focus-visible {
+  border-radius: calc(var(--link-altura) / 2);
+}
+
+.link-pilula:hover .link-pilula__seta,
+.link-pilula:focus-visible .link-pilula__seta {
+  width: 18px;
+  margin-left: 8px;
+  opacity: 1;
+  transform: none;
+}
+
 /* Cada classe .cor-* da a um bloco a sua cor (--cor-bloco): branca em todo o site. Os nomes (lima,
    ceu, lilas...) ficaram das cores de antes, nos dados das secoes. */
 .cor-lima,
@@ -264,7 +315,9 @@ pre {
 
   .botao,
   .botao__texto,
-  .botao__seta {
+  .botao__seta,
+  .link-pilula,
+  .link-pilula__seta {
     transition: none;
   }
 

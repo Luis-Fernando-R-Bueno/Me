@@ -21,7 +21,8 @@ const ETIQUETA = { posts: 'post', 'shower-thought': 'shower thought' } as const
 // sem capas e sem texto na tela: cada cartao e so o lugar da capa (a area branca), e o titulo, a
 // etiqueta e a data ficam so para o leitor de tela (o nome do link, so nos que nao sao repeticao). O
 // menu, sem fundo, passa a paleta escura em cima do bloco (data-menu-paleta). No fim do bloco,
-// numa faixa preta abaixo da mola, um botao leva para os shower thoughts.
+// numa faixa preta abaixo da mola, um botao com o nome da pagina leva para os shower thoughts (o
+// mesmo botao do About, na frase gigante).
 function EspiralRegistros() {
   const parte = useRef<HTMLElement>(null)
   useEspiral(parte)
@@ -56,9 +57,11 @@ function EspiralRegistros() {
         </ul>
       </div>
       <div className="espiral-registros__fim">
-        <Link to={ROTA_SHOWER_THOUGHT} className="botao botao--primario botao--seta">
-          <span className="botao__texto">Ver os shower thoughts</span>
-          <ArrowRight className="botao__seta" size={18} strokeWidth={2.5} aria-hidden="true" />
+        <Link to={ROTA_SHOWER_THOUGHT} className="link-pilula espiral-registros__link">
+          {secaoDoId('shower-thought').titulo}
+          <span className="link-pilula__seta" aria-hidden="true">
+            <ArrowRight size={18} strokeWidth={2.5} />
+          </span>
         </Link>
       </div>
     </section>

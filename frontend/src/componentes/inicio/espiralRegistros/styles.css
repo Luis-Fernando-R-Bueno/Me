@@ -130,11 +130,19 @@
   filter: brightness(var(--espiral-luz, 1));
 }
 
-/* O botao para os shower thoughts, no meio, abaixo dos cartoes (na grade, sem JavaScript). */
+/* O botao para os shower thoughts, no meio, abaixo dos cartoes (na grade, sem JavaScript). E o mesmo
+   do About (o .link-pilula, de global.css), ao contrario: la, preto sobre o bloco vermelho, com o texto
+   vermelho; aqui, na cor da pagina no menu (o branco do Shower thought) sobre o bloco preto, com o
+   texto preto. */
 .espiral-registros__fim {
   display: flex;
   justify-content: center;
   padding-bottom: clamp(72px, 12vh, 128px);
+}
+
+.espiral-registros__link {
+  --pilula-fundo: var(--color-shower-thought);
+  --pilula-texto: var(--color-background);
 }
 
 /* Com a espiral: o botao no meio da faixa preta do fim do bloco, abaixo do palco. */
