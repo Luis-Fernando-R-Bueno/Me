@@ -17,8 +17,9 @@
   --color-inverse: #f7f7f2;
   --color-on-inverse: #111111;
   --color-on-inverse-muted: rgba(17, 17, 17, 0.72);
-  /* Contorno de foco e links do texto: branco, como tudo que nao e preto ou cinza. */
-  --color-focus: #ffffff;
+  /* Contorno de foco e links do texto: o branco-gelo (#f7f7f2), o unico branco do site, como tudo que
+     nao e preto ou cinza. */
+  --color-focus: #f7f7f2;
   --color-menu-fundo: rgba(0, 0, 0, 0.88);
 
   color-scheme: dark;
@@ -27,7 +28,7 @@
 /* As cores claras, so para uma parte da pagina em cima de um bloco branco: o nome no menu da pagina inicial,
    em cima da frase, fica escuro. Os itens do menu nao mudam: continuam brancos, com o texto escuro. */
 .paleta-clara {
-  --color-background: #ffffff;
+  --color-background: #f7f7f2;
   --color-surface-subtle: #f4f4f1;
   --color-text: #111111;
   --color-text-muted: #5a5a5a;
@@ -39,7 +40,7 @@
   --color-on-inverse-muted: rgba(247, 247, 242, 0.72);
   --color-focus: #111111;
   /* Fundo do menu fixo, quase opaco, para o conteudo passar desfocado por baixo. */
-  --color-menu-fundo: rgba(255, 255, 255, 0.88);
+  --color-menu-fundo: rgba(247, 247, 242, 0.88);
 
   color-scheme: light;
 }
@@ -50,14 +51,14 @@
 
   /* Os blocos (cartoes, icones, capas, a frase da pagina inicial) sao brancos em todo o site, pelas classes
      .cor-* abaixo. */
-  --color-bloco: #ffffff;
+  --color-bloco: #f7f7f2;
   /* O vermelho da pagina inicial: o fundo da frase gigante e a forma de About no menu. */
   --color-destaque: #dc2626;
-  /* O verde-oliva de Posts: a forma de Posts no menu e o titulo da lista de Posts. */
-  --color-posts: #6b7132;
+  /* O verde-lima de Posts: a forma de Posts no menu e o titulo da lista de Posts. */
+  --color-posts: #84cc16;
   /* O quase branco de Shower thought: a forma de Shower thought no menu e o titulo da lista de
      Shower thought. */
-  --color-shower-thought: #fafafa;
+  --color-shower-thought: #f7f7f2;
 
   --raio-pilula: 999px;
   --raio-cartao: 28px;

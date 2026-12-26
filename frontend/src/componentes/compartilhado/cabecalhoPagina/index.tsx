@@ -9,7 +9,7 @@ type CabecalhoPaginaProps = {
   // Titulo menor, para os titulos longos (o de um registro).
   compacto?: boolean
   // A cor do titulo, a mesma da forma dele no menu: destaque (o vermelho de About), posts (o
-  // verde-oliva de Posts) ou shower-thought (o quase branco de Shower thought). Sem ela, o texto
+  // verde-lima de Posts) ou shower-thought (o quase branco de Shower thought). Sem ela, o texto
   // claro de sempre.
   cor?: 'destaque' | 'posts' | 'shower-thought'
   // Na coluna de leitura no meio da pagina (.conteudo--coluna), como o texto embaixo: todas as

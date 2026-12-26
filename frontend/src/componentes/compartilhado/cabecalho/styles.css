@@ -98,7 +98,7 @@
 }
 
 /* A forma de About (ROTA_SOBRE_MIM) e vermelha, como a frase gigante da pagina inicial; a de Posts
-   (ROTA_POSTS), verde-oliva; a de Shower thought (ROTA_SHOWER_THOUGHT), quase branca. */
+   (ROTA_POSTS), verde-lima; a de Shower thought (ROTA_SHOWER_THOUGHT), quase branca. */
 .cabecalho__item[href='/about-me'] {
   --item-fundo: var(--color-destaque);
 }

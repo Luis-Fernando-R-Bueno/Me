@@ -161,7 +161,7 @@ export function desenharPontos(
   }
   contexto.clearRect(0, 0, largura, altura)
   caminhos.forEach((caminho, tom) => {
-    contexto.fillStyle = `rgba(255, 255, 255, ${((tom + 0.5) / tons).toFixed(3)})`
+    contexto.fillStyle = `rgba(247, 247, 242, ${((tom + 0.5) / tons).toFixed(3)})`
     contexto.fill(caminho)
   })
 }

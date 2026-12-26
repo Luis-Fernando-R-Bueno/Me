@@ -29,7 +29,7 @@
   letter-spacing: -0.04em;
 }
 
-/* O titulo na cor da forma do menu: o de About, vermelho, e o de Posts, verde-oliva. */
+/* O titulo na cor da forma do menu: o de About, vermelho, e o de Posts, verde-lima. */
 .cabecalho-pagina--destaque .cabecalho-pagina__titulo {
   color: var(--color-destaque);
 }

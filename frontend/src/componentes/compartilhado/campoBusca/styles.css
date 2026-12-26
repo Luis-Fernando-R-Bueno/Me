@@ -43,7 +43,7 @@
 .campo-busca__entrada:focus {
   outline: none;
   border-color: var(--color-text);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 4px rgba(247, 247, 242, 0.45);
 }
 
 /* O "x" do navegador (azul no Chrome) sai; no lugar, o botao proprio, no visual do site. */
