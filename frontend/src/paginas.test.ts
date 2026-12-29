@@ -1,6 +1,6 @@
-import { ENDERECO_DO_SITE } from './componentes/compartilhado/enderecoDoSite'
-import { NOME_DO_SITE } from './componentes/compartilhado/site'
-import { REGISTROS } from './componentes/registros/registrosDados'
+import { ENDERECO_DO_SITE } from './dados/enderecoDoSite'
+import { NOME_DO_SITE } from './dados/site'
+import { REGISTROS } from './dados/registrosDados'
 import {
   PAGINAS,
   PAGINA_NAO_ENCONTRADA,

@@ -3,10 +3,10 @@
 // gigante que corre na horizontal e a espiral dos ultimos registros, que faz a ponte entre a frase e o
 // rodape. O rodape, o mesmo das outras paginas, vem do layoutPrincipal, que aqui deixa as partes de
 // ponta a ponta, o menu acompanhando o fundo e a rolagem suave.
-import useDadosPagina from '../../componentes/compartilhado/useDadosPagina'
-import AberturaInicio from '../../componentes/inicio/aberturaInicio'
-import EspiralRegistros from '../../componentes/inicio/espiralRegistros'
-import FraseGigante from '../../componentes/inicio/fraseGigante'
+import useDadosPagina from '../../hooks/useDadosPagina'
+import AberturaInicio from './componentes/aberturaInicio'
+import EspiralRegistros from './componentes/espiralRegistros'
+import FraseGigante from './componentes/fraseGigante'
 
 function Inicio() {
   useDadosPagina()

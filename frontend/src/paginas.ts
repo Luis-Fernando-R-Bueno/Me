@@ -3,11 +3,11 @@
 // lista das paginas e o que se monta com ela (o HTML de cada uma, o sitemap.xml, o robots.txt e o
 // llms.txt); o gerarPaginas.mjs, depois do build, grava os arquivos. Tudo sai dos mesmos dados das
 // telas, para nunca ficar diferente delas.
-import { ENDERECO_DO_SITE } from './componentes/compartilhado/enderecoDoSite'
-import { DESCRICAO_DO_SITE, NOME_DO_SITE } from './componentes/compartilhado/site'
-import { REGISTROS, registrosDaSecao } from './componentes/registros/registrosDados'
-import { SECOES } from './componentes/registros/secoesDados'
-import { DESCRICAO_SOBRE_MIM, TITULO_SOBRE_MIM } from './componentes/sobreMim/sobreMimDados'
+import { ENDERECO_DO_SITE } from './dados/enderecoDoSite'
+import { DESCRICAO_DO_SITE, NOME_DO_SITE } from './dados/site'
+import { REGISTROS, registrosDaSecao } from './dados/registrosDados'
+import { SECOES } from './dados/secoesDados'
+import { DESCRICAO_SOBRE_MIM, TITULO_SOBRE_MIM } from './dados/sobreMimDados'
 import { ROTA_INICIO, ROTA_SOBRE_MIM, rotaDoRegistro } from './rotas'
 
 export type Pagina = {

@@ -1,6 +1,6 @@
 // Tela da pagina nao encontrada: qualquer endereco que nao existe. So composicao.
-import useDadosPagina from '../../componentes/compartilhado/useDadosPagina'
-import AvisoNaoEncontrada from '../../componentes/naoEncontrada/avisoNaoEncontrada'
+import useDadosPagina from '../../hooks/useDadosPagina'
+import AvisoNaoEncontrada from './componentes/avisoNaoEncontrada'
 
 function NaoEncontrada() {
   useDadosPagina()

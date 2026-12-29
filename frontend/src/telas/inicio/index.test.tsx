@@ -2,8 +2,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Inicio from '.'
-import { FATIAS_POR_CARTAO, MAXIMO_DE_CARTOES } from '../../componentes/inicio/useEspiral'
-import { ultimosIntercalados } from '../../componentes/registros/registrosDados'
+import { FATIAS_POR_CARTAO, MAXIMO_DE_CARTOES } from './hooks/useEspiral'
+import { ultimosIntercalados } from '../../dados/registrosDados'
 import { rotaDoRegistro } from '../../rotas'
 
 describe('Inicio', () => {

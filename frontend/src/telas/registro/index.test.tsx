@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { REGISTROS } from '../../componentes/registros/registrosDados'
-import { secaoDoId } from '../../componentes/registros/secoesDados'
+import { REGISTROS } from '../../dados/registrosDados'
+import { secaoDoId } from '../../dados/secoesDados'
 import { rotaDoRegistro } from '../../rotas'
 import Registro from '.'
 

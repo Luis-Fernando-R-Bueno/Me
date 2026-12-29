@@ -5,7 +5,7 @@
 
 /* As cores de base. A classe .paleta-escura as aplica de novo a uma parte da pagina, e a .paleta-clara
    (abaixo) aplica as cores claras: o menu da pagina inicial as usa em cima de um bloco de
-   cor (compartilhado/useMenuAcompanhaFundo). */
+   cor (hooks/useMenuAcompanhaFundo). */
 :root,
 .paleta-escura {
   --color-background: #000000;

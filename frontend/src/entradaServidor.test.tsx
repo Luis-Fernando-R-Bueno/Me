@@ -5,7 +5,7 @@ import { hydrateRoot, type Root } from 'react-dom/client'
 import { prerender } from 'react-dom/static'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import { REGISTROS } from './componentes/registros/registrosDados'
+import { REGISTROS } from './dados/registrosDados'
 import { desenharPagina } from './entradaServidor'
 import { rotaDoRegistro } from './rotas'
 
