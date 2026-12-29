@@ -6,9 +6,9 @@ import { useEffect, useRef, type RefObject } from 'react'
 // linha preta entre os dois), em qualquer ponto da volta: na frente, de lado e atras. Cada um fica
 // bem mais alto que o anterior. Os cartoes sao colocados em 3D com o CSS (rotateY em volta do eixo,
 // com a perspectiva), e o olho fica sempre na altura do cartao, um pouco acima: cada volta aparece
-// igual, como uma elipse vista de cima, com o lado da frente mais baixo, maior, claro e por cima, e o
-// de tras mais alto, menor, mais perto do eixo, escuro e por baixo (cada cartao e uma camada: o da
-// frente cobre o de tras). A mola e mais alta que a tela: com o palco preso, ela sobe enquanto a
+// igual, como uma elipse vista de cima, com o lado da frente mais baixo, maior e por cima, e o de tras
+// mais alto, menor, mais perto do eixo e por baixo, de costas, com o verso escuro (cada cartao e uma
+// camada: o da frente cobre o de tras). A mola e mais alta que a tela: com o palco preso, ela sobe enquanto a
 // pagina rola, como uma camera descendo por ela, do alto ate a base. Ao mesmo tempo, todos os
 // cartoes sobem juntos pela mola, e o do alto some e reaparece na base, numa sequencia sem fim; com a
 // pagina parada, arrastar na horizontal tambem gira a mola, que segue girando ao soltar. O CSS
@@ -42,9 +42,6 @@ export const ESPIRAL = {
   // girados encolhem mais), e no minimo, em larguras do cartao, para uma mola estreita nao deformar.
   perspectiva: 2.5,
   perspectivaMinima: 4,
-  // A luz do cartao atras do eixo (filter: brightness); na frente, 1. Escurece sem ficar
-  // transparente.
-  luzAtras: 0.35,
   // Quantas posicoes os cartoes andam enquanto a parte passa pela tela (da borda de baixo, ao entrar,
   // a borda de cima, ao sair).
   passos: 10,
@@ -65,6 +62,12 @@ export const ESPIRAL = {
   // A troca entre a espiral e o carrossel (o botao ao lado da mola): quanto os cartoes levam para ir de
   // um lugar ao outro (ms; o mesmo das transicoes do CSS de quem usa).
   duracaoDaTroca: 800,
+  // O que o CSS deixa de desenhar: quantos graus alem do perfil (de onde a frente deixa de ser vista)
+  // um cartao ainda conta como visto dos dois lados (ladoVisivel), e quanto a legenda curva desce abaixo
+  // dele, em rem (o tamanho da fonte da pagina, que quem le pode aumentar; a legenda, com o vao e duas
+  // linhas de titulo, tem uns 5,5), para o cartao so contar como fora da tela com ela.
+  folgaDoLado: 10,
+  legendaAbaixo: 8,
 } as const
 
 // Cada cartao e curvo, um pedaco do cilindro da mola: feito de faixas verticais estreitas, cada uma
@@ -83,15 +86,19 @@ export const ATRIBUTO_PALCO = 'data-espiral-palco'
 export const ATRIBUTO_CARTAO = 'data-espiral-cartao'
 // Na parte, durante a troca entre a espiral e o carrossel (as transicoes, no CSS).
 export const ATRIBUTO_TROCANDO = 'data-espiral-trocando'
-// Na parte, com o carrossel (sem o esmaecido da borda de baixo, que apagaria as legendas, no CSS).
-export const ATRIBUTO_CARROSSEL = 'data-espiral-carrossel'
 // Na parte, enquanto a mola e girada com o mouse ou o dedo (o cursor de agarrar, no CSS).
 export const ATRIBUTO_ARRASTANDO = 'data-espiral-arrastando'
+// Em cada cartao, para o CSS nao desenhar o que nao aparece: o cartao todo acima ou abaixo da tela (sem
+// as faixas e a legenda curva; o link e a legenda de verdade continuam no Tab e no leitor de tela) e o
+// lado dele que aparece (ladoVisivel; de frente, sem as faixas do verso; de costas, sem as da frente e
+// sem a legenda curva).
+export const ATRIBUTO_FORA = 'data-espiral-fora'
+export const ATRIBUTO_LADO = 'data-lado'
 // Para o CSS das faixas de cada cartao (ver curvaDoCartao): na parte, o arco de cada cartao e a
-// distancia do eixo ate as faixas; em cada cartao, o angulo dele em volta do eixo e a opacidade.
+// distancia do eixo ate as faixas; em cada cartao, a opacidade (ao sumir e reaparecer entre o alto e a
+// base).
 export const VARIAVEL_ARCO = '--espiral-arco'
 export const VARIAVEL_RAIO = '--espiral-raio'
-export const VARIAVEL_ANGULO = '--espiral-angulo'
 export const VARIAVEL_OPACIDADE = '--espiral-opacidade'
 
 const GRAU = Math.PI / 180
@@ -278,7 +285,6 @@ export function posicaoNoAnel(lugar: number, mola: Mola): PosicaoNaEspiral {
     alturaDoEixo: mola.base,
     angulo,
     escala: 1,
-    luz: ESPIRAL.luzAtras + (1 - ESPIRAL.luzAtras) * frente,
     opacidade: 1,
     camada: Math.round(frente * 1000),
   }
@@ -286,8 +292,8 @@ export function posicaoNoAnel(lugar: number, mola: Mola): PosicaoNaEspiral {
 
 // A curva dos cartoes na mola: o cilindro em que eles se enrolam (com a mesma volta do prisma de uma
 // face por cartao, entao o vao entre um cartao e o seguinte continua o mesmo), o arco que cada cartao
-// (do tamanho na mola, com o aumento) cobre nele (graus; a largura do cartao, enrolada) e a distancia do eixo ate cada faixa (px), para as
-// faixas, planas, encostarem uma na outra pela borda.
+// (do tamanho na mola, com o aumento) cobre nele (graus; a largura do cartao, enrolada) e a
+// distancia do eixo ate cada faixa (px), para as faixas, planas, encostarem uma na outra pela borda.
 export function curvaDoCartao(mola: Mola, larguraDoCartao: number): { arco: number; raio: number } {
   const metade = Math.PI / mola.porVolta
   const cilindro = mola.raio * (Math.tan(metade) / metade)
@@ -297,6 +303,22 @@ export function curvaDoCartao(mola: Mola, larguraDoCartao: number): { arco: numb
     return { arco: 0, raio: cilindro }
   }
   return { arco: arco / GRAU, raio: larguraDoCartao / FATIAS_POR_CARTAO / (2 * Math.tan(passo / 2)) }
+}
+
+// O lado do cartao que aparece para quem olha, no angulo dele em volta do eixo (graus) e com o arco que
+// ele cobre no cilindro (graus; curvaDoCartao): so a frente, so o verso ou, de perfil, os dois. A frente
+// deixa de ser vista no angulo em que o olho (a perspectiva, a frente da mola) fica na linha da face do
+// prisma; a folgaDoLado cobre a inclinacao da vista de cima, que muda um pouco esse angulo.
+export function ladoVisivel(angulo: number, arco: number, mola: Mola): 'frente' | 'verso' | 'ambos' {
+  const daFrente = Math.abs(angulo - 360 * Math.round(angulo / 360))
+  const limite = Math.acos(mola.raio / Math.max(mola.raio + mola.perspectiva, 1)) / GRAU
+  if (daFrente + arco / 2 < limite - ESPIRAL.folgaDoLado) {
+    return 'frente'
+  }
+  if (daFrente - arco / 2 > limite + ESPIRAL.folgaDoLado) {
+    return 'verso'
+  }
+  return 'ambos'
 }
 
 // Onde aparece na tela um ponto do cartao que esta no lugar do caminho: u e v sao o ponto no cartao, a
@@ -326,8 +348,6 @@ export type PosicaoNaEspiral = {
   angulo: number
   // O tamanho do cartao, so ao sumir e reaparecer entre o alto e a base; na mola, 1.
   escala: number
-  // O quanto o cartao fica claro (filter: brightness), de luzAtras, atras, a 1, na frente.
-  luz: number
   // So o sumir e o reaparecer entre o alto e a base.
   opacidade: number
   // A ordem de cima para baixo (z-index): o que passa na frente fica por cima.
@@ -359,7 +379,6 @@ export function posicaoNaEspiral(lugar: number, quantidade: number, mola: Mola):
     alturaDoEixo: mola.base - caminho * mola.subida,
     angulo,
     escala: 0.6 + 0.4 * presenca,
-    luz: ESPIRAL.luzAtras + (1 - ESPIRAL.luzAtras) * frente,
     opacidade: presenca,
     // Em milesimos, para dois vizinhos quase nunca ficarem na mesma camada.
     camada: Math.round(frente * 1000),
@@ -385,10 +404,22 @@ export function progressoPreso(topo: number, alturaDaParte: number, alturaDaTela
   return Math.min(Math.max(-topo / percurso, 0), 1)
 }
 
+// Escreve um estilo so quando ele muda: reescrever uma variavel do cartao, mesmo com o mesmo valor, faz
+// o navegador recalcular as faixas dele.
+function definirEstilo(elemento: HTMLElement, nome: string, valor: string) {
+  if (elemento.style.getPropertyValue(nome) !== valor) {
+    elemento.style.setProperty(nome, valor)
+  }
+}
+
 // Liga a espiral na parte: monta o palco (data-espiral) e poe cada cartao no lugar dele a cada
 // rolagem (uma vez por quadro) e ao mudar o tamanho da janela; os que nao cabem na mola ficam
-// escondidos. Ao desligar, tudo volta a grade. Com carrossel, a mola vira o anel (montarAnel), e os
-// cartoes deslizam de um lugar ao outro na troca (ATRIBUTO_TROCANDO, com as transicoes no CSS).
+// escondidos. Os tamanhos (dos cartoes, da faixa do fim e da fonte) so sao medidos ao ligar e ao mudar
+// o tamanho da janela; a cada quadro, so as caixas da parte e do palco, que andam com a rolagem. Cada
+// cartao e marcado (ATRIBUTO_FORA, ATRIBUTO_LADO) para o CSS nao desenhar o que nao aparece, menos
+// durante a troca de modo, em que os cartoes podem atravessar a tela. Ao desligar, tudo volta a grade.
+// Com carrossel, a mola vira o anel (montarAnel), e os cartoes deslizam de um lugar ao outro na troca
+// (ATRIBUTO_TROCANDO, com as transicoes no CSS).
 export default function useEspiral(parte: RefObject<HTMLElement | null>, carrossel = false) {
   const modo = useRef(carrossel)
   const trocar = useRef(() => {})
@@ -411,26 +442,30 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>, carross
     // arraste valem um lugar (na frente da mola, um lugar e um cartao para o lado, com o vao).
     let giro = 0
     let pixelsPorLugar = 1
+    // O que so muda com o tamanho da janela: o tamanho do cartao (o maior deles: o offset nao conta o
+    // transform, e os escondidos medem 0), a faixa do fim da parte (o padding de baixo dela) e o tamanho
+    // da fonte da pagina (o rem, da legenda).
+    let larguraDoCartao = 0
+    let alturaDoCartao = 0
+    let faixa = 0
+    let rem = 16
+    const medir = () => {
+      larguraDoCartao = Math.max(0, ...cartoes.map((cartao) => cartao.offsetWidth))
+      alturaDoCartao = Math.max(0, ...cartoes.map((cartao) => cartao.offsetHeight))
+      faixa = parseFloat(window.getComputedStyle(elemento).paddingBottom) || 0
+      rem = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16
+    }
     const desenhar = () => {
       quadro = 0
-      // O tamanho do cartao, o maior deles (o offset nao conta o transform, e os escondidos medem 0).
-      const { width, height } = palco.getBoundingClientRect()
+      const { width, height, top: topoDoPalco } = palco.getBoundingClientRect()
       const caixa = elemento.getBoundingClientRect()
       // A camera chega a base telasNoFim telas antes de o palco soltar. O palco preso nao entra no
       // padding de baixo da parte (a faixa do fim): ele solta onde ela comeca.
-      const faixa = parseFloat(getComputedStyle(elemento).paddingBottom) || 0
       const caminho = parado
         ? 0
         : progressoPreso(caixa.top, caixa.height - faixa - ESPIRAL.telasNoFim * window.innerHeight, window.innerHeight)
-      const larguraDoCartao = Math.max(0, ...cartoes.map((cartao) => cartao.offsetWidth))
-      const medidas = {
-        largura: width,
-        altura: height,
-        larguraDoCartao,
-        alturaDoCartao: Math.max(0, ...cartoes.map((cartao) => cartao.offsetHeight)),
-      }
+      const medidas = { largura: width, altura: height, larguraDoCartao, alturaDoCartao }
       const anel = modo.current
-      elemento.toggleAttribute(ATRIBUTO_CARROSSEL, anel)
       const mola = anel ? montarAnel(medidas, noAnel) : montarMola(medidas, caminho, parado)
       // Um lugar, na frente da mola: a face do prisma (com a mola fechada, o cartao e o vao).
       pixelsPorLugar = Math.max(2 * mola.raio * Math.tan(Math.PI / mola.porVolta), 1)
@@ -442,32 +477,52 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>, carross
       // O aumento em 3D (scale3d, com a profundidade): o scale comum nao aumenta o translateZ das faixas,
       // e elas sairiam do cilindro (os cartoes, maiores, se sobreporiam).
       const tamanho = mola.tamanho.toFixed(4)
-      elemento.style.setProperty(VARIAVEL_ARCO, `${curva.arco.toFixed(3)}deg`)
-      elemento.style.setProperty(VARIAVEL_RAIO, `${(curva.raio / mola.tamanho).toFixed(1)}px`)
+      definirEstilo(elemento, VARIAVEL_ARCO, `${curva.arco.toFixed(3)}deg`)
+      definirEstilo(elemento, VARIAVEL_RAIO, `${(curva.raio / mola.tamanho).toFixed(1)}px`)
+      // Fora da tela: o cartao todo acima ou abaixo dela, contando a metade do cartao (com o aumento)
+      // em cima, a legenda curva embaixo e, dos dois lados, a elipse (o cartao fica ate ela acima ou
+      // abaixo do eixo, pelo angulo, e as faixas nas pontas do arco, um pouco alem). Na troca de modo,
+      // nada e marcado: os cartoes podem atravessar a tela. Parada, a mola nao acompanha a rolagem (sem
+      // redesenhar, a marca ficaria velha), e cabe inteira na area.
+      const trocando = elemento.hasAttribute(ATRIBUTO_TROCANDO)
+      const marcarFora = !parado && !trocando
+      const acima = (alturaDoCartao * mola.tamanho) / 2
+      const abaixo = acima + ESPIRAL.legendaAbaixo * rem * mola.tamanho
+      const elipse = mola.raio * Math.sin(ESPIRAL.inclinacao * GRAU)
 
       cartoes.forEach((cartao, indice) => {
         if (indice >= naMola) {
-          cartao.style.display = 'none'
+          definirEstilo(cartao, 'display', 'none')
           return
         }
-        cartao.style.removeProperty('display')
+        definirEstilo(cartao, 'display', '')
         const lugar = (((indice + andado) % naMola) + naMola) % naMola
         const posicao = anel ? posicaoNoAnel(lugar, mola) : posicaoNaEspiral(lugar, naMola, mola)
         const { alturaDoEixo, escala, opacidade, camada } = posicao
         const anterior = angulos[indice]
         const angulo = anterior === undefined ? posicao.angulo : posicao.angulo + 360 * Math.round((anterior - posicao.angulo) / 360)
         angulos[indice] = angulo
+        const altura = topoDoPalco + alturaDoEixo
+        const fora = marcarFora && (altura + elipse + abaixo < 0 || altura - elipse - acima > window.innerHeight)
+        if (cartao.hasAttribute(ATRIBUTO_FORA) !== fora) {
+          cartao.toggleAttribute(ATRIBUTO_FORA, fora)
+        }
+        const lado = trocando ? 'ambos' : ladoVisivel(angulo, curva.arco, mola)
+        if (cartao.getAttribute(ATRIBUTO_LADO) !== lado) {
+          cartao.setAttribute(ATRIBUTO_LADO, lado)
+        }
         // As contas do pontoNaTela, com a origem no canto do palco (transform-origin: 0 0, no CSS), ate o
         // giro em volta do eixo: o cartao fica com o meio no eixo, e cada faixa dele vai para o cilindro
-        // (no CSS). O angulo e a opacidade vao para as faixas: a luz de cada uma sai do angulo dela, e a
-        // opacidade no cartao inteiro o achataria (o 3D das faixas precisa do cartao sem ela).
+        // (no CSS). A opacidade vai para as faixas (que misturam a cor delas com a do fundo): no cartao
+        // inteiro, ela o achataria (o 3D das faixas precisa do cartao sem ela).
         cartao.style.transform =
           `translate(${mola.eixo.toFixed(1)}px, ${alturaDoEixo.toFixed(1)}px) perspective(${mola.perspectiva.toFixed(0)}px) ` +
           `translateZ(${(-mola.raio).toFixed(1)}px) rotateX(${-ESPIRAL.inclinacao}deg) rotateY(${angulo.toFixed(2)}deg) ` +
           `scale(${escala.toFixed(3)}) scale3d(${tamanho}, ${tamanho}, ${tamanho}) translate(-50%, -50%)`
-        cartao.style.setProperty(VARIAVEL_ANGULO, `${angulo.toFixed(2)}deg`)
-        cartao.style.setProperty(VARIAVEL_OPACIDADE, opacidade.toFixed(3))
-        cartao.style.zIndex = String(camada)
+        // O transform muda em quase todo quadro: vai sempre. O resto, so quando muda (a opacidade sem os
+        // zeros do fim, para "1.000" nao ser escrito de novo por cima de "1").
+        definirEstilo(cartao, VARIAVEL_OPACIDADE, String(Number(opacidade.toFixed(3))))
+        definirEstilo(cartao, 'z-index', String(camada))
       })
     }
     const pedir = () => {
@@ -581,18 +636,29 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>, carross
     const semArrastarLink = (evento: DragEvent) => evento.preventDefault()
 
     // A troca entre a espiral e o carrossel: as transicoes ligadas (ATRIBUTO_TROCANDO) pelo tempo dela, e
-    // os cartoes no lugar novo no quadro seguinte (ja com elas ligadas). Parado, troca de uma vez.
+    // os cartoes no lugar novo no quadro seguinte (ja com elas ligadas). Parado, troca de uma vez. No fim
+    // da troca, um desenho novo marca de novo os cartoes fora da tela e o lado de cada um.
     let fimDaTroca = 0
     trocar.current = () => {
       if (!parado) {
         elemento.setAttribute(ATRIBUTO_TROCANDO, '')
         window.clearTimeout(fimDaTroca)
-        fimDaTroca = window.setTimeout(() => elemento.removeAttribute(ATRIBUTO_TROCANDO), ESPIRAL.duracaoDaTroca + 50)
+        fimDaTroca = window.setTimeout(() => {
+          elemento.removeAttribute(ATRIBUTO_TROCANDO)
+          pedir()
+        }, ESPIRAL.duracaoDaTroca + 50)
       }
       pedir()
     }
+    // A janela mudou de tamanho: os cartoes e a faixa do fim (pelo CSS, do tamanho da tela) tambem.
+    const aoRedimensionar = () => {
+      medir()
+      pedir()
+    }
 
+    // Medido com o palco montado: na grade, sem o ATRIBUTO_ESTADO, o cartao tem outro tamanho.
     elemento.setAttribute(ATRIBUTO_ESTADO, 'ativa')
+    medir()
     desenhar()
     if (!parado) {
       window.addEventListener('scroll', pedir, { passive: true })
@@ -603,7 +669,7 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>, carross
       areaDoGiro.addEventListener('click', segurarClique, true)
       areaDoGiro.addEventListener('dragstart', semArrastarLink)
     }
-    window.addEventListener('resize', pedir)
+    window.addEventListener('resize', aoRedimensionar)
 
     return () => {
       cancelAnimationFrame(quadro)
@@ -611,9 +677,8 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>, carross
       trocar.current = () => {}
       window.clearTimeout(fimDaTroca)
       elemento.removeAttribute(ATRIBUTO_TROCANDO)
-      elemento.removeAttribute(ATRIBUTO_CARROSSEL)
       window.removeEventListener('scroll', pedir)
-      window.removeEventListener('resize', pedir)
+      window.removeEventListener('resize', aoRedimensionar)
       areaDoGiro.removeEventListener('pointerdown', comecar)
       areaDoGiro.removeEventListener('pointermove', mover)
       areaDoGiro.removeEventListener('pointerup', soltar)
@@ -627,9 +692,10 @@ export default function useEspiral(parte: RefObject<HTMLElement | null>, carross
       cartoes.forEach((cartao) => {
         cartao.style.removeProperty('display')
         cartao.style.removeProperty('transform')
-        cartao.style.removeProperty(VARIAVEL_ANGULO)
         cartao.style.removeProperty(VARIAVEL_OPACIDADE)
         cartao.style.removeProperty('z-index')
+        cartao.removeAttribute(ATRIBUTO_FORA)
+        cartao.removeAttribute(ATRIBUTO_LADO)
       })
     }
   }, [parte])

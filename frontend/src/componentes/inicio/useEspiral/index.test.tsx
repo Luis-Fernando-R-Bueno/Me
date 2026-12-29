@@ -1,19 +1,20 @@
 // @vitest-environment jsdom
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { useRef } from 'react'
 import useEspiral, {
   ATRIBUTO_ESTADO,
   ESPIRAL,
   FATIAS_POR_CARTAO,
   MAXIMO_DE_CARTOES,
-  VARIAVEL_ANGULO,
   VARIAVEL_ARCO,
   VARIAVEL_OPACIDADE,
   VARIAVEL_RAIO,
-  ATRIBUTO_CARROSSEL,
+  ATRIBUTO_FORA,
+  ATRIBUTO_LADO,
   ATRIBUTO_TROCANDO,
   completarAte,
   curvaDoCartao,
+  ladoVisivel,
   montarAnel,
   montarMola,
   pontoNaTela,
@@ -158,8 +159,6 @@ describe('montarAnel e posicaoNoAnel', () => {
     expect(posicaoNoAnel(2.5, anel).angulo).toBeCloseTo(90)
     expect(posicaoNoAnel(9.9999, anel).x).toBeCloseTo(frente.x, 0)
     expect(posicaoNoAnel(9.9999, anel).y).toBeCloseTo(frente.y, 0)
-    expect(frente.luz).toBeCloseTo(1)
-    expect(atras.luz).toBeCloseTo(ESPIRAL.luzAtras)
     expect(frente.camada).toBeGreaterThan(atras.camada)
     for (let lugar = 0; lugar < anel.porVolta; lugar += 0.25) {
       expect(posicaoNoAnel(lugar, anel).opacidade).toBe(1)
@@ -224,12 +223,10 @@ describe('posicaoNaEspiral', () => {
     expect(posicaoNaEspiral(lugarDoAngulo(0.25), quantidade, mola).angulo).toBeCloseTo(90)
   })
 
-  it('o da frente fica claro e por cima; o de tras, escuro e por baixo, mas sem ficar transparente', () => {
+  it('o da frente fica por cima; o de tras, por baixo, mas sem ficar transparente', () => {
     const frente = posicaoNaEspiral(lugarDoAngulo(1), quantidade, mola)
     const atras = posicaoNaEspiral(lugarDoAngulo(1.5), quantidade, mola)
 
-    expect(frente.luz).toBeCloseTo(1)
-    expect(atras.luz).toBeCloseTo(ESPIRAL.luzAtras)
     expect(frente.camada).toBeGreaterThan(atras.camada)
     // Cada cartao e uma camada: nao se ve um atraves do outro.
     expect(frente.opacidade).toBe(1)
@@ -319,6 +316,31 @@ describe('curvaDoCartao', () => {
   })
 })
 
+describe('ladoVisivel', () => {
+  const { arco } = curvaDoCartao(mola, medidas.larguraDoCartao)
+
+  it('de frente, so a frente; de costas, so o verso; de perfil, os dois', () => {
+    expect(ladoVisivel(0, arco, mola)).toBe('frente')
+    expect(ladoVisivel(360, arco, mola)).toBe('frente')
+    expect(ladoVisivel(-20, arco, mola)).toBe('frente')
+    expect(ladoVisivel(90, arco, mola)).toBe('ambos')
+    expect(ladoVisivel(-90, arco, mola)).toBe('ambos')
+    expect(ladoVisivel(180, arco, mola)).toBe('verso')
+    expect(ladoVisivel(-180, arco, mola)).toBe('verso')
+    expect(ladoVisivel(540, arco, mola)).toBe('verso')
+  })
+
+  it('a folga vai alem do perfil para os dois lados: um cartao largo (com o arco maior) chega antes nele', () => {
+    // O angulo do perfil: o olho na linha da face do prisma.
+    const perfil = Math.acos(mola.raio / (mola.raio + mola.perspectiva)) * (180 / Math.PI)
+    expect(ladoVisivel(perfil - arco / 2 - ESPIRAL.folgaDoLado - 1, arco, mola)).toBe('frente')
+    expect(ladoVisivel(perfil - arco / 2 - ESPIRAL.folgaDoLado + 1, arco, mola)).toBe('ambos')
+    expect(ladoVisivel(perfil + arco / 2 + ESPIRAL.folgaDoLado - 1, arco, mola)).toBe('ambos')
+    expect(ladoVisivel(perfil + arco / 2 + ESPIRAL.folgaDoLado + 1, arco, mola)).toBe('verso')
+    expect(ladoVisivel(perfil - arco / 2 - ESPIRAL.folgaDoLado - 1, arco + 10, mola)).toBe('ambos')
+  })
+})
+
 function Parte({ quantidade = 3, unicos = quantidade, carrossel = false }: { quantidade?: number; unicos?: number; carrossel?: boolean }) {
   const parte = useRef<HTMLElement>(null)
   useEspiral(parte, carrossel)
@@ -339,8 +361,30 @@ function Parte({ quantidade = 3, unicos = quantidade, carrossel = false }: { qua
 
 describe('useEspiral', () => {
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
   })
+
+  // Um palco de 1400 por 800, com cartoes de 240 por 300 e cada quadro desenhado na hora, com o topo do
+  // palco (e da parte) em topo. rolar muda o topo e manda a rolagem.
+  function montarTela(topo: number) {
+    const largura = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(240)
+    const altura = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300)
+    const caixa = vi.spyOn(Element.prototype, 'getBoundingClientRect')
+    caixa.mockReturnValue({ width: 1400, height: 800, top: topo } as DOMRect)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((quadro) => {
+      quadro(0)
+      return 0
+    })
+    const rolar = (novo: number) => {
+      caixa.mockReturnValue({ width: 1400, height: 800, top: novo } as DOMRect)
+      fireEvent.scroll(window)
+    }
+    return { largura, altura, rolar }
+  }
+  const mostrados = (parte: HTMLElement) =>
+    [...parte.querySelectorAll<HTMLElement>('li')].filter((cartao) => cartao.style.display !== 'none')
+  const fora = (cartao: HTMLElement) => cartao.hasAttribute(ATRIBUTO_FORA)
 
   it('monta o palco e poe cada cartao num lugar da mola; ao desligar, tudo volta a grade', () => {
     const { getByTestId, unmount } = render(<Parte />)
@@ -352,7 +396,6 @@ describe('useEspiral', () => {
       expect(cartao.style.transform).toMatch(
         /^translate\(.+\) perspective\(\d+px\) translateZ\(-?[\d.]+px\) rotateX\(-?[\d.]+deg\) rotateY\(-?[\d.]+deg\) scale\(.+\) translate\(-50%, -50%\)$/,
       )
-      expect(cartao.style.getPropertyValue(VARIAVEL_ANGULO)).toMatch(/deg$/)
       expect(cartao.style.getPropertyValue(VARIAVEL_OPACIDADE)).not.toBe('')
       expect(cartao.style.opacity).toBe('')
       expect(cartao.style.zIndex).not.toBe('')
@@ -365,7 +408,6 @@ describe('useEspiral', () => {
     expect(parte).not.toHaveAttribute(ATRIBUTO_ESTADO)
     for (const cartao of cartoes) {
       expect(cartao.style.transform).toBe('')
-      expect(cartao.style.getPropertyValue(VARIAVEL_ANGULO)).toBe('')
       expect(cartao.style.getPropertyValue(VARIAVEL_OPACIDADE)).toBe('')
     }
     expect(parte.style.getPropertyValue(VARIAVEL_ARCO)).toBe('')
@@ -409,7 +451,6 @@ describe('useEspiral', () => {
     rerender(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} carrossel />)
 
     expect(parte).toHaveAttribute(ATRIBUTO_TROCANDO)
-    expect(parte).toHaveAttribute(ATRIBUTO_CARROSSEL)
     expect(cartoes.slice(10).every((cartao) => cartao.style.display === 'none')).toBe(true)
     expect(cartoes.slice(0, 10).every((cartao) => cartao.style.display === '')).toBe(true)
     // O transform comeca pelo lugar do eixo na tela: no anel, o mesmo para todos.
@@ -420,8 +461,100 @@ describe('useEspiral', () => {
     rerender(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
 
     expect(cartoes.every((cartao) => cartao.style.display === '')).toBe(true)
-    expect(parte).not.toHaveAttribute(ATRIBUTO_CARROSSEL)
     vi.useRealTimers()
+  })
+
+  it('mede os cartoes so ao ligar e ao mudar o tamanho da janela, e nao a cada rolagem', () => {
+    const tela = montarTela(0)
+    const estilo = vi.spyOn(window, 'getComputedStyle')
+    const { getByTestId } = render(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+    const primeiro = mostrados(getByTestId('parte'))[0]
+
+    expect(tela.largura).toHaveBeenCalled()
+    expect(tela.altura).toHaveBeenCalled()
+    expect(estilo).toHaveBeenCalled()
+    tela.largura.mockClear()
+    tela.altura.mockClear()
+    estilo.mockClear()
+
+    // A rolagem redesenha (o cartao anda), sem medir de novo.
+    const antes = primeiro.style.transform
+    tela.rolar(-300)
+    expect(primeiro.style.transform).not.toBe(antes)
+    expect(tela.largura).not.toHaveBeenCalled()
+    expect(tela.altura).not.toHaveBeenCalled()
+    expect(estilo).not.toHaveBeenCalled()
+
+    fireEvent(window, new Event('resize'))
+    expect(tela.largura).toHaveBeenCalled()
+    expect(tela.altura).toHaveBeenCalled()
+    expect(estilo).toHaveBeenCalled()
+  })
+
+  it('marca os cartoes todos acima ou abaixo da tela e os desmarca quando eles voltam', () => {
+    // O palco bem abaixo da tela: todos fora.
+    const tela = montarTela(5000)
+    const { getByTestId } = render(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+    const cartoes = mostrados(getByTestId('parte'))
+    expect(cartoes.length).toBeGreaterThan(0)
+    expect(cartoes.every(fora)).toBe(true)
+
+    // Com o palco na tela e a camera no alto da mola: os do alto voltam; os da base, abaixo da tela
+    // (a mola e mais alta que ela), continuam fora.
+    tela.rolar(0)
+    const voltaram = cartoes.filter((cartao) => !fora(cartao))
+    expect(voltaram.length).toBeGreaterThan(0)
+    expect(voltaram.length).toBeLessThan(cartoes.length)
+    // So a marca: o cartao em si nao e escondido (o CSS tira so a capa e a legenda curva, e o link
+    // continua no Tab e no leitor de tela).
+    expect(cartoes.every((cartao) => cartao.style.display === '' && cartao.style.visibility === '')).toBe(true)
+
+    // O palco bem acima da tela: todos fora de novo.
+    tela.rolar(-5000)
+    expect(cartoes.every(fora)).toBe(true)
+  })
+
+  it('na troca de modo, nada e marcado fora da tela, com os dois lados de cada cartao; no fim, tudo e marcado de novo', () => {
+    montarTela(5000)
+    // So o relogio do fim da troca: os quadros continuam desenhados na hora (montarTela).
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { getByTestId, rerender } = render(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+    const parte = getByTestId('parte')
+    expect(mostrados(parte).every(fora)).toBe(true)
+
+    rerender(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} carrossel />)
+    const noAnel = mostrados(parte)
+    expect(parte).toHaveAttribute(ATRIBUTO_TROCANDO)
+    expect(noAnel.some(fora)).toBe(false)
+    expect(noAnel.every((cartao) => cartao.getAttribute(ATRIBUTO_LADO) === 'ambos')).toBe(true)
+
+    vi.advanceTimersByTime(ESPIRAL.duracaoDaTroca + 100)
+    expect(parte).not.toHaveAttribute(ATRIBUTO_TROCANDO)
+    expect(noAnel.every(fora)).toBe(true)
+    // No anel, os de tras ficam de costas.
+    expect(noAnel.some((cartao) => cartao.getAttribute(ATRIBUTO_LADO) === 'verso')).toBe(true)
+  })
+
+  it('marca o lado de cada cartao: de frente, de perfil e de costas', () => {
+    montarTela(0)
+    const { getByTestId } = render(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+    const lados = new Set(mostrados(getByTestId('parte')).map((cartao) => cartao.getAttribute(ATRIBUTO_LADO)))
+
+    expect(lados).toEqual(new Set(['frente', 'ambos', 'verso']))
+  })
+
+  it('ao desligar, tira as marcas de fora da tela e de lado', () => {
+    const tela = montarTela(0)
+    const { getByTestId, unmount } = render(<Parte quantidade={MAXIMO_DE_CARTOES} unicos={10} />)
+    const cartoes = [...getByTestId('parte').querySelectorAll<HTMLElement>('li')]
+    tela.rolar(5000)
+    expect(cartoes.some(fora)).toBe(true)
+    expect(cartoes.some((cartao) => cartao.hasAttribute(ATRIBUTO_LADO))).toBe(true)
+
+    unmount()
+
+    expect(cartoes.some(fora)).toBe(false)
+    expect(cartoes.some((cartao) => cartao.hasAttribute(ATRIBUTO_LADO))).toBe(false)
   })
 
   it('com o sistema pedindo menos movimento, a espiral fica montada, mas parada', () => {

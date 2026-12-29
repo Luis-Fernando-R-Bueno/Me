@@ -53,6 +53,12 @@ describe('Inicio', () => {
       const curva = link.querySelector('.espiral-registros__legenda-curva')
       expect(curva).toHaveAttribute('aria-hidden', 'true')
       expect(curva?.querySelectorAll('.espiral-registros__legenda-fatia')).toHaveLength(FATIAS_POR_CARTAO)
+      // As duas camadas do cartao, em faixas, so para a tela: o verso (na capa) e a frente.
+      expect(link.querySelector('.espiral-registros__capa')).toHaveAttribute('aria-hidden', 'true')
+      expect(link.querySelectorAll('.espiral-registros__capa .espiral-registros__fatia')).toHaveLength(FATIAS_POR_CARTAO)
+      const frente = link.querySelector('.espiral-registros__frente')
+      expect(frente).toHaveAttribute('aria-hidden', 'true')
+      expect(frente?.querySelectorAll('.espiral-registros__frente-fatia')).toHaveLength(FATIAS_POR_CARTAO)
     })
     expect(container.querySelectorAll('.espiral-registros__item')).toHaveLength(registros.length > 0 ? MAXIMO_DE_CARTOES : 0)
     for (const repetido of container.querySelectorAll('.espiral-registros__item[aria-hidden="true"]')) {

@@ -33,17 +33,24 @@
   display: block;
 }
 
-/* O lugar da capa, branco (como todo bloco), que inclina um pouco ao passar o mouse. */
+/* O lugar da capa, branco (como todo bloco), que inclina um pouco ao passar o mouse (na espiral, com a
+   frente do cartao, por cima dela). */
+.espiral-registros__capa,
+.espiral-registros__frente {
+  transition: transform 0.25s ease;
+}
+
 .espiral-registros__capa {
   display: block;
   aspect-ratio: 4 / 5;
   border-radius: 20px;
   background: var(--cor-bloco);
-  transition: transform 0.25s ease;
 }
 
 .espiral-registros__cartao:hover .espiral-registros__capa,
-.espiral-registros__cartao:focus-visible .espiral-registros__capa {
+.espiral-registros__cartao:focus-visible .espiral-registros__capa,
+.espiral-registros__cartao:hover .espiral-registros__frente,
+.espiral-registros__cartao:focus-visible .espiral-registros__frente {
   transform: rotate(-3deg) scale(1.02);
 }
 
@@ -101,12 +108,9 @@
   overflow: clip;
 }
 
-/* A mola e mais alta que a tela: o palco so mostra o que esta nele, e os cartoes esmaecem perto das
-   bordas (embaixo do menu, no alto, e na borda de baixo, do mesmo jeito), em vez de serem cortados. */
+/* O palco, preso na tela. A mola e mais alta que ela: os cartoes entram e saem pelas bordas da tela
+   (no alto, passando por tras do menu, que nao tem fundo aqui). */
 .espiral-registros[data-espiral] .espiral-registros__palco {
-  --esmaece-alto: calc(var(--espiral-topo) - 24px);
-  --esmaece-baixo: calc(var(--espiral-baixo) - 24px);
-
   position: sticky;
   top: 0;
   height: 100svh;
@@ -116,31 +120,11 @@
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent var(--esmaece-alto),
-    #000 calc(var(--esmaece-alto) + 96px),
-    #000 calc(100% - var(--esmaece-baixo) - 96px),
-    transparent calc(100% - var(--esmaece-baixo))
-  );
-  transition: --esmaece-baixo 0.8s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-/* No carrossel, nada passa da altura da tela: sem o esmaecido de baixo (ele vai para alem da borda),
-   que apagaria as legendas. Registrada (@property), a borda dele desliza na troca. */
-@property --esmaece-baixo {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-.espiral-registros[data-espiral-carrossel] .espiral-registros__palco {
-  --esmaece-baixo: -96px;
 }
 
 /* O botao da espiral e do carrossel so existe com a espiral (sem JavaScript, os cartoes ficam na
-   grade). Com ela: numa camada da altura da tela, presa como o palco e por cima dele (fora da mascara
-   dele, que esmaece as bordas), no meio da altura, a esquerda, com o fundo preto por cima dos
+   grade). Com ela: numa camada da altura da tela, presa como o palco e por cima dele, no meio da
+   altura, a esquerda, com o fundo preto por cima dos
    cartoes. A camada nao recebe o ponteiro (a mola continua girando com o mouse embaixo dela), so o
    botao. */
 .espiral-registros__controles {
@@ -170,8 +154,8 @@
 }
 
 /* A troca entre a espiral e o carrossel (ATRIBUTO_TROCANDO, do useEspiral, pelo duracaoDaTroca dele,
-   800ms): cada cartao desliza do lugar de um ate o do outro (transform), e o cilindro, o arco e a luz
-   das faixas mudam junto. Para isso, as variaveis das faixas sao registradas (@property): com tipo,
+   800ms): cada cartao desliza do lugar de um ate o do outro (transform), e o cilindro e o arco das
+   faixas mudam junto. Para isso, as variaveis das faixas sao registradas (@property): com tipo,
    o navegador as anima. */
 @property --espiral-raio {
   syntax: '<length>';
@@ -185,12 +169,6 @@
   initial-value: 0deg;
 }
 
-@property --espiral-angulo {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 0deg;
-}
-
 .espiral-registros[data-espiral-trocando] {
   transition:
     --espiral-raio 0.8s cubic-bezier(0.65, 0, 0.35, 1),
@@ -198,9 +176,7 @@
 }
 
 .espiral-registros[data-espiral-trocando] .espiral-registros__item {
-  transition:
-    transform 0.8s cubic-bezier(0.65, 0, 0.35, 1),
-    --espiral-angulo 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Girando: o cursor de quem segura, tambem em cima dos cartoes. */
@@ -222,14 +198,15 @@
   padding: 0;
 }
 
-/* Na grade, cada cartao e inteiro: as faixas so existem na espiral. */
-.espiral-registros__fatia {
+/* Na grade, cada cartao e inteiro: as faixas (do verso e da frente) so existem na espiral. */
+.espiral-registros__fatia,
+.espiral-registros__frente {
   display: none;
 }
 
 /* Os cartoes sao pedacos curvos do cilindro da mola, a 2px um do outro (a separacao do useEspiral). O
    transform do useEspiral (que conta a partir do canto do palco, transform-origin: 0 0) poe o meio do
-   cartao no eixo, ja girado ate o lugar dele; o cartao, o link e a capa so passam o 3D adiante
+   cartao no eixo, ja girado ate o lugar dele; o cartao, o link, a capa e a frente so passam o 3D adiante
    (preserve-3d, sem opacidade nem filtro, que o achatariam), e as faixas vao para o cilindro. So as
    faixas recebem o ponteiro: a caixa do cartao, no eixo, nao. O useEspiral esconde (display: none) os
    que nao cabem na mola. */
@@ -261,8 +238,8 @@
    faixa mostra so o pedaco dela da legenda (o texto inteiro, da largura do cartao, deslocado ate o
    comeco da faixa e cortado nas bordas dela) e vai para o lugar dela no cilindro, como a faixa do
    cartao logo acima: o texto se dobra com o cartao. De costas para quem olha, a faixa some (o texto
-   apareceria espelhado), e escurece com a luz dela, como as do cartao. As faixas recebem o ponteiro:
-   clicar no titulo abre o registro. */
+   apareceria espelhado). Ao sumir e reaparecer entre o alto e a base, ela fica transparente com o
+   cartao. As faixas recebem o ponteiro: clicar no titulo abre o registro. */
 .espiral-registros__legenda-curva {
   display: none;
 }
@@ -297,7 +274,6 @@
   width: calc(100% / var(--fatias) + 1px);
   overflow: hidden;
   opacity: var(--espiral-opacidade, 1);
-  filter: brightness(var(--fatia-luz));
   transform: translateX(calc((var(--fatias) / 2 - 0.5 - var(--fatia)) * (100% - 1px))) rotateY(var(--fatia-angulo))
     translateZ(var(--espiral-raio, 0px));
   backface-visibility: hidden;
@@ -314,28 +290,32 @@
   padding: 0 20px;
 }
 
-/* O lugar de cada faixa, do cartao ou da legenda: a posicao dela (--fatia, de 0 a 7, pelo nth-child,
-   abaixo), o angulo dela no arco do cartao e a luz dela, pelo angulo em volta do eixo. */
+/* O lugar de cada faixa, do verso, da frente ou da legenda: a posicao dela (--fatia, de 0 a 7, pelo
+   nth-child, abaixo) e o angulo dela no arco do cartao. */
 .espiral-registros[data-espiral] .espiral-registros__fatia,
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia,
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia {
   --fatias: 8;
   --fatia: 0;
   --fatia-angulo: calc((var(--fatia) + 0.5 - var(--fatias) / 2) * var(--espiral-arco, 0deg) / var(--fatias));
-  --fatia-luz: calc(0.35 + 0.65 * (cos(var(--espiral-angulo, 0deg) + var(--fatia-angulo)) + 1) / 2);
 }
 
 /* Cada faixa: 1/8 da largura do cartao (com 1px a mais, coberto pela seguinte, para nao abrir fresta
    entre elas), levada do lugar dela no cartao ate o meio dele, girada em volta do eixo ate o lugar dela
-   no arco do cartao (--espiral-arco) e afastada do eixo ate o cilindro (--espiral-raio). A luz e a de
-   cada faixa: clara de frente para quem olha e escura de costas (de 1 ate a luzAtras do useEspiral,
-   0,35), pelo angulo dela em volta do eixo (o do cartao, --espiral-angulo, mais o dela no arco); assim a
-   curva aparece tambem no claro e escuro. Cada faixa e solida: o cartao de tras fica escuro, mas nao
-   transparente, e o da frente o cobre. A linha preta, da cor do fundo, desenha o vao tambem onde um
-   cartao passa por cima do vizinho: em cima e embaixo de todas as faixas, e nos lados da primeira e da
-   ultima. */
-.espiral-registros[data-espiral] .espiral-registros__fatia {
+   no arco do cartao (--espiral-arco) e afastada do eixo ate o cilindro (--espiral-raio). O cartao tem
+   duas camadas de faixas: o verso (as da capa), de cor lisa, a do bloco escurecida, e a frente, logo
+   acima, na cor do bloco, que some de costas para quem olha (backface-visibility); de costas, aparece
+   o verso. Cada faixa e solida: ao sumir e reaparecer entre o alto e a base, a cor dela se mistura com
+   a do fundo (--espiral-opacidade), em vez de ficar transparente, o que deixaria uma camada aparecer
+   atraves da outra. A linha preta, da cor do fundo, desenha o vao tambem onde um cartao passa por cima
+   do vizinho: em cima e embaixo de todas as faixas, e nos lados da primeira e da ultima, nas duas
+   camadas (de frente, so a frente e desenhada; de costas, so o verso). */
+.espiral-registros[data-espiral] .espiral-registros__fatia,
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia {
   --linha: var(--color-background);
   --contorno: transparent;
+  /* O quanto a faixa avanca sobre a seguinte (so na frente, abaixo). */
+  --sobra: 0px;
 
   display: block;
   position: absolute;
@@ -343,19 +323,54 @@
   bottom: 0;
   left: calc(var(--fatia) * 100% / var(--fatias));
   width: calc(100% / var(--fatias) + 1px);
-  background: color-mix(in srgb, var(--cor-bloco) calc(var(--fatia-luz) * 100%), #000);
   box-shadow:
     0 -2px 0 0 var(--linha),
     0 2px 0 0 var(--linha),
     0 -5px 0 0 var(--contorno),
     0 5px 0 0 var(--contorno);
-  opacity: var(--espiral-opacidade, 1);
-  transform: translateX(calc((var(--fatias) / 2 - 0.5 - var(--fatia)) * (100% - 1px))) rotateY(var(--fatia-angulo))
-    translateZ(var(--espiral-raio, 0px));
+  transform: translateX(calc((var(--fatias) / 2 - 0.5 - var(--fatia)) * (100% - 1px - var(--sobra))))
+    rotateY(var(--fatia-angulo)) translateZ(calc(var(--espiral-raio, 0px) + var(--relevo, 0px)));
   pointer-events: auto;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:first-child {
+.espiral-registros[data-espiral] .espiral-registros__fatia {
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--cor-bloco) 35%, #000) calc(var(--espiral-opacidade, 1) * 100%),
+    var(--color-background)
+  );
+}
+
+/* A frente: as faixas meio pixel acima das do verso (--relevo, para nao disputarem o mesmo lugar) e cada
+   uma, menos a ultima, 2px mais larga, por baixo da seguinte (--sobra: a largura extra fica no padding,
+   e o deslocamento e o giro contam sem ela), para nao abrir riscos do verso entre elas. */
+.espiral-registros[data-espiral] .espiral-registros__frente {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  aspect-ratio: 4 / 5;
+  transform-style: preserve-3d;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia {
+  --relevo: 0.5px;
+  --sobra: 2px;
+
+  box-sizing: content-box;
+  padding-right: var(--sobra);
+  background: color-mix(in srgb, var(--cor-bloco) calc(var(--espiral-opacidade, 1) * 100%), var(--color-background));
+  transform-origin: calc((100% - var(--sobra)) / 2) 50%;
+  backface-visibility: hidden;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:last-child {
+  --sobra: 0px;
+}
+
+.espiral-registros[data-espiral] .espiral-registros__fatia:first-child,
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:first-child {
   border-radius: 20px 0 0 20px;
   box-shadow:
     0 -2px 0 0 var(--linha),
@@ -366,7 +381,8 @@
     -5px 0 0 0 var(--contorno);
 }
 
-.espiral-registros[data-espiral] .espiral-registros__fatia:last-child {
+.espiral-registros[data-espiral] .espiral-registros__fatia:last-child,
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:last-child {
   border-radius: 0 20px 20px 0;
   box-shadow:
     0 -2px 0 0 var(--linha),
@@ -377,51 +393,74 @@
     5px 0 0 0 var(--contorno);
 }
 
-/* Com o foco do teclado, um contorno em volta das faixas, alem da linha preta (o da caixa do link, no
-   eixo, ficaria atras delas; e, colado no cartao branco, um contorno branco sumiria). */
+/* Com o foco do teclado, um contorno em volta das faixas, alem da linha preta, nas duas camadas (o da
+   caixa do link, no eixo, ficaria atras delas; e, colado no cartao branco, um contorno branco
+   sumiria). */
 .espiral-registros[data-espiral] .espiral-registros__cartao:focus-visible {
   outline: none;
 }
 
-.espiral-registros[data-espiral] .espiral-registros__cartao:focus-visible .espiral-registros__fatia {
+.espiral-registros[data-espiral] .espiral-registros__cartao:focus-visible .espiral-registros__fatia,
+.espiral-registros[data-espiral] .espiral-registros__cartao:focus-visible .espiral-registros__frente-fatia {
   --contorno: var(--color-focus);
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(2),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(2),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(2) {
   --fatia: 1;
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(3),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(3),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(3) {
   --fatia: 2;
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(4),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(4),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(4) {
   --fatia: 3;
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(5),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(5),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(5) {
   --fatia: 4;
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(6),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(6),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(6) {
   --fatia: 5;
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(7),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(7),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(7) {
   --fatia: 6;
 }
 
 .espiral-registros[data-espiral] .espiral-registros__fatia:nth-child(8),
+.espiral-registros[data-espiral] .espiral-registros__frente-fatia:nth-child(8),
 .espiral-registros[data-espiral] .espiral-registros__legenda-fatia:nth-child(8) {
   --fatia: 7;
 }
 
+/* O que nao aparece nao e desenhado (as marcas do useEspiral em cada cartao). Fora da tela
+   (ATRIBUTO_FORA), as faixas das duas camadas e a legenda curva somem; a capa, sem elas vazia, fica,
+   com o tamanho do cartao (que o useEspiral mede), e o link e a legenda de verdade continuam no Tab e
+   no leitor de tela. De frente (data-lado="frente"), o verso, coberto pela frente, some. De costas
+   ("verso"), somem a frente e a legenda curva (as faixas delas ja nao apareciam, pela
+   backface-visibility). De perfil ("ambos"), tudo e desenhado. */
+.espiral-registros[data-espiral] [data-espiral-fora] .espiral-registros__fatia,
+.espiral-registros[data-espiral] [data-espiral-fora] .espiral-registros__frente,
+.espiral-registros[data-espiral] [data-espiral-fora] .espiral-registros__legenda-curva,
+.espiral-registros[data-espiral] [data-lado='frente'] .espiral-registros__fatia,
+.espiral-registros[data-espiral] [data-lado='verso'] .espiral-registros__frente,
+.espiral-registros[data-espiral] [data-lado='verso'] .espiral-registros__legenda-curva {
+  display: none;
+}
 /* O botao para os shower thoughts, no meio, abaixo dos cartoes (na grade, sem JavaScript). E o mesmo
    do About (o .link-pilula, de global.css), ao contrario: la, preto sobre o bloco vermelho, com o texto
    vermelho; aqui, na cor da pagina no menu (o branco do Shower thought) sobre o bloco preto, com o
@@ -455,7 +494,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .espiral-registros__capa {
+  .espiral-registros__capa,
+  .espiral-registros__frente {
     transition: none;
   }
 }

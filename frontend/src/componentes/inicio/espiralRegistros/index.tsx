@@ -52,9 +52,16 @@ function EspiralRegistros() {
                 to={rotaDoRegistro(registro.secao, registro.slug)}
                 tabIndex={repetido ? -1 : undefined}
               >
+                {/* As faixas da capa sao o verso do cartao, escuro; por cima delas vai a frente, na cor do
+                    bloco, em faixas tambem (so na espiral: na grade, o cartao e a capa inteira). */}
                 <span className="espiral-registros__capa" aria-hidden="true">
                   {FATIAS.map((fatia) => (
                     <span key={fatia} className="espiral-registros__fatia" />
+                  ))}
+                </span>
+                <span className="espiral-registros__frente" aria-hidden="true">
+                  {FATIAS.map((fatia) => (
+                    <span key={fatia} className="espiral-registros__frente-fatia" />
                   ))}
                 </span>
                 <span className="espiral-registros__legenda">
